@@ -239,12 +239,17 @@ svg.sym.d { color: #67e8f9; }
 .results .r.win span { color: var(--gold); font-weight: 800; }
 .results .rsub { color: var(--muted); font-size: 0.8rem; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .sheet .winner { color: var(--gold); font-size: 1.3rem; font-weight: 800; }
+
+.ver { margin-left: 2px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
+// Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
+const APP_VERSION = '0.01';
+
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
 //
@@ -1780,6 +1785,13 @@ function resumeGame() {
   enterGame();
 }
 
+// The heading used on the menu and the game screen.
+function titleEl() {
+  const h = el('h1', null, 'Age of Fae');
+  h.append(' ', el('small', 'ver', `v${APP_VERSION}`)); // the space keeps screen readers from joining the words
+  return h;
+}
+
 function segment(labels, current, onPick) {
   const seg = el('div', 'seg');
   labels.forEach(([value, label]) => {
@@ -1804,7 +1816,7 @@ function renderMenu() {
   gear.setAttribute('aria-label', 'Settings');
   gear.addEventListener('click', openSettings);
   const hero = el('div', 'hero');
-  hero.append(el('span', 'logo', '\u{1F9DA}'), el('h1', null, 'Age of Fae'));
+  hero.append(el('span', 'logo', '\u{1F9DA}'), titleEl());
 
   const mode = el('div', 'panel');
   mode.append(el('h2', null, 'Mode'), segment([['bots', 'Solo vs AI'], ['pass', 'Pass & Play']], settings.mode, (mode) => setSetting({ mode })));
@@ -2251,7 +2263,7 @@ function enterGame() {
   app.innerHTML = '';
   const screen = el('section', 'screen');
   const bar = el('header', 'bar');
-  bar.append(el('h1', null, 'Age of Fae'));
+  bar.append(titleEl());
   const menu = el('button', 'icon-btn', 'Menu');
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
