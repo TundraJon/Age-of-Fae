@@ -225,6 +225,20 @@ svg.sym.d { color: #67e8f9; }
 .fcard.target, .mini.target { cursor: pointer; box-shadow: 0 0 0 2px rgba(251,191,36,0.85); }
 .fcard.picked, .mini.picked { box-shadow: 0 0 0 3px var(--gold); background: rgba(251,191,36,0.14); }
 .mini.target { color: inherit; font: inherit; font-size: 0.85rem; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; }
+
+/* ---- 6d: Pass the phone cover and the results ---- */
+.passcover { position: fixed; inset: 0; z-index: 15; background: #0b1a15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.passcover .pcbar { position: absolute; top: 0; left: 0; right: 0; height: 14px; background: var(--pc); }
+.passcover .pclab { color: var(--muted); font-size: 1.1rem; }
+.passcover .pcface { font-size: 6rem; line-height: 1; }
+.passcover .pcname { font-size: 2rem; font-weight: 800; max-width: 100%; overflow-wrap: anywhere; }
+.passcover .pcready { min-height: 56px; padding: 0 36px; font-size: 1.2rem; margin-top: 12px; }
+.passcover .pcnote { color: var(--muted); font-size: 0.85rem; max-width: 280px; }
+.results { display: flex; flex-direction: column; gap: 2px; }
+.results .r { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 6px 0 0; }
+.results .r.win span { color: var(--gold); font-weight: 800; }
+.results .rsub { color: var(--muted); font-size: 0.8rem; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.sheet .winner { color: var(--gold); font-size: 1.3rem; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -1780,6 +1794,7 @@ function segment(labels, current, onPick) {
 
 function renderMenu() {
   sched.cancelAll();
+  removePassCover();
   busy = false;
   session = null;
   app.innerHTML = '';
@@ -1934,6 +1949,11 @@ function describe(events) {
 
 function act(action) {
   if (busy || !session || session.isOver() || session.state.seats[session.state.current].isBot) return;
+  run(action);
+}
+
+// Apply one action (a human's tap or the AI's choice), show what it led to, then move on.
+function run(action) {
   let events;
   try {
     events = session.dispatch(action);
@@ -1949,11 +1969,11 @@ function act(action) {
   if (events.some((e) => e.type === 'ROLLED')) {
     const now = performance.now();
     throwFrom = now;
-    startThrow(now, [0, -1]); // a human throws from the bottom
+    startThrow(now, throwDirection());
     busy = true;
     drawGame();
-    sched.after(settleMs(), () => { busy = false; drawGame(); }); // the choices a roll leads to appear only after the dice settle
-  } else drawGame();
+    sched.after(settleMs(), () => { busy = false; afterEvents(); }); // the choices a roll leads to appear only after the dice settle
+  } else afterEvents();
 }
 
 // Tap a line: use the tapped dice if they can fill it (extra Sprites are trimmed), otherwise pick the cheapest way automatically.
@@ -1983,8 +2003,16 @@ function dieButton(d, canPick, tumble) {
 function drawTurn(st, legal, targets) {
   const p = ui.turn;
   p.innerHTML = '';
-  if (fae.isOver(st)) { p.hidden = true; return; }
   p.hidden = false;
+  if (fae.isOver(st)) {
+    p.appendChild(el('h2', null, 'Game over'));
+    p.appendChild(el('p', 'turnnote', winnerText(fae.result(st))));
+    const again = el('button', 'primary', 'Show results');
+    again.type = 'button';
+    again.addEventListener('click', showGameOver);
+    p.appendChild(again);
+    return;
+  }
   const t = st.turn;
   const seat = st.seats[st.current];
   const human = !seat.isBot;
@@ -2096,8 +2124,127 @@ function drawGame() {
   if (keep) { const e = app.querySelector(`[data-key="${keep}"]`); if (e && !e.disabled) e.focus(); }
 }
 
+// ---- 6d: the AI's turns, the "Pass the phone" cover and the results ----
+// Where an AI's dice are thrown from (its chip's side of the screen); a human throws from the bottom.
+const BOT_THROWS = [[-0.7, 0.7], [1, 0], [-1, 0]];
+function throwDirection() {
+  const st = session.state;
+  return st.seats[st.current].isBot ? BOT_THROWS[(((st.current - 1) % 3) + 3) % 3] : [0, -1];
+}
+
+let coverSeat = -1; // the seat the phone was last handed to
+let passCover = null;
+function removePassCover() { if (passCover) { passCover.remove(); passCover = null; } }
+// Only when several humans share the phone, and only when the player to move changed since the last cover.
+function needsPassCover() {
+  const seats = session.options.seats || [];
+  return seats.length > 1 && seats.every((s) => !s.isBot) && session.state.current !== coverSeat && !session.isOver();
+}
+// The cover shows only who is next and hides the screen until they take the phone.
+function showPassCover(idx) {
+  removePassCover();
+  busy = true; // nothing can be done under the cover
+  const seat = session.options.seats[idx];
+  const cover = el('div', 'passcover');
+  cover.setAttribute('role', 'dialog');
+  cover.setAttribute('aria-modal', 'true');
+  cover.setAttribute('aria-label', `Pass the phone to ${seat.name}`);
+  cover.style.setProperty('--pc', seat.color || '#888');
+  cover.append(el('div', 'pcbar'), el('div', 'pclab', 'Pass the phone to'), el('div', 'pcface', seat.avatar || ''), el('div', 'pcname', seat.name), el('div', 'pcnote', 'Do not look at the screen until you take the phone.'));
+  const ready = el('button', 'primary pcready', "I'm ready");
+  ready.type = 'button';
+  ready.addEventListener('click', () => {
+    removePassCover();
+    coverSeat = idx;
+    busy = false;
+    drawGame();
+  });
+  cover.appendChild(ready);
+  document.body.appendChild(cover);
+  passCover = cover;
+  ready.focus();
+  announce(`Pass the phone to ${seat.name}`);
+}
+
+// After every action: redraw, then hand over to whoever moves next (the results, the cover, or the AI).
+function afterEvents() {
+  const st = session.state;
+  if (session.isOver()) { drawGame(); showGameOver(); return; }
+  const seat = st.seats[st.current];
+  if (!seat.isBot) {
+    drawGame();
+    if (needsPassCover()) showPassCover(st.current);
+    return;
+  }
+  busy = true; // the AI is thinking: the human can do nothing
+  drawGame();
+  const obs = session.observe(st.current);
+  const base = Array.isArray(session.seed) ? session.seed[0] : session.seed;
+  const seed = (base ^ (session.log.length * 7919) ^ (st.current * 104729)) >>> 0; // a different seed for every decision
+  const d = decide(fae, obs, st.current, seat.preset, seed);
+  // A forced move (only one legal action, like rolling) is quick; a close call takes longer.
+  const hold = fastMode() ? 0 : d.margin === null ? 400 : reduced() ? 300 : thinkMs(1 - Math.min(1, Math.abs(d.margin) / 5));
+  sched.after(hold, () => { busy = false; run(d.actions[0]); }); // Fae plans are one action long
+}
+
+// Standings text: which tiebreaker decided it (points, then most cards, then most completed clans).
+function tiebreakText(res) {
+  const [a, b] = res.standings;
+  if (!b || a.total !== b.total) return '';
+  if (a.cards !== b.cards) return `Tied on points: most cards wins (${a.cards} to ${b.cards}).`;
+  if (a.clans !== b.clans) return 'Tied on points and cards: most completed clans wins.';
+  return 'Tied on everything: shared victory.';
+}
+// Where a player's points came from: a completed clan scores its set value, the rest score card by card.
+function breakdown(st, i) {
+  const me = st.seats[i];
+  const parts = Object.keys(fae.CLANS).map((k) => {
+    if (me.locked.includes(k)) return `${fae.CLANS[k].name} set ${fae.CLANS[k].set}`;
+    const pts = me.captured.filter((id) => CARD_BY_ID[id].clan === k).reduce((t, id) => t + CARD_BY_ID[id].pts, 0);
+    return pts ? `${fae.CLANS[k].name} ${pts}` : null;
+  }).filter(Boolean);
+  return parts.join(' · ') || 'No cards';
+}
+function winnerText(res) {
+  const st = session.state;
+  const opts = session.options.seats;
+  if (res.winner === null) return `Shared victory: ${res.winners.map((i) => st.seats[i].name).join(' & ')}`;
+  return isMe(opts[res.winner]) ? 'You win!' : `${st.seats[res.winner].name} wins!`;
+}
+
+function showGameOver() {
+  const st = session.state;
+  const opts = session.options.seats;
+  const res = fae.result(st);
+  announce(`Game over. ${winnerText(res)}`);
+  openSheet((sheet, close) => {
+    sheet.classList.add('resultsheet');
+    sheet.appendChild(el('h2', null, 'Game over'));
+    sheet.appendChild(el('p', 'winner', winnerText(res)));
+    const tb = tiebreakText(res);
+    if (tb) sheet.appendChild(el('p', 'note', tb));
+    const list = el('div', 'results');
+    res.standings.forEach((r) => {
+      const row = el('div', 'r' + (res.winners.includes(r.seat) ? ' win' : ''));
+      row.append(el('span', null, `${opts[r.seat].avatar} ${r.name}`), el('b', null, `${r.total} pts`));
+      const sub = el('div', 'rsub', `${r.cards} cards · ${r.clans} ${r.clans === 1 ? 'clan' : 'clans'} · ${breakdown(st, r.seat)}`);
+      list.append(row, sub);
+    });
+    sheet.appendChild(list);
+    const again = el('button', 'primary', 'New game');
+    again.type = 'button';
+    again.addEventListener('click', () => { close(); startNew(); });
+    const menu = el('button', 'secondary', 'Menu');
+    menu.type = 'button';
+    menu.addEventListener('click', () => { close(); renderMenu(); });
+    sheet.append(again, menu);
+  });
+}
+
 function enterGame() {
   sched.cancelAll();
+  removePassCover();
+  coverSeat = -1; // a new or resumed game: the first player gets the cover too
   busy = false;
   sel = new Set();
   note = '';
@@ -2115,7 +2262,7 @@ function enterGame() {
   screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.piles);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
-  drawGame();
+  afterEvents(); // draws, then the cover, the AI or the results
 }
 
 // ==== 6a2: Players screen, Avatar Builder and Settings (ported from the Diceverse main.js excerpt; helpers below replace what main.js owned) ====
