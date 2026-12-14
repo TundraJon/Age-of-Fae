@@ -340,8 +340,9 @@ function ruleTarget(obs, seat) {
     // Last centre card: take it to end the game, but only when that finishes with Bold still on top.
     const centre = cands.filter((c) => c.from === -1);
     if (leading && centre.length === 1 && centre[0].lines.some((l) => l.hit) && scoreAfterTaking(obs, seat, centre[0].id) > bestOpp) return centre[0].id;
-    // First card with any covered line; if nothing is covered anywhere, the top card anyway.
-    return (cands.find((c) => c.lines.some((l) => l.hit)) || cands[0]).id;
+    // First card where the roll covers one of its two hardest lines (lines are sorted hardest-first); if no card
+    // passes, the top card anyway. Covering only an easy line is left to the 15% noise in pickTarget.
+    return (cands.find((c) => c.lines.slice(0, 2).some((l) => l.hit)) || cands[0]).id;
   }
 
   // Cautious: judges a card by its hardest line. Centre cards first, lowest points first; steals only from clans it
