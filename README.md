@@ -11,7 +11,7 @@ Build order (each step its own build and commit):
 1. **Card data:** built, see Build Log #2.
 2. **Game module `fae.js`:** built, see Build Log #3.
 3. **Reused Diceverse modules:** built, see Build Log #4.
-4. **Engine change:** `sameAction` in `engine.js` extended with Fae payload fields (target card, line, dice ids). *(Added by Claude. Change before authorizing if wanted.)*
+4. **Engine change:** built, see Build Log #5.
 5. **Bot:** new `candidatePlans`, `rollout` (one card attempt), `turnValue` for `brain.js`. Bots may attack unlocked cards, Monarch steal line included. No hidden info, so no card-dealing sampler.
 6. **UI:** card table, 7 dice (Sprite faces show 1/2/3, other faces icon only), line placement, Pass & Play cover, solo vs AI.
 7. **Later, not in v0.1:** Fae art pass, pocket print layout with d6 key (1-3 Sprite, 4 Moonbeam, 5 Dragonfly, 6 Monarch), card redesign before any sale (IP).
@@ -28,3 +28,4 @@ _Empty — nothing here yet._
 2. **Card data** — `src/games/fae-data.js` (`CLANS` table, `CARDS`, `validateCards`). Worked? Yes, 0 JS errors; 14 cards, clan pts 7/6/3/7/4/3, set max 38.
 3. **Rules module `fae.js`** — `src/games/fae.js` (setup/legalActions/apply/score/result), `src/blocks/dice-pool.js` copied in as its dependency. Worked? Yes, 0 JS errors; 300 random 3-seat games all finish, 14 cards conserved.
 4. **Diceverse modules inlined** — `index.html` single `<script type="module">`: rng, dice-pool, scheduler, engine, save, ai/roster + avatars (roster dependencies), shell/roster. Imports/exports stripped. Worked? Yes, 0 JS errors; inlined engine ran and replayed a full Fae game.
+5. **Engine `sameAction`** — `index.html` inlined engine now compares `card` and `line`. Worked? Yes, 0 JS errors; bad card/line rejected, full game replays.
