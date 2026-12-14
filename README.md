@@ -11,4 +11,4 @@ _Empty — nothing here yet._
 
 ## Build Log
 
-_Empty — nothing here yet._
+1. **Bare index.html skeleton** — `index.html` (doctype, viewport meta, title, empty body). Worked? Yes, 0 JS errors.
