@@ -6,5 +6,920 @@
 <title>Age of Fae</title>
 </head>
 <body>
+<script type="module">
+// ==== from Diceverse core/rng.js (commit 5f5e525) ====
+// Seeded RNGs. Every random draw in the game goes through one of these.
+//
+//  - Array seed of four uint32 values -> sfc32 (128-bit state, public-domain generator).
+//    Dice use rejection sampling so every face is exactly equally likely.
+//  - Single number seed -> legacy mulberry32. Kept ONLY so old saves (version 1) replay
+//    exactly as before, and for the bot's throwaway simulations. Not used for new games' dice.
+//
+// Neither generator is cryptographically secure; they are deterministic given the seed,
+// which is what makes autosave, resume, replay and testing work.
+
+const TWO32 = 4294967296;
+
+function createLegacy(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / TWO32;
+  };
+  return {
+    next,
+    uint32: () => Math.floor(next() * TWO32),
+    die: (sides = 6) => Math.floor(next() * sides) + 1, // unchanged on purpose: old saves must replay identically
+    gauss: () => gauss(next),
+  };
+}
+
+function createSfc32(seed) {
+  if (seed.length !== 4 || !seed.every((v) => Number.isFinite(v))) throw new Error('Invalid seed');
+  let a = seed[0] | 0, b = seed[1] | 0, c = seed[2] | 0, d = seed[3] | 0;
+  const uint32 = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11);
+    c = (c + t) | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) uint32(); // warm-up
+  const next = () => uint32() / TWO32;
+  return {
+    next,
+    uint32,
+    // Exactly fair integer in [1, sides] by rejection sampling.
+    die(sides = 6) {
+      const limit = Math.floor(TWO32 / sides) * sides;
+      let u;
+      do { u = uint32(); } while (u >= limit);
+      return (u % sides) + 1;
+    },
+    gauss: () => gauss(next),
+  };
+}
+
+function gauss(next) {
+  const u = Math.max(next(), 1e-12);
+  const v = next();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function createRng(seed) {
+  return Array.isArray(seed) ? createSfc32(seed) : createLegacy(seed);
+}
+
+// A fresh game seed: four uint32 values from the browser's secure generator.
+function newSeed() {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    return Array.from(crypto.getRandomValues(new Uint32Array(4)));
+  }
+  // Fallback when no secure generator exists. This is the ONLY place Math.random may appear;
+  // rules code must never call it.
+  const t = typeof performance !== 'undefined' ? Math.floor(performance.now() * 1000) : 0;
+  let x = (Date.now() ^ t ^ Math.floor(Math.random() * TWO32)) >>> 0;
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    x = (x + 0x9e3779b9) >>> 0;
+    let z = x;
+    z = Math.imul(z ^ (z >>> 16), 0x85ebca6b);
+    z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
+    out.push((z ^ (z >>> 16)) >>> 0);
+  }
+  return out;
+}
+
+// ==== from Diceverse blocks/dice-pool.js (commit 5f5e525) ====
+// Dice pool block: pure helpers for a set of dice.
+function createPool(count, sides = 6) {
+  return Array.from({ length: count }, (_, i) => ({ id: i, value: null, sides, state: 'free' }));
+}
+
+// Roll every die in the pool that is free (or the listed ids). Returns a new pool.
+function rollPool(pool, rng, ids = null) {
+  return pool.map((d) =>
+    (ids ? ids.includes(d.id) : d.state === 'free') ? { ...d, value: rng.die(d.sides) } : { ...d }
+  );
+}
+
+const values = (pool) => pool.map((d) => d.value);
+
+// ==== from Diceverse core/scheduler.js (commit 5f5e525) ====
+// One scheduler owns every delay in the app so cancelAll() can kill stale callbacks
+// on restart, quit-to-menu, and game over.
+// scale multiplies every delay: 1 = normal, 0 = as fast as the event loop allows (testing only).
+function createScheduler({ scale = 1 } = {}) {
+  const pending = new Set();
+  let generation = 0;
+  return {
+    after(ms, fn) {
+      const gen = generation;
+      const id = setTimeout(() => {
+        pending.delete(id);
+        if (gen !== generation) return;
+        fn();
+      }, ms * scale);
+      pending.add(id);
+      return id;
+    },
+    cancelAll() {
+      generation++;
+      pending.forEach(clearTimeout);
+      pending.clear();
+    },
+    get size() {
+      return pending.size;
+    },
+  };
+}
+
+// ==== from Diceverse core/engine.js (commit 5f5e525) ====
+// Session wrapper: owns seed, RNG, state and the action log. Rules modules stay pure.
+
+const clone = (v) => JSON.parse(JSON.stringify(v));
+
+// Actions may carry payloads (`ids` for Farkle SET_ASIDE and Yacht ROLL, `category` for Yacht SCORE, `cols` for Cliffhanger CHOOSE, `tile` for Pirate Plunder CLAIM, `space` and `face` or `total` for a Liar's Dice BID, `row` and `n` for a Treasure Trails MARK); compare them all.
+const sortedIds = (a) => (a.ids ? a.ids.slice().sort((x, y) => x - y) : null);
+const sortedCols = (a) => (a.cols ? a.cols.slice().sort((x, y) => x - y) : null); // Cliffhanger CHOOSE {cols}
+const sameAction = (a, b) => a.type === b.type && a.category === b.category && a.tile === b.tile && a.space === b.space && a.face === b.face && a.total === b.total && a.row === b.row && a.n === b.n && JSON.stringify(sortedIds(a)) === JSON.stringify(sortedIds(b)) && JSON.stringify(sortedCols(a)) === JSON.stringify(sortedCols(b));
+
+function createSession(game, options, seed) {
+  const rng = createRng(seed);
+  let state = game.setup(options, rng);
+  const log = [];
+  return {
+    game,
+    seed,
+    options,
+    log,
+    get state() {
+      return state;
+    },
+    observe(seat) {
+      return clone(game.observe(state, seat));
+    },
+    legalActions(seat) {
+      return game.legalActions(state, seat);
+    },
+    dispatch(action) {
+      const legal = game.legalActions(state, state.current);
+      if (!legal.some((a) => sameAction(a, action))) {
+        throw new Error(`Illegal action ${action.type}`);
+      }
+      const out = game.apply(state, action, rng);
+      state = out.state;
+      log.push(clone(action)); // full action, so payloads replay exactly
+      return out.events;
+    },
+    isOver() {
+      return game.isOver(state);
+    },
+    result() {
+      return game.result(state);
+    },
+    save() {
+      // Array seed -> version 2 (sfc32). Numeric seed -> version 1 (legacy generator, resumed old save).
+      return { version: Array.isArray(seed) ? 2 : 1, seed, options, log: log.slice() };
+    },
+  };
+}
+
+// Rebuild a session by replaying a saved action log. Returns null if replay fails.
+function replaySession(game, saved) {
+  try {
+    if (!saved || !Array.isArray(saved.log)) return null;
+    const v1 = saved.version === 1 && typeof saved.seed === 'number' && Number.isFinite(saved.seed);
+    const v2 = saved.version === 2 && Array.isArray(saved.seed) && saved.seed.length === 4 && saved.seed.every(Number.isInteger);
+    if (!v1 && !v2) return null;
+    const s = createSession(game, saved.options, saved.seed);
+    for (const a of saved.log) {
+      if (s.isOver()) return null;
+      s.dispatch(a);
+    }
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+// ==== from Diceverse shell/save.js (commit 5f5e525) ====
+// localStorage helpers. Every access is wrapped: storage may be missing or blocked.
+const saveKey = (id) => `diceverse:${id}:save`;
+const SETTINGS_KEY = 'diceverse:settings';
+
+function read(key) {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+function write(key, value) {
+  try { window.localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function remove(key) {
+  try { window.localStorage.removeItem(key); } catch { /* ignore */ }
+}
+
+const storageAvailable = () => {
+  try { window.localStorage.setItem('diceverse:probe', '1'); window.localStorage.removeItem('diceverse:probe'); return true; }
+  catch { return false; }
+};
+
+function loadSave(id) {
+  const raw = read(saveKey(id));
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    const v1 = v && v.version === 1 && typeof v.seed === 'number' && Number.isFinite(v.seed);
+    const v2 = v && v.version === 2 && Array.isArray(v.seed) && v.seed.length === 4 && v.seed.every(Number.isInteger);
+    if ((v1 || v2) && Array.isArray(v.log)) return v;
+    remove(saveKey(id));
+    return null;
+  } catch { remove(saveKey(id)); return null; }
+}
+const writeSave = (id, saved) => write(saveKey(id), JSON.stringify(saved));
+const clearSave = (id) => remove(saveKey(id));
+
+function loadSettings() {
+  const raw = read(SETTINGS_KEY);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+const writeSettings = (s) => write(SETTINGS_KEY, JSON.stringify(s));
+
+// Solo personal best per game and rule set (Pig keeps its original key format).
+const bestKey = (id, soloKey) => `diceverse:${id}:best:${soloKey}`;
+function loadBest(id, soloKey) {
+  const raw = read(bestKey(id, soloKey));
+  if (raw === null) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : null; // 0 is a valid best (a shut box)
+}
+// dir 'low': fewer is better (turns); 'high': more is better (score).
+function updateBest(id, soloKey, value, dir = 'low') {
+  const prev = loadBest(id, soloKey);
+  if (prev === null || (dir === 'high' ? value > prev : value < prev)) { write(bestKey(id, soloKey), String(value)); return true; }
+  return false;
+}
+
+// ==== from Diceverse ai/roster.js (commit 5f5e525) ====
+// The AI roster: seven opponents, each with a normal face, a thinking line and six moods (an emoji and spoken lines). Besides the moods a bot may have
+// three more line groups (no emoji): DEFAULT = openers (said at the start of its turn), HANDOFF (said as the dice pass to a human) and GREETING (said once, on its first turn).
+// Pure data plus one pure helper; nothing here touches the rules, the bot's decisions or the game RNG.
+// Only Pip, Chance, Nat and Snake change face with their mood; Dottie, Alea and Deuce keep one face (their moods omit
+// `emoji`) and only their lines change.
+const MOODS = ['THINKING', 'DEFAULT', 'WINNING', 'NERVOUS', 'SHOCKED', 'RELIEVED'];
+
+const AI_ROSTER = {
+  pip: {
+    id: "pip",
+    name: "Pip",
+    defaultEmoji: "🙂",
+    thinkingText: "Pip is thinking...",
+    moods: {
+      THINKING: { emoji: "🤔", text: [
+        "Pip is thinking...",
+      ] },
+      DEFAULT: { emoji: "🙂", text: [
+        "Let's roll!",
+        "Here goes nothing!",
+        "Fingers crossed!",
+      ] },
+      HANDOFF: { text: [
+        "Your turn!",
+        "All yours!",
+        "Your go, friend!",
+      ] },
+      WINNING: { emoji: "😎", text: [
+        "Just as planned!",
+        "Boom!",
+      ] },
+      NERVOUS: { emoji: "😰", text: [
+        "Uh oh...",
+        "Sweating a little here!",
+      ] },
+      SHOCKED: { emoji: "😲", text: [
+        "No way!",
+        "Are you kidding me?!",
+      ] },
+      RELIEVED: { emoji: "😮‍💨", fallback: '\u{1F60C}', text: [
+        "Whew, close one!",
+        "Dodged a bullet.",
+      ] },
+    },
+  },
+  dottie: {
+    id: "dottie",
+    name: "Dottie",
+    defaultEmoji: "🤖",
+    thinkingText: "Dottie is computing...",
+    moods: {
+      THINKING: { text: [
+        "Dottie is computing...",
+      ] },
+      DEFAULT: { text: [
+        "Beep boop. Ready.",
+        "Rolling protocol engaged.",
+      ] },
+      WINNING: { text: [
+        "Optimal outcome.",
+        "Processing victory.",
+      ] },
+      NERVOUS: { text: [
+        "Error margin rising...",
+        "Recalculating odds.",
+      ] },
+      SHOCKED: { text: [
+        "Does not compute!",
+        "System error!",
+      ] },
+      RELIEVED: { text: [
+        "Crisis averted.",
+        "Cooling fans engaged.",
+      ] },
+    },
+  },
+  chance: {
+    id: "chance",
+    name: "Chance",
+    defaultEmoji: "🖐️",
+    thinkingText: "Chance is shaking the dice...",
+    moods: {
+      THINKING: { emoji: "✊", text: [
+        "Chance is shaking the dice...",
+      ] },
+      DEFAULT: { emoji: "🖐️", text: [
+        "High five the dice!",
+        "Let 'em fly!",
+      ] },
+      WINNING: { emoji: "🙌", text: [
+        "Lady Luck smiles!",
+        "Pure magic!",
+      ] },
+      NERVOUS: { emoji: "🙏", text: [
+        "Time for a miracle roll...",
+        "All in!",
+      ] },
+      SHOCKED: { emoji: "✋", text: [
+        "Luck just ran out...",
+        "Cold dice!",
+      ] },
+      RELIEVED: { emoji: "👍", text: [
+        "Fate had my back!",
+        "Never doubted it.",
+      ] },
+    },
+  },
+  nat: {
+    id: "nat",
+    name: "Nat",
+    defaultEmoji: "🎲",
+    thinkingText: "Nat is rolling for initiative...",
+    moods: {
+      THINKING: { emoji: "🔮", text: [
+        "Nat is rolling for initiative...",
+        "Nat is consulting the strategy guide...",
+        "Nat is calculating the skill check DC...",
+        "Nat is weighing bonus actions...",
+        "Nat is reading the probability charts...",
+      ] },
+      DEFAULT: { emoji: "🎲", text: [
+        "Rolling for initiative!",
+        "Let's see what the dice gods decree.",
+        "Readying my action!",
+        "Time to roll the bones!",
+        "Let's check my luck modifier.",
+        "May the odds be in my favor.",
+        "Taking my action phase.",
+        "I get to add my Strength modifier, right?",
+      ] },
+      WINNING: { emoji: "🎯", text: [
+        "NAT 20! Critical Hit!",
+        "Maximum damage rolled!",
+        "That Strength modifier didn't let me down!",
+        "Ho! Ha ha! Guard! Turn! Parry! Dodge! Spin! Ha! Thrust!",
+        "That's a legendary action right there!",
+        "BOOM! And that's how it's done!",
+        "A roll fit for the bardic tales!",
+        "Clean hit! Add that to the tally!",
+        "The dice gods have blessed this roll!",
+        "YES! Cleave them baddies!",
+      ] },
+      NERVOUS: { emoji: "🛡️", text: [
+        "Big bucks, no whammy's...",
+        "I get a bonus for Range, Hidden, Surprise and 'Bardic Inspiration', right?",
+        "Down to my last death save!",
+        "This roll determines everything!",
+        "Tense moment at the tabletop...",
+        "Need a high DC check to survive this!",
+        "Sweating this saving throw!",
+        "I'd like to buy a 7, please.",
+      ] },
+      SHOCKED: { emoji: "💀", text: [
+        "Nat 1... Critical failure!",
+        "Total fumble! The dice betray me!",
+        "Natural 1... well, that's tragic.",
+        "Do I get a 'Reaction' saving throw?",
+        "'Roll a 1 phase' strikes again!",
+        "Trap sprung! Back to the tavern for me.",
+        "Where's that 'dice jail'?",
+        "Cursed dice! This is why I don't borrow dice.",
+        "That roll was a TPK!",
+      ] },
+      RELIEVED: { emoji: "🏆", text: [
+        "Passed the saving throw by 1!",
+        "Whew, barely beat the DC!",
+        "Survived with 1 HP remaining!",
+        "Ho! Ha ha! Guard! Turn! Parry! Dodge! Spin! Ha! Thrust!",
+        "A clutch save right at the end!",
+        "The party survives another round!",
+        "Barely made it past that trap!",
+        "Good thing I upgraded my armor!",
+        "Phew! Kept the campaign alive.",
+        "A narrow escape from the abyss!",
+      ] },
+    },
+  },
+  alea: {
+    id: "alea",
+    name: "Alea",
+    defaultEmoji: "🏛️",
+    thinkingText: "Alea is pondering fate...",
+    moods: {
+      THINKING: { text: [
+        "Alea is pondering fate...",
+        "Consulting the ancient scrolls...",
+        "Weighing the decrees of fortune...",
+        "Contemplating the geometry of chance...",
+        "Reading the omens...",
+        "Alea considers all outcomes...",
+        "Calculating the path to victory...",
+        "Seeking wisdom from the gods of luck...",
+        "Deliberating with classic composure...",
+        "Synthesizing probability and destiny...",
+      ] },
+      DEFAULT: { text: [
+        "The die is cast!",
+        "Fortune favors the bold.",
+        "Let us consult the oracle of chance.",
+        "Every roll is written in the stars.",
+        "Stepping into the arena of fate.",
+        "Wisdom guides the hand, but luck guides the die.",
+        "The wheel of fortune turns.",
+        "Let us play as the ancients did.",
+        "Time to make my decree.",
+        "A steady mind for an unpredictable roll.",
+      ] },
+      WINNING: { text: [
+        "By Jupiter's thunderbolts!",
+        "A triumph fit for an emperor!",
+        "The gods themselves smile upon this roll!",
+        "A divine intervention!",
+        "Veni, vidi, vici—I came, I saw, I conquered!",
+        "Fortune crowns the victorious!",
+        "A majestic turn for the history books!",
+        "Perfection dictated by destiny!",
+        "Ascending to the pantheon of high scores!",
+        "An absolute masterpiece of chance!",
+      ] },
+      NERVOUS: { text: [
+        "Standing at the edge of the Rubicon...",
+        "The scales of fortune tip precariously!",
+        "A pivotal moment in the campaign...",
+        "Tense times in the arena...",
+        "Fate hangs by a single thread.",
+        "Walking a dangerous tightrope.",
+        "May the heavens protect this roll...",
+        "High stakes demand immense courage.",
+        "Testing the limits of my destiny.",
+        "A trial by fire!",
+      ] },
+      SHOCKED: { text: [
+        "Fortune is a fickle mistress...",
+        "Even Rome fell in a day.",
+        "A tragic twist of fate!",
+        "The omens were misunderstood...",
+        "Alas, hubris catches up with us all.",
+        "Defeated by the chaos of the dice.",
+        "A ruinous turn...",
+        "The gods have turned their backs!",
+        "A bitter pill prescribed by destiny.",
+        "Et tu, dice?",
+      ] },
+      RELIEVED: { text: [
+        "Saved by the grace of Fortuna!",
+        "The storm passes without destruction.",
+        "A narrow salvation!",
+        "Fate spares me once more.",
+        "Dodged the wrath of the gods!",
+        "Restoring order from the brink of chaos.",
+        "A merciful turn.",
+        "Living to fight another era.",
+        "The omens aligned just in time.",
+        "Whew... disaster averted.",
+      ] },
+    },
+  },
+  snake: {
+    id: "snake",
+    name: "Snake",
+    defaultEmoji: "👁️",
+    thinkingText: "Snake is pondering...",
+    moods: {
+      THINKING: { emoji: "🧠", text: [
+        "Snake is pondering...",
+      ] },
+      DEFAULT: { emoji: "👁️", text: [
+        "I see everything.",
+        "Observing.",
+        "Noted. Proceeding.",
+      ] },
+      HANDOFF: { text: [
+        "Your move.",
+        "Make it count.",
+        "The board is yours.",
+      ] },
+      WINNING: { emoji: "👁️‍🗨️", text: [
+        "Calculated.",
+        "Predictable outcome.",
+      ] },
+      NERVOUS: { emoji: "👀", text: [
+        "Proceeding carefully...",
+        "Not over yet.",
+      ] },
+      SHOCKED: { emoji: "👄", text: [
+        "A miscalculation...",
+        "Hmph.",
+      ] },
+      RELIEVED: { emoji: "💓", text: [
+        "Within expected margins.",
+        "Contingency held.",
+        "Risk absorbed.",
+      ] },
+    },
+  },
+  deuce: {
+    id: "deuce",
+    name: "Deuce",
+    defaultEmoji: "👽",
+    thinkingText: "Deuce is scanning...",
+    moods: {
+      THINKING: { text: [
+        "Deuce is scanning...",
+      ] },
+      GREETING: { text: [
+        "Greetings, human.",
+      ] },
+      DEFAULT: { text: [
+        "Initiating roll sequence.",
+        "Engaging roll thrusters!",
+        "Preparing to roll, earthling.",
+      ] },
+      HANDOFF: { text: [
+        "Take your turn, earthling.",
+        "The dice are yours, human.",
+        "Your orbit now.",
+      ] },
+      WINNING: { text: [
+        "Out of this world!",
+        "Interstellar!",
+      ] },
+      NERVOUS: { text: [
+        "Turbulence ahead...",
+        "Gravity is pulling.",
+      ] },
+      SHOCKED: { text: [
+        "Impossible!",
+        "Beam me up...",
+      ] },
+      RELIEVED: { text: [
+        "Escape velocity!",
+        "Home safe.",
+      ] },
+    },
+  },
+};
+
+const ROSTER_ORDER = ['pip', 'dottie', 'chance', 'nat', 'alea', 'snake', 'deuce'];
+
+// Draw `count` different opponents at random. `words` are random uint32 values from the caller (the browser's secure
+// generator); a Fisher-Yates shuffle over the roster ids with a rejection-free modulo is plenty for a cosmetic draw.
+function drawOpponents(count, words) {
+  const ids = ROSTER_ORDER.slice();
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = words[ids.length - 1 - i] % (i + 1);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids.slice(0, count);
+}
+
+// A shuffled deck per bot and mood: every line is dealt once before any repeats, then the deck is reshuffled (never
+// starting with the line just dealt). `decks` is a plain object the caller keeps (not saved); `rand()` returns a random
+// uint32. A one-line list simply gives that line every time.
+function dealLine(decks, botId, mood, rand) {
+  const lines = (AI_ROSTER[botId] && AI_ROSTER[botId].moods[mood] && AI_ROSTER[botId].moods[mood].text) || [];
+  if (!lines.length) return '';
+  const key = `${botId}:${mood}`;
+  const d = decks[key] || (decks[key] = { cards: [], last: null });
+  if (!d.cards.length) {
+    d.cards = lines.slice();
+    for (let i = d.cards.length - 1; i > 0; i--) {
+      const j = rand() % (i + 1);
+      [d.cards[i], d.cards[j]] = [d.cards[j], d.cards[i]];
+    }
+    // the card dealt next is the last one in the array: keep it different from the line dealt just before
+    if (d.cards.length > 1 && d.cards[d.cards.length - 1] === d.last) {
+      const k = rand() % (d.cards.length - 1);
+      [d.cards[k], d.cards[d.cards.length - 1]] = [d.cards[d.cards.length - 1], d.cards[k]];
+    }
+  }
+  d.last = d.cards.pop();
+  return d.last;
+}
+
+// ==== from Diceverse ui/avatars.js (commit 5f5e525) ====
+// Player avatars: an age (child or adult), a style (male or female) that decides which faces are listed, one face from that list (`look`) and one of six
+// skin tones. The helpers below decide which face a seat shows.
+
+const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}']; // default yellow, then light to dark
+const TONE_COLORS = ['#f7d56a', '#f6d3b9', '#e4b58f', '#c4885a', '#8f5a3a', '#5b3a29']; // the swatches in Settings, one per tone
+const AGES = [
+  { key: 'child', label: 'Child' },
+  { key: 'adult', label: 'Adult' },
+];
+const STYLES = [
+  { key: 'male', label: 'Male' },
+  { key: 'female', label: 'Female' },
+];
+// The faces to choose from (the user's lists, one bald face each). The first one of a list is its default. A child has the same three for either style.
+const CHILD = ['\u{1F466}', '\u{1F467}', '\u{1F9D1}\u200D\u{1F9B2}']; // boy, girl, bald person
+const ADULT = {
+  male: ['\u{1F468}', '\u{1F9D1}', '\u{1F471}\u200D\u2642\uFE0F', '\u{1F471}', '\u{1F9D4}', '\u{1F9D4}\u200D\u2642\uFE0F', '\u{1F9D4}\u200D\u2640\uFE0F',
+    '\u{1F468}\u200D\u{1F9B0}', '\u{1F9D1}\u200D\u{1F9B0}', '\u{1F468}\u200D\u{1F9B1}', '\u{1F9D1}\u200D\u{1F9B1}', '\u{1F468}\u200D\u{1F9B3}',
+    '\u{1F468}\u200D\u{1F9B2}', '\u{1F474}'],
+  female: ['\u{1F469}', '\u{1F9D1}', '\u{1F471}\u200D\u2640\uFE0F', '\u{1F471}', '\u{1F9D1}\u200D\u{1F9B0}', '\u{1F469}\u200D\u{1F9B0}', '\u{1F468}\u200D\u{1F9B0}',
+    '\u{1F469}\u200D\u{1F9B1}', '\u{1F9D1}\u200D\u{1F9B1}', '\u{1F469}\u200D\u{1F9B3}', '\u{1F9D1}\u200D\u{1F9B3}', '\u{1F468}\u200D\u{1F9B3}',
+    '\u{1F469}\u200D\u{1F9B2}', '\u{1F475}', '\u{1F9D3}'],
+};
+// The faces listed for an age and style (a child has the same list for both styles; 'none' counts as adult male).
+function looksFor(age, style) {
+  if (age === 'child') return CHILD;
+  return ADULT[style === 'female' ? 'female' : 'male'];
+}
+// The face a style starts with: a boy or a girl for a child, a man or a woman for an adult.
+const defaultLook = (age, style) => (age === 'child' ? CHILD[style === 'female' ? 1 : 0] : looksFor(age, style)[0]);
+const PLAIN_FACE = '\u{1F464}'; // the plain 👤: the player's starting face, and Pass & Play players 2 to 4
+const DEFAULT_AVATAR = { age: 'none', style: 'none', look: '', tone: 0 }; // not chosen yet: shows the plain 👤
+
+// A face with a skin tone: the tone mark goes straight after the first symbol (👨‍🦲 becomes 👨🏽‍🦲).
+function withTone(look, tone) {
+  const t = Number.isInteger(tone) && tone >= 0 && tone < TONES.length ? tone : 0;
+  const cps = Array.from(look);
+  cps.splice(1, 0, TONES[t]);
+  return cps.join('');
+}
+
+function personFace(avatar) {
+  const a = cleanAvatar(avatar);
+  if (a.age === 'none') return PLAIN_FACE;
+  return withTone(a.look, a.tone);
+}
+
+// Keep a saved avatar choice valid. A face that is not in its list becomes the style's default (so an old Elder, which had no face, becomes an adult's
+// first face; old saves are not kept working beyond that); the old neutral "person" and anything unknown count as "not chosen" and show the plain 👤.
+function cleanAvatar(a) {
+  let age = a && ['child', 'adult', 'elder'].includes(a.age) ? a.age : 'none';
+  let style = a && ['male', 'female'].includes(a.style) ? a.style : 'none';
+  if (age === 'none' && a && (a.kind === 'man' || a.kind === 'woman')) { age = 'adult'; style = a.kind === 'man' ? 'male' : 'female'; }
+  if (age === 'none' || style === 'none') return { age: 'none', style: 'none', look: '', tone: 0 };
+  const wasElder = age === 'elder'; // an old Elder becomes the older man or woman of the adult list
+  if (wasElder) age = 'adult';
+  const tone = a && Number.isInteger(a.tone) && a.tone >= 0 && a.tone < TONES.length ? a.tone : 0;
+  const list = looksFor(age, style);
+  const look = a && list.includes(a.look) ? a.look : wasElder ? (style === 'male' ? '\u{1F474}' : '\u{1F475}') : defaultLook(age, style);
+  return { age, style, look, tone };
+}
+
+// Player colors: eight that read well on the dark board. The first one is the default.
+const COLORS = [
+  { key: 'blue', hex: '#3b82f6', label: 'Blue' },
+  { key: 'green', hex: '#22a55b', label: 'Green' },
+  { key: 'red', hex: '#e5484d', label: 'Red' },
+  { key: 'amber', hex: '#f59e0b', label: 'Amber' },
+  { key: 'purple', hex: '#a855f7', label: 'Purple' },
+  { key: 'cyan', hex: '#06b6d4', label: 'Cyan' },
+  { key: 'pink', hex: '#ec4899', label: 'Pink' },
+  { key: 'white', hex: '#e5e7eb', label: 'White' },
+];
+const cleanColor = (k) => (COLORS.some((c) => c.key === k) ? k : COLORS[0].key);
+
+// Colors for `count` seats: seat 0 gets the player's choice, the others take the remaining colors in palette order.
+function seatColors(count, mineKey) {
+  const mine = COLORS.find((c) => c.key === cleanColor(mineKey));
+  const rest = COLORS.filter((c) => c !== mine);
+  return Array.from({ length: count }, (_, i) => (i === 0 ? mine.hex : rest[i - 1].hex));
+}
+
+// Keep a typed name valid: trimmed, single spaces, at most 12 characters, empty means "You".
+function cleanName(raw) {
+  const n = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+  return n || 'You';
+}
+
+// A seat is "me" (shown as "Your turn", "You win") only when exactly one human plays. Older saves have no flag, so the
+// name "You" still counts.
+const isMe = (seat) => !!seat && (seat.me === true || (seat.me === undefined && seat.name === 'You'));
+
+// The roster id of a bot seat. Older saves have no botId, so the old name is matched to the roster.
+const OLD_NAMES = { Pip: 'pip', Dottie: 'dottie', Rook: 'chance', Mabel: 'nat', Juno: 'alea', Fitch: 'snake' };
+function botIdOf(seat) {
+  if (!seat || !seat.isBot) return null;
+  if (seat.botId && AI_ROSTER[seat.botId]) return seat.botId;
+  const byName = Object.values(AI_ROSTER).find((b) => b.name === seat.name);
+  return byName ? byName.id : OLD_NAMES[seat.name] || null;
+}
+
+// Can this phone draw the emoji as one glyph? (older phones draw a 2020 emoji as two). Cached; true if we cannot tell.
+const drawable = {};
+function canDraw(emoji) {
+  if (emoji in drawable) return drawable[emoji];
+  let ok = true;
+  try {
+    const parts = Array.from(emoji).filter((c) => c !== '‍');
+    if (parts.length > 1 && emoji.includes('‍') && typeof document !== 'undefined') {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = '40px sans-serif';
+      const whole = ctx.measureText(emoji).width;
+      const split = parts.reduce((a, c) => a + ctx.measureText(c).width, 0);
+      ok = whole < split * 0.9;
+    }
+  } catch { ok = true; }
+  drawable[emoji] = ok;
+  return ok;
+}
+
+// The face a seat shows right now. `mood` only matters for the bots that change face.
+function faceFor(seat, mood) {
+  const id = botIdOf(seat);
+  if (id) {
+    const bot = AI_ROSTER[id];
+    const m = mood && bot.moods[mood];
+    if (m && m.emoji) return m.fallback && !canDraw(m.emoji) ? m.fallback : m.emoji;
+    return bot.defaultEmoji;
+  }
+  if (seat && seat.isBot) return '\u{1F916}';
+  return (seat && seat.avatar) || PLAIN_FACE;
+}
+
+// The status text that replaces a view's normal turn line while a bot is thinking (talk now shows in a speech bubble).
+function statusOverride(view, cur, over) {
+  if (!over && cur && cur.isBot) {
+    const t = view.thinking;
+    if (t) return t.startsWith(cur.name) ? t : `${cur.name}: ${t}`;
+    return `${cur.name} is thinking\u2026`;
+  }
+  return null;
+}
+
+// ==== from Diceverse shell/roster.js (commit 5f5e525) ====
+// The stored players of Pass & Play (pure functions, no DOM). Player "you" is the Settings profile (name, avatar, colour; the checkbox is `youPlay`); up to eight
+// more are kept in `settings.roster` between games and sessions, each with a stable `id`. `settings.order` is the seating order of all of them (the ids, and
+// 'you'): the first player in it starts. A checked player takes part in the game.
+
+const MAX_ROSTER = 8; // besides you: nine players in all
+const MIN_PLAYERS = 2; // a Pass & Play game needs at least two people
+const YOU = 'you';
+
+// A typed name: single spaces, at most 12 characters; empty means "not named" (shown as "Player N").
+const cleanRosterName = (raw) => String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+
+// The first colour key that is not in `used`.
+function firstFreeColor(used) {
+  const free = COLORS.find((c) => !used.includes(c.key));
+  return (free || COLORS[0]).key;
+}
+
+// A new id for a stored player: p1, p2, ... never one that is already used.
+function nextId(roster) {
+  const used = roster.map((p) => String(p.id));
+  let k = 1;
+  while (used.includes(`p${k}`)) k++;
+  return `p${k}`;
+}
+
+// Make a saved roster valid. Nothing saved (undefined) gives the one starting slot (player two); an empty list is a real choice (everybody was deleted).
+function cleanRoster(roster, myColor) {
+  if (!Array.isArray(roster)) return [{ id: 'p1', name: '', avatar: { ...DEFAULT_AVATAR }, color: firstFreeColor([cleanColor(myColor)]), playing: true }];
+  const out = [];
+  roster.slice(0, MAX_ROSTER).forEach((p) => {
+    const id = p && typeof p.id === 'string' && /^p\d+$/.test(p.id) && !out.some((q) => q.id === p.id) ? p.id : nextId(out);
+    out.push({
+      id,
+      name: cleanRosterName(p && p.name),
+      avatar: cleanAvatar(p && p.avatar),
+      color: cleanColor(p && p.color),
+      playing: !!(p && p.playing),
+    });
+  });
+  return out;
+}
+
+// The seating order: the ids of everybody, 'you' included, each once. Anything missing is added at the end, anything unknown is dropped.
+function cleanOrder(order, roster) {
+  const valid = [YOU].concat(roster.map((p) => p.id));
+  const out = [];
+  (Array.isArray(order) ? order : []).forEach((id) => { if (valid.includes(id) && !out.includes(id)) out.push(id); });
+  valid.forEach((id) => { if (!out.includes(id)) out.push(id); });
+  return out;
+}
+
+// Everybody in seating order. `index` is -1 for you and the position in `settings.roster` for the others. `n` is the number in "Player N": it belongs to the
+// stored player (2 for the first stored player) and does not change when the order does.
+function listPlayers(settings) {
+  const byId = {};
+  byId[YOU] = { id: YOU, index: -1, n: 1, name: settings.name, avatar: settings.avatar, color: settings.color, playing: settings.youPlay !== false, you: true };
+  settings.roster.forEach((p, i) => { byId[p.id] = { id: p.id, index: i, n: i + 2, name: p.name, avatar: p.avatar, color: p.color, playing: p.playing, you: false }; });
+  return cleanOrder(settings.order, settings.roster).map((id) => byId[id]);
+}
+
+const displayName = (p) => (p.you ? p.name : p.name || `Player ${p.n}`);
+const playingCount = (settings) => listPlayers(settings).filter((p) => p.playing).length;
+
+// The colour keys that other players who are playing already have (so a player cannot take them).
+function takenColors(settings, exceptId) {
+  return listPlayers(settings).filter((p) => p.playing && p.id !== exceptId).map((p) => p.color);
+}
+
+// A game takes at most `max` players: uncheck from the bottom of the list until it fits.
+function enforceMax(settings, max) {
+  let changed = false;
+  const list = listPlayers(settings);
+  for (let k = list.length - 1; k >= 0 && playingCount(settings) > max; k--) {
+    const p = list[k];
+    if (!p.playing) continue;
+    if (p.you) settings.youPlay = false; else settings.roster[p.index].playing = false;
+    changed = true;
+  }
+  return changed;
+}
+
+// Colours only have to differ among the players who are playing: a player whose colour clashes gets the first free one.
+function fixColorClashes(settings) {
+  let changed = false;
+  const used = [];
+  listPlayers(settings).filter((p) => p.playing).forEach((p) => {
+    if (used.includes(p.color)) {
+      const key = firstFreeColor(used.concat(listPlayers(settings).filter((q) => q.playing).map((q) => q.color)));
+      if (p.you) settings.color = key; else settings.roster[p.index].color = key;
+      used.push(key);
+      changed = true;
+    } else used.push(p.color);
+  });
+  return changed;
+}
+
+// Put the player `id` where it is dropped: just before `beforeId`, or at the end when `beforeId` is null.
+function moveBefore(settings, id, beforeId) {
+  const order = cleanOrder(settings.order, settings.roster).filter((x) => x !== id);
+  const at = beforeId === null || !order.includes(beforeId) ? order.length : order.indexOf(beforeId);
+  order.splice(at, 0, id);
+  settings.order = order;
+}
+
+// Turn the seating so that `id` is first (everybody keeps their place in the circle).
+function rotateToFirst(settings, id) {
+  const order = cleanOrder(settings.order, settings.roster);
+  const at = order.indexOf(id);
+  if (at > 0) settings.order = order.slice(at).concat(order.slice(0, at));
+}
+
+// The seats of a Pass & Play game: the players who are playing, in seating order (the first one starts). An unnamed player is "Player N".
+function seatsFor(settings) {
+  return listPlayers(settings).filter((p) => p.playing).map((p) => ({
+    name: displayName(p),
+    isBot: false,
+    avatar: personFace(p.avatar),
+    me: false, // "Your turn" is only for a single human
+    color: COLORS.find((c) => c.key === p.color).hex,
+  }));
+}
+
+// "Roll for first player": every player in `ids` gets a die (`roll()` gives 1 to 6); the highest wins, a tie is rolled again between the tied players.
+// Returns the rounds, each an array of { id, value } for the players still in, and the winner. `roll` is a function so a test can supply the dice.
+function rollForFirst(ids, roll) {
+  const rounds = [];
+  let left = ids.slice();
+  for (let guard = 0; guard < 50 && left.length > 1; guard++) {
+    const r = left.map((id) => ({ id, value: roll() }));
+    rounds.push(r);
+    const best = Math.max(...r.map((x) => x.value));
+    left = r.filter((x) => x.value === best).map((x) => x.id);
+  }
+  return { rounds, winner: left[0] };
+}
+</script>
 </body>
 </html>
