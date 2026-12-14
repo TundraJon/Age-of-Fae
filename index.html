@@ -1695,6 +1695,7 @@ function playerPill(pl, extra) {
 function renderPlayersLine(panel) {
   const max = MAX_SEATS;
   if (enforceMax(settings, max)) persistSettings(); // a game with fewer seats unchecks players from the bottom
+  if (fixColorClashes(settings)) persistSettings(); // a colour picked in Solo vs AI may match a stored player: the later seat gets the first free one
   const box = el('div', 'plline');
   box.appendChild(el('div', 'avlab', 'Players'));
   const pills = el('div', 'plpills');
@@ -2110,7 +2111,7 @@ function openSettings() {
       setAvatar: (a) => { settings.avatar = a; persistSettings(); },
       getColor: () => settings.color,
       setColor: (key) => { settings.color = key; persistSettings(); },
-      taken: () => takenColors(settings, YOU),
+      taken: () => (settings.mode === 'pass' ? takenColors(settings, YOU) : []), // colours only have to differ in Pass & Play; AI seats take the leftovers
     });
     const done = el('button', 'secondary', 'Done');
     done.type = 'button';
