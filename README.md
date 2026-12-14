@@ -9,7 +9,7 @@ Age of (genre here)
 
 Build order (each step its own build and commit):
 1. **Card data:** built, see Build Log #2.
-2. **Game module `fae.js`** (pattern of `pig.js`): pure `setup / legalActions / apply / observe / isOver / result`. Covers one line per roll, Sprite sums (>=), sacrifice and reroll, bust, steal with the extra Monarch line, clan locking, end condition, scoring, tiebreakers.
+2. **Game module `fae.js`:** built, see Build Log #3.
 3. **Reused Diceverse modules** (`rng`, `dice-pool`, `engine`, `scheduler`, `save`, `roster`): inlined into one self-contained `index.html`, no CDN.
 4. **Engine change:** `sameAction` in `engine.js` extended with Fae payload fields (target card, line, dice ids). *(Added by Claude. Change before authorizing if wanted.)*
 5. **Bot:** new `candidatePlans`, `rollout` (one card attempt), `turnValue` for `brain.js`. Bots may attack unlocked cards, Monarch steal line included. No hidden info, so no card-dealing sampler.
@@ -26,3 +26,4 @@ _Empty — nothing here yet._
 
 1. **Bare index.html skeleton** — `index.html` (doctype, viewport meta, title, empty body). Worked? Yes, 0 JS errors.
 2. **Card data** — `src/games/fae-data.js` (`CLANS` table, `CARDS`, `validateCards`). Worked? Yes, 0 JS errors; 14 cards, clan pts 7/6/3/7/4/3, set max 38.
+3. **Rules module `fae.js`** — `src/games/fae.js` (setup/legalActions/apply/score/result), `src/blocks/dice-pool.js` copied in as its dependency. Worked? Yes, 0 JS errors; 300 random 3-seat games all finish, 14 cards conserved.
