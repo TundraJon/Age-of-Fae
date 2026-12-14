@@ -336,7 +336,12 @@ function ruleTarget(obs, seat) {
     // card's points. Leading, it wants the game over, so centre cards come before steals.
     const leading = mine > bestOpp;
     const set = (c) => CLANS[c.card.clan].set;
-    cands.sort((a, b) => (leading ? (a.from === -1 ? 0 : 1) - (b.from === -1 ? 0 : 1) : 0) || set(b) - set(a) || CLANS[a.card.clan].cards - CLANS[b.card.clan].cards || b.card.pts - a.card.pts || a.id - b.id);
+    // Finish what it started: a clan it already holds 2+ cards of (or is one card short of) goes before everything else,
+    // fewest cards missing first. 99 = not in progress.
+    const have = (c) => me.captured.filter((id) => CARD[id].clan === c.card.clan).length;
+    const missing = (c) => CLANS[c.card.clan].cards - have(c);
+    const progress = (c) => (have(c) >= 1 && (have(c) >= 2 || missing(c) === 1) ? missing(c) : 99);
+    cands.sort((a, b) => progress(a) - progress(b) || (leading ? (a.from === -1 ? 0 : 1) - (b.from === -1 ? 0 : 1) : 0) || set(b) - set(a) || CLANS[a.card.clan].cards - CLANS[b.card.clan].cards || b.card.pts - a.card.pts || a.id - b.id);
     // Last centre card: take it to end the game, but only when that finishes with Bold still on top.
     const centre = cands.filter((c) => c.from === -1);
     if (leading && centre.length === 1 && centre[0].lines.some((l) => l.hit) && scoreAfterTaking(obs, seat, centre[0].id) > bestOpp) return centre[0].id;
