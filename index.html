@@ -215,8 +215,9 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 /* The opened card: a portrait card over a dimmed table. The dock (z-index 10) stays above it, so the dice remain usable. */
 .cardlayer { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 56px 14px 150px; background: rgba(0,0,0,0.62); }
 .cardlayer[hidden] { display: none; }
-.cardx { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(14,31,26,0.95); color: var(--text); font-size: 1.1rem; font-weight: 800; }
-.cardview { width: min(270px, 100%); background: #0e1f1a; border: 4px solid var(--cc); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+.cardwrap { position: relative; width: min(270px, 100%); }
+.cardx { position: absolute; top: -20px; right: -20px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #0e1f1a; color: var(--text); font-size: 1.1rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,0.5); } /* on the card's top-right corner, overhanging it, clear of the points */
+.cardview { width: 100%; background: #0e1f1a; border: 4px solid var(--cc); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
 .cvhead { display: flex; align-items: stretch; }
 .cvname { flex: 1; min-width: 0; display: flex; align-items: center; padding: 8px 10px; background: #fff; color: #111; font-weight: 900; font-size: 1rem; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
 .cvpts { flex: none; min-width: 3.4rem; display: grid; place-items: center; padding: 0 8px; background: var(--cc); color: #111; font-weight: 900; font-size: 2.2rem; line-height: 1; }
@@ -289,7 +290,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.10';
+const APP_VERSION = '0.11';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2173,6 +2174,60 @@ function lineEl(line) {
 const lineText = (line) => (typeof line === 'number' ? `${line} Sprites` : line.map((s) => SYMBOLS[s].name).join(' and '));
 
 // A card in the centre. With `onPick` it is a target the player can tap.
+// ---- Where the centre cards lie on the table (presentation only; the rules know nothing about it) ----
+// 14 fixed slots in rows of three. Cards are grouped by height (most lines first) so a tall card never stretches a row of short ones, and
+// shuffled within each row. A captured card leaves a gap, so the others stay put. A card that busts goes back to a random slot, but
+// only one that does not make the table taller. Everything is seeded from the game seed and the move count, so a resumed game shows the same table.
+function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+const seedBase = (s) => (Array.isArray(s.seed) ? s.seed[0] : s.seed) >>> 0;
+const seedMix = (base, n) => Math.imul(base ^ Math.imul(n + 1, 0x9e3779b1), 0x85ebca6b) >>> 0;
+const COLS = 3;
+function initialLayout(base) {
+  const rnd = mulberry(seedMix(base, -1));
+  const keyed = fae.CARDS.map((c) => ({ id: c.id, n: c.lines.length, r: rnd() })).sort((a, b) => b.n - a.n || a.r - b.r).map((c) => c.id);
+  const out = [];
+  for (let i = 0; i < keyed.length; i += COLS) {
+    const row = keyed.slice(i, i + COLS);
+    for (let k = row.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [row[k], row[j]] = [row[j], row[k]]; }
+    out.push(...row);
+  }
+  return out;
+}
+// Table height in lines: each row is as tall as its tallest card still in the centre.
+function tableHeight(layout, centre) {
+  let sum = 0;
+  for (let i = 0; i < layout.length; i += COLS) sum += Math.max(0, ...layout.slice(i, i + COLS).filter((id) => centre.has(id)).map((id) => CARD_BY_ID[id].lines.length));
+  return sum;
+}
+function relocate(layout, card, centre, seed) {
+  const i = layout.indexOf(card);
+  const base = tableHeight(layout, centre);
+  const moves = [];
+  for (let j = 0; j < layout.length; j++) {
+    if (j === i) continue;
+    const next = layout.slice();
+    [next[i], next[j]] = [next[j], next[i]]; // swapping with a gap is a move into the gap
+    if (tableHeight(next, centre) <= base) moves.push(next);
+  }
+  return moves.length ? moves[Math.floor(mulberry(seed)() * moves.length)] : layout;
+}
+// After a dispatched action: a bust on a centre card sends that card to a new slot. `target` and `centre` are what stood before the action.
+function nextLayout(layout, sess, target, centre, events) {
+  if (target && target.from === -1 && events.some((e) => e.type === 'BUST')) return relocate(layout, target.card, centre, seedMix(seedBase(sess), sess.log.length));
+  return layout;
+}
+// The table for a game in progress (new or resumed): replay its log on a fresh session and apply every bust.
+function buildLayout(sess) {
+  let layout = initialLayout(seedBase(sess));
+  const s = createSession(fae, sess.options, sess.seed);
+  for (const a of sess.log) {
+    const target = s.state.turn.target;
+    const centre = new Set(s.state.center);
+    layout = nextLayout(layout, s, target, centre, s.dispatch(a));
+  }
+  return layout;
+}
+
 // A centre card as an information tile (art pass: all 14 fit on screen). Tapping it opens the full card (see `drawCardView`).
 function tileEl(card, onPick, picked) {
   const clan = fae.CLANS[card.clan];
@@ -2222,6 +2277,7 @@ function lockedSet(clanKey) {
 const sched = createScheduler();
 let busy = false; // true while the dice are rolling: nothing that depends on the roll shows or works until they settle
 let sel = new Set(); // dice the player has tapped
+let layout = []; // slot order of the centre cards (see initialLayout)
 let inspectId = null; // the card the human has opened to look at; it only joins the turn when a line is filled (or a die sacrificed) on it
 let note = ''; // what the last action ended in ("Zed captured Amber Spire"), shown until the next action
 let throwFrom = -1e9; // when the current dice throw began
@@ -2249,6 +2305,8 @@ function act(action) {
 // Apply one action (a human's tap or the AI's choice), show what it led to, then move on.
 function run(action) {
   let events;
+  const target = session.state.turn.target;
+  const centre = new Set(session.state.center);
   try {
     events = session.dispatch(action);
   } catch {
@@ -2256,6 +2314,7 @@ function run(action) {
     drawGame();
     return;
   }
+  layout = nextLayout(layout, session, target, centre, events);
   persistSession();
   sel = new Set();
   note = describe(events);
@@ -2356,14 +2415,16 @@ function drawCardView(st) {
   const body = el('div', 'cvbody');
   body.append(art, box);
   view.append(head, tab, size, body);
-  layer.appendChild(view);
+  const wrap = el('div', 'cardwrap');
+  wrap.appendChild(view);
+  layer.appendChild(wrap);
   if (!committed && human) {
     const x = el('button', 'cardx', '\u2715');
     x.type = 'button';
     x.dataset.key = 'close';
     x.setAttribute('aria-label', 'Put the card back');
     x.addEventListener('click', () => { inspectId = null; drawGame(); });
-    layer.appendChild(x);
+    wrap.appendChild(x);
   }
 }
 
@@ -2462,7 +2523,7 @@ function drawGame() {
 
   ui.centerHead.textContent = `Centre · ${st.center.length} left`;
   ui.center.innerHTML = '';
-  st.center.slice().sort((a, b) => a - b).forEach((id) => ui.center.appendChild(tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
+  layout.forEach((id) => ui.center.appendChild(st.center.includes(id) ? tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked) : el('div', 'cgap'))); // a gap keeps its slot, so nothing shifts
 
   ui.piles.innerHTML = '';
   st.seats.forEach((s, i) => {
@@ -2603,6 +2664,7 @@ function enterGame() {
   busy = false;
   sel = new Set();
   inspectId = null;
+  layout = buildLayout(session);
   note = '';
   app.innerHTML = '';
   const screen = el('section', 'screen ingame');
