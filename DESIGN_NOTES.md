@@ -82,8 +82,8 @@ Every card in a multi-card clan has a standalone Monarch box in the top-left cor
 
 ### End and scoring
 - Game ends immediately when the last card in the center is claimed.
-- Score = printed points on all face-up cards + clan set bonus for each completed face-down clan.
-- **Clan bonus: believed to be +1 per completed clan. UNVERIFIED. Jon will confirm later. Build it as a single editable constant/config value.**
+- Score = printed points on all face-up cards + the value of each completed face-down clan. A completed clan's set value REPLACES its cards' individual points.
+- **Clan set values (verified by Jon): Sunlit 10 (cards total 7, +3), Frost 8 (6, +2), Thistle 4 (3, +1), Starlight 8 (7, +1), Shadowbriar 5 (4, +1), High Fae Throne 3 (3, locks only, +0). All six = 38 max. Build as one editable table.**
 - Highest total wins.
 - Tiebreakers: 1) most total cards captured, 2) most completed clan sets, 3) shared victory.
 
@@ -135,7 +135,7 @@ Oda: Gifu, Matsumoto, Odani, Azuchi. Tokugawa: Edo, Kiyosu, Inuyama. Chosokabe: 
 ## Open Items
 
 - [ ] Jon uploads the relevant existing game code (dice rolling/rendering, turn and player management, AI decisions). Only the relevant parts.
-- [ ] Jon verifies the clan set bonus values (currently assumed +1 per clan).
+- [x] Clan set values verified (see Scoring). Jon also keeps `moods.js` and avatars from Diceverse.
 - [ ] Jon gives explicit go-ahead before any build.
 - [ ] Later: printable sizing, then card redesign for IP safety.
 
