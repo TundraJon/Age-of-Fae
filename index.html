@@ -179,10 +179,57 @@ svg.sym.d { color: #67e8f9; }
 .mini .mn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini b { color: var(--gold); }
 .mini.down { background: rgba(0,0,0,0.5); border: 1px dashed var(--cc); border-left-width: 5px; }
+
+/* ---- 6c: dice and the turn panel (dice rules from Jon's dice.css) ---- */
+.dice { display: flex; gap: 18px; justify-content: center; }
+.die { --s: 96px; position: relative; width: var(--s); height: var(--s); font-size: var(--s); /* em = the die's size, used by the throw */ perspective: calc(var(--s) * 5); }
+.die.throwing { z-index: 3; }
+.die .tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-14deg) rotateY(-16deg); }
+.die .cube { position: absolute; inset: 0; transform-style: preserve-3d; }
+.die .face { position: absolute; inset: 0; padding: calc(var(--s) * 0.1); border-radius: calc(var(--s) * 0.18); background: linear-gradient(145deg, #ffffff, #e3e3e3); box-shadow: inset -2px -2px 5px rgba(0,0,0,0.16), inset 2px 2px 4px rgba(255,255,255,0.9); backface-visibility: hidden; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+.die .f1 { transform: translateZ(calc(var(--s) / 2)); }
+.die .f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.die .f3 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.die .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.die .f2 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.die .f5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+.die .shadow { position: absolute; left: 8%; right: 8%; bottom: -8%; height: 16%; border-radius: 50%; background: rgba(0,0,0,0.4); filter: blur(4px); }
+.die.blank { opacity: 0.25; }
+.die .face.symf { display: flex; align-items: center; justify-content: center; padding: 0; }
+.die .symface { color: var(--ink); font-weight: 800; font-size: calc(var(--s) * 0.5); line-height: 1; text-align: center; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px rgba(255,255,255,0.9)); } /* a light halo so a gray symbol stands out on any body colour */
+.die .symface.imgsym { width: 82%; height: 82%; font-size: 0; filter: none; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.symface.img-dfly { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v18' stroke='%230891b2' stroke-width='2' stroke-linecap='round'/%3E%3Cg fill='%230891b2'%3E%3Cellipse cx='7' cy='9' rx='5' ry='2.2' transform='rotate(-18 7 9)'/%3E%3Cellipse cx='17' cy='9' rx='5' ry='2.2' transform='rotate(18 17 9)'/%3E%3Cellipse cx='7.5' cy='13.5' rx='4.5' ry='2' transform='rotate(14 7.5 13.5)'/%3E%3Cellipse cx='16.5' cy='13.5' rx='4.5' ry='2' transform='rotate(-14 16.5 13.5)'/%3E%3C/g%3E%3C/svg%3E"); }
+.dieBtn { background: none; border: 0; padding: 4px; border-radius: 14px; min-width: 52px; min-height: 52px; }
+.dieBtn:disabled { cursor: default; opacity: 1; }
+.dieBtn.sel { box-shadow: 0 0 0 3px var(--gold); background: rgba(251,191,36,0.18); }
+.dice.fae { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 8px 14px; padding: 6px 0; }
+.dice.fae .die { --s: 50px; }
+
+.turnpanel { display: flex; flex-direction: column; gap: 8px; }
+.turnpanel h2 { margin: 0; }
+.turnpanel[hidden] { display: none; }
+.hint { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.35; }
+.turnnote { margin: 0; color: var(--gold); font-weight: 700; font-size: 0.9rem; }
+.ttarget { display: flex; align-items: center; gap: 8px; border-left: 6px solid var(--cc); padding-left: 8px; }
+.ttarget .ccl { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cc); flex: 1; }
+.ttarget .cpts { flex: none; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--cc); color: #111; font-weight: 900; font-size: 0.85rem; display: grid; place-items: center; }
+.tlines { display: flex; flex-wrap: wrap; gap: 8px; }
+.tline { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid var(--line); }
+.tline .fln { background: none; border: 0; padding: 0; min-height: 0; }
+.tline.extra { border-style: dashed; }
+.tline.done { border-color: #34d399; }
+.tline.done .fln { opacity: 0.5; }
+.tused { display: inline-flex; align-items: center; gap: 4px; color: #34d399; font-weight: 800; }
+.tused b { color: var(--text); }
+.rollbtn, .sacbtn { width: 100%; }
+.fcard.target, .mini.target { cursor: pointer; box-shadow: 0 0 0 2px rgba(251,191,36,0.85); }
+.fcard.picked, .mini.picked { box-shadow: 0 0 0 3px var(--gold); background: rgba(251,191,36,0.14); }
+.mini.target { color: inherit; font: inherit; font-size: 0.85rem; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1169,6 +1216,151 @@ function thinkMs(closeness) {
   return Math.round(700 + Math.min(1, closeness) * 800);
 }
 
+// ==== from Diceverse ui/dice.js (commit 5f5e525) ====
+// Dice: a real CSS 3D cube (six faces, no library, no canvas). At rest the result face is on top, facing the camera, with a
+// small tilt so a sliver of the sides shows. When thrown, the cube drops in, bounces about three times with a shadow, spins down
+// and settles exactly on its value. The throw is cosmetic: the roll was decided by the rules before it starts.
+
+// How long a throw lasts, and how long after the dice stop the choices a roll leads to appear (where to place a marker, which
+// category to score).
+const ROLL_MS = 1000;
+const REVEAL_MS = 250;
+// Nothing that depends on a roll's result may show until the dice have stopped and this long has passed (the rule in CLAUDE.md).
+const SETTLE_MS = ROLL_MS + REVEAL_MS;
+
+// Pip positions on a 3 x 3 grid for each face. Opposite faces add to 7 (1/6, 2/5, 3/4).
+const PIPS = {
+  1: [5],
+  2: [1, 9],
+  3: [1, 5, 9],
+  4: [1, 3, 7, 9],
+  5: [1, 3, 5, 7, 9],
+  6: [1, 3, 4, 6, 7, 9],
+};
+
+// The rotation that brings face N toward the camera (face 1 is the front, 6 the back, 3 the right, 4 the left, 2 the top, 5 the
+// bottom of the un-rotated cube).
+const REST = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
+
+// How each die of a throw varies, picked by the die's position in the throw and the throw's number, so the dice never move in
+// lockstep. No randomness. lat: the sideways start offset in die sizes; spin: how much it rolls (1 = the base 720 degrees);
+// wob: degrees the rolling axis is turned from straight across the travel, so a die tumbles a little off the straight line.
+const LAT = [-1.0, 0.0, 1.0, -0.6, 0.8, 0.3];
+const SPIN = [1, 1.15, 0.9, 1.05, 0.95, 1.1];
+const WOB = [-22, 12, 28, -15, 20, -28];
+
+let throwAt = 0; // when the current throw started (set by the shell; a re-render during a throw continues it)
+let throwNo = 0;
+let throwDir = [0, -1]; // which way the dice travel on the screen (x right, y down); up = thrown from the bottom
+let seq = 0; // the position of the next die in this render pass
+
+// `dir` is the travel direction: [0, -1] from the bottom (up), [-0.7, 0.7] from the top right, [1, 0] from the left, [-1, 0] from the right.
+function startThrow(at, dir) { throwAt = at; throwNo += 1; if (dir) throwDir = dir; }
+const throwAge = () => (typeof performance !== 'undefined' ? performance.now() - throwAt : ROLL_MS); // how long ago the last throw started (ms)
+function beginDice() { seq = 0; }
+
+const num = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
+
+// `symbols` (six emoji, one per face number) draws symbol dice instead of pips; an empty entry (null) keeps the pips on that face; `kind` is the body colour (green, yellow, red, crew).
+// `images` (six CSS class names, one per face number, each drawing a picture as a background image) and `labels` (six names for the screen reader) draw picture dice, as the Martian Dice.
+// `pips` (six numbers, one per cube face) sets how many pips each face shows, for dice such as 1, 1, 2, 2, 3, 3.
+function renderDie(value, { tumble = false, danger = true, cls = '', sides = 6, symbols = null, kind = '', pips = null, images = null, labels = null } = {}) {
+  if (sides !== 6) throw new Error('Only six-sided dice are built so far');
+  const k = seq++;
+  const el = document.createElement('div');
+  el.className = 'die' + (value == null ? ' blank' : '') + ((symbols && symbols.every(Boolean)) || (images && images.every(Boolean)) ? ' sym' : '') + (kind ? ' k-' + kind : '') + (cls ? ' ' + cls : '');
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', value == null ? 'Die, not rolled' : (labels && labels[value - 1] ? `Die showing ${labels[value - 1]}` : symbols && symbols[value - 1] ? `Die showing ${symbols[value - 1]}` : `Die showing ${pips ? pips[value - 1] : value}`));
+
+  const tilt = document.createElement('div');
+  tilt.className = 'tilt';
+  const cube = document.createElement('div');
+  cube.className = 'cube';
+  for (let f = 1; f <= 6; f++) {
+    const face = document.createElement('div');
+    face.className = `face f${f}`;
+    face.setAttribute('aria-hidden', 'true');
+    if (images && images[f - 1]) { // a picture face (drawn only once the die has a value, like the symbols)
+      face.classList.add('symf');
+      const sy = document.createElement('div');
+      sy.className = 'symface imgsym' + (value != null ? ' ' + images[f - 1] : '');
+      face.appendChild(sy);
+      cube.appendChild(face);
+      continue;
+    }
+    if (symbols && symbols[f - 1]) {
+      face.classList.add('symf');
+      const sy = document.createElement('div');
+      sy.className = 'symface' + (symbols[f - 1] && symbols[f - 1].length > 3 ? ' two' : '');
+      if (value != null) sy.textContent = symbols[f - 1];
+      face.appendChild(sy);
+      cube.appendChild(face);
+      continue;
+    }
+    for (let i = 1; i <= 9; i++) {
+      const cell = document.createElement('div');
+      if (value != null && PIPS[pips ? pips[f - 1] : f].includes(i)) cell.className = 'pip' + (f === 1 && danger ? ' danger' : '');
+      face.appendChild(cell);
+    }
+    cube.appendChild(face);
+  }
+  const [fx, fy] = REST[value] || REST[1];
+  const rest = `translate3d(0, 0, 0) rotateX(${fx}deg) rotateY(${fy}deg) rotateZ(0deg)`;
+  cube.style.transform = rest;
+  const shadow = document.createElement('div');
+  shadow.className = 'shadow';
+  tilt.appendChild(cube);
+  el.append(shadow, tilt);
+
+  // The throw. Skipped in the fast test mode, for a die that is not thrown, and once the throw is over.
+  const age = typeof performance !== 'undefined' ? performance.now() - throwAt : ROLL_MS;
+  const fast = typeof document !== 'undefined' && document.body && document.body.classList.contains('fast');
+  if (tumble && value != null && !fast && age < ROLL_MS && cube.animate) {
+    const n = (k + throwNo) % LAT.length;
+    const [tx, ty] = throwDir;
+    const w = (WOB[n] * Math.PI) / 180;
+    const bx = -ty; // the rolling axis starts perpendicular to the travel and is turned by the wobble
+    const by = tx;
+    const ax = num(bx * Math.cos(w) - by * Math.sin(w), 3);
+    const ay = num(bx * Math.sin(w) + by * Math.cos(w), 3);
+    // along: where the die is on its path (die sizes, negative = behind the middle, on the thrower's side); s: how close it is to the
+    // camera (the bounces); k: how much of the roll is left. The die lands, bounces toward the camera three times, and settles.
+    const steps = [
+      { o: 0, a: -3.4, s: 1.0, k: 1.0, e: 'ease-out' },
+      { o: 0.18, a: -2.0, s: 1.3, k: 0.85, e: 'ease-in' },
+      { o: 0.32, a: -0.95, s: 1.0, k: 0.6, e: 'ease-out' },
+      { o: 0.46, a: -0.45, s: 1.2, k: 0.4, e: 'ease-in' },
+      { o: 0.6, a: -0.15, s: 1.0, k: 0.22, e: 'ease-out' },
+      { o: 0.72, a: -0.05, s: 1.1, k: 0.1, e: 'ease-in' },
+      { o: 0.84, a: 0, s: 1.0, k: 0.03, e: 'ease-out' },
+      { o: 1, a: 0, s: 1.0, k: 0, e: 'linear' },
+    ];
+    const at = (p) => {
+      const lat = LAT[n] * (p.o >= 0.84 ? 0 : 1 - p.o / 0.84) * 1.2; // the sideways offset fades out as the die settles
+      return [tx * p.a - ty * lat, ty * p.a + tx * lat];
+    };
+    // The roll angle rises toward 0 (it starts negative), so the die rolls forward along its travel and lands on its resting face.
+    const frames = steps.map((p) => {
+      const [x, y] = at(p);
+      return {
+        offset: p.o,
+        easing: p.e,
+        transform: p.o === 1 ? rest : `translate3d(${num(x)}em, ${num(y)}em, ${num((p.s - 1) * 1.2)}em) scale(${p.s}) rotate3d(${ax}, ${ay}, 0, ${num(-720 * SPIN[n] * p.k, 0)}deg) rotateX(${fx}deg) rotateY(${fy}deg)`,
+      };
+    });
+    el.classList.add('throwing');
+    const a = cube.animate(frames, { duration: ROLL_MS, fill: 'both' });
+    a.currentTime = Math.max(0, age); // a re-render in the middle of a throw carries on from where it was
+    // the shadow follows the die along the table and shrinks while the die is close to the camera
+    shadow.animate(steps.map((p) => {
+      const [x, y] = at(p);
+      const up = (p.s - 1) / 0.3;
+      return { offset: p.o, transform: `translate(${num(x)}em, ${num(y)}em) scale(${num(1.15 - 0.27 * up)})`, opacity: num(0.45 - 0.3 * up) };
+    }), { duration: ROLL_MS, fill: 'both' }).currentTime = Math.max(0, age);
+  }
+  return el;
+}
+
 // ==== Age of Fae rules: src/games/fae-data.js + src/games/fae.js, wrapped in one namespace (the src files stay the tested source) ====
 const fae = (() => {
 // Fae Courts card data (Age of War 1:1 clone, Fae-themed). Pure data + one startup check.
@@ -1587,6 +1779,8 @@ function segment(labels, current, onPick) {
 }
 
 function renderMenu() {
+  sched.cancelAll();
+  busy = false;
   session = null;
   app.innerHTML = '';
   const screen = el('section', 'screen');
@@ -1641,13 +1835,21 @@ function renderMenu() {
   app.appendChild(screen);
 }
 
-// ==== 6b: the table (static view of the state; taps and dice arrive in 6c) ====
+// ==== 6b + 6c: the table and the turn flow ====
+// The view only draws from the session state and turns taps into actions; every rule lives in fae.js.
 // Clan colours from DESIGN_NOTES (presentation only, so the data table stays pure).
 const CLAN_COLORS = { sunlit: '#facc15', frost: '#d6b98a', thistle: '#7b93c4', starlight: '#b072d1', shadowbriar: '#e5484d', throne: '#22a55b' };
 const CARD_BY_ID = Object.fromEntries(fae.CARDS.map((c) => [c.id, c]));
 // Placeholder symbols until the art pass (step 7). There is no dragonfly emoji, so it is a small inline picture.
 const DRAGONFLY_SVG = '<svg class="sym d" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="7" cy="9" rx="5" ry="2.2" transform="rotate(-18 7 9)"/><ellipse cx="17" cy="9" rx="5" ry="2.2" transform="rotate(18 17 9)"/><ellipse cx="7.5" cy="13.5" rx="4.5" ry="2" transform="rotate(14 7.5 13.5)"/><ellipse cx="16.5" cy="13.5" rx="4.5" ry="2" transform="rotate(-14 16.5 13.5)"/></g></svg>';
 const SYMBOLS = { M: { html: '<span class="sym" aria-hidden="true">\u{1F451}</span>', name: 'Monarch' }, B: { html: '<span class="sym" aria-hidden="true">\u{1F319}</span>', name: 'Moonbeam' }, D: { html: DRAGONFLY_SVG, name: 'Dragonfly' } };
+
+// The dice: faces 1-3 are Sprites (icon plus the number), 4 Moonbeam, 5 Dragonfly (a picture face), 6 Monarch: the same key as the physical d6.
+const FACE_SYMBOLS = ['\u{1F9DA}1', '\u{1F9DA}2', '\u{1F9DA}3', '\u{1F319}', null, '\u{1F451}'];
+const FACE_IMAGES = [null, null, null, null, 'img-dfly', null];
+const FACE_LABELS = ['Sprite 1', 'Sprite 2', 'Sprite 3', 'Moonbeam', 'Dragonfly', 'Monarch'];
+// A die face as small markup (for dice already placed on a line).
+const faceHtml = (v) => (v <= 3 ? `<span class="sym" aria-hidden="true">\u{1F9DA}</span><b>${v}</b>` : SYMBOLS[{ 4: 'B', 5: 'D', 6: 'M' }[v]].html);
 
 // One battle line: a symbol line is its icons in one box, a number line is "N" plus the Sprite icon (Sprite dice summing to at least N).
 function lineEl(line) {
@@ -1658,13 +1860,21 @@ function lineEl(line) {
 }
 const lineText = (line) => (typeof line === 'number' ? `${line} Sprites` : line.map((s) => SYMBOLS[s].name).join(' and '));
 
-function cardTile(card) {
+// A card in the centre. With `onPick` it is a target the player can tap.
+function cardTile(card, onPick, picked) {
   const clan = fae.CLANS[card.clan];
-  const tile = el('div', 'fcard');
+  const tile = el('div', 'fcard' + (onPick ? ' target' : '') + (picked ? ' picked' : ''));
   tile.style.setProperty('--cc', CLAN_COLORS[card.clan]);
   tile.dataset.card = card.id;
-  tile.setAttribute('role', 'group');
-  tile.setAttribute('aria-label', `${card.name}, ${card.pts} ${card.pts === 1 ? 'point' : 'points'}, ${clan.name}: ${card.lines.map(lineText).join('; ')}${card.steal ? '. Taking it from a player needs one extra Monarch' : ''}`);
+  const label = `${card.name}, ${card.pts} ${card.pts === 1 ? 'point' : 'points'}, ${clan.name}: ${card.lines.map(lineText).join('; ')}${card.steal ? '. Taking it from a player needs one extra Monarch' : ''}`;
+  tile.setAttribute('aria-label', onPick ? `Go after ${label}` : label);
+  tile.setAttribute('role', onPick ? 'button' : 'group');
+  if (onPick) {
+    tile.tabIndex = 0;
+    tile.dataset.key = `c${card.id}`;
+    tile.addEventListener('click', onPick);
+    tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(); } });
+  }
   const head = el('div', 'ch');
   head.append(el('span', 'cn', card.name), el('span', 'cpts', String(card.pts)));
   const lines = el('div', 'flines');
@@ -1679,11 +1889,17 @@ function cardTile(card) {
   return tile;
 }
 
-// A captured card in a player's pile, and a locked (face-down) clan set.
-function miniCard(card) {
-  const m = el('span', 'mini');
+// A captured card in a player's pile (a button when it can be taken), and a locked (face-down) clan set.
+function miniCard(card, onPick, picked) {
+  const m = el(onPick ? 'button' : 'span', 'mini' + (onPick ? ' target' : '') + (picked ? ' picked' : ''));
   m.style.setProperty('--cc', CLAN_COLORS[card.clan]);
   m.append(el('span', 'mn', card.name), el('b', null, String(card.pts)));
+  if (onPick) {
+    m.type = 'button';
+    m.dataset.key = `c${card.id}`;
+    m.setAttribute('aria-label', `Take ${card.name} from this player`);
+    m.addEventListener('click', onPick);
+  }
   return m;
 }
 function lockedSet(clanKey) {
@@ -1694,10 +1910,159 @@ function lockedSet(clanKey) {
   return m;
 }
 
-// Redraw every changing part from the session state. 6c calls this after each action.
+/* ---------- turn flow ---------- */
+const sched = createScheduler();
+let busy = false; // true while the dice are rolling: nothing that depends on the roll shows or works until they settle
+let sel = new Set(); // dice the player has tapped
+let note = ''; // what the last action ended in ("Zed captured Amber Spire"), shown until the next action
+let throwFrom = -1e9; // when the current dice throw began
+const fastMode = () => document.body.classList.contains('fast'); // ?-less test switch: no waits, no throws
+const settleMs = () => (fastMode() ? 0 : reduced() ? REVEAL_MS : SETTLE_MS);
+const announce = (text) => { const live = document.getElementById('live'); if (live) { live.textContent = ''; setTimeout(() => (live.textContent = text), 20); } };
+
+// What the finished turn became, from the events (a capture, a clan lock, a bust).
+function describe(events) {
+  const name = (i) => session.state.seats[i].name;
+  const out = [];
+  events.forEach((e) => {
+    if (e.type === 'CAPTURED') out.push(`${name(e.seat)} captured ${CARD_BY_ID[e.card].name}${e.from === -1 ? '' : ` from ${name(e.from)}`}.`);
+    else if (e.type === 'CLAN_LOCKED') out.push(`${fae.CLANS[e.clan].name} is locked.`);
+    else if (e.type === 'BUST') out.push(`${name(e.seat)} busted and took nothing.`);
+  });
+  return out.join(' ');
+}
+
+function act(action) {
+  if (busy || !session || session.isOver() || session.state.seats[session.state.current].isBot) return;
+  let events;
+  try {
+    events = session.dispatch(action);
+  } catch {
+    note = 'That move is not allowed.';
+    drawGame();
+    return;
+  }
+  persistSession();
+  sel = new Set();
+  note = describe(events);
+  if (note) announce(note);
+  if (events.some((e) => e.type === 'ROLLED')) {
+    const now = performance.now();
+    throwFrom = now;
+    startThrow(now, [0, -1]); // a human throws from the bottom
+    busy = true;
+    drawGame();
+    sched.after(settleMs(), () => { busy = false; drawGame(); }); // the choices a roll leads to appear only after the dice settle
+  } else drawGame();
+}
+
+// Tap a line: use the tapped dice if they can fill it (extra Sprites are trimmed), otherwise pick the cheapest way automatically.
+function onLine(i) {
+  const st = session.state;
+  const opts = fae.legalActions(st, st.current).filter((a) => a.type === 'PLACE' && a.line === i);
+  const dice = st.turn.dice;
+  const pool = sel.size ? opts.filter((a) => a.ids.every((id) => sel.has(id))) : opts;
+  if (!pool.length) { note = sel.size ? 'Those dice do not fill that line.' : 'Nothing you rolled fills that line.'; drawGame(); return; }
+  const cost = (a) => [a.ids.length, a.ids.reduce((t, id) => t + dice[id].value, 0)];
+  const best = pool.reduce((b, a) => { const x = cost(a), y = cost(b); return x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]) ? a : b; });
+  act(best);
+}
+
+function dieButton(d, canPick, tumble) {
+  const b = el('button', 'dieBtn' + (sel.has(d.id) ? ' sel' : ''));
+  b.type = 'button';
+  b.dataset.key = `d${d.id}`;
+  b.disabled = !canPick || d.value == null;
+  b.setAttribute('aria-pressed', String(sel.has(d.id)));
+  b.appendChild(renderDie(d.value, { tumble, danger: false, symbols: FACE_SYMBOLS, images: FACE_IMAGES, labels: FACE_LABELS }));
+  b.addEventListener('click', () => { if (sel.has(d.id)) sel.delete(d.id); else sel.add(d.id); drawGame(); });
+  return b;
+}
+
+// The panel for the turn in progress: the target and its lines, the free dice, and the Roll / Sacrifice buttons.
+function drawTurn(st, legal, targets) {
+  const p = ui.turn;
+  p.innerHTML = '';
+  if (fae.isOver(st)) { p.hidden = true; return; }
+  p.hidden = false;
+  const t = st.turn;
+  const seat = st.seats[st.current];
+  const human = !seat.isBot;
+  const free = t.dice.filter((d) => d.state === 'free');
+  const places = legal.filter((a) => a.type === 'PLACE');
+
+  p.appendChild(el('h2', null, `${seat.name}'s turn`));
+  if (note) p.appendChild(el('p', 'turnnote', note));
+  let msg;
+  if (!human) msg = `${seat.name} is thinking...`; // the AI's moves arrive in 6d
+  else if (busy) msg = 'Rolling...';
+  else if (t.phase === 'roll') msg = t.target ? `Roll your remaining ${free.length} ${free.length === 1 ? 'die' : 'dice'}.` : 'Roll all 7 dice.';
+  else if (t.phase === 'choose') msg = "Choose a target: tap a card in the centre, or a face-up card in another player's pile.";
+  else msg = places.length ? 'Tap dice, then tap a line to fill it (one line per roll). Tapping a line alone picks the dice for you.' : 'Nothing fits. Tap one die and sacrifice it.';
+  p.appendChild(el('p', 'hint', msg));
+
+  if (t.target) {
+    const card = CARD_BY_ID[t.target.card];
+    const head = el('div', 'ttarget');
+    head.style.setProperty('--cc', CLAN_COLORS[card.clan]);
+    head.append(el('b', null, card.name), el('span', 'ccl', fae.CLANS[card.clan].name), el('span', 'cpts', String(card.pts)));
+    p.appendChild(head);
+    if (t.target.from !== -1 && card.steal) p.appendChild(el('p', 'note', `Taking it from ${st.seats[t.target.from].name}: one extra Monarch line.`));
+    const lines = el('div', 'tlines');
+    t.lines.forEach((ln, i) => {
+      const filled = t.filled[i];
+      const b = el('button', 'tline' + (filled ? ' done' : '') + (i >= card.lines.length ? ' extra' : ''));
+      b.type = 'button';
+      b.dataset.key = `l${i}`;
+      b.disabled = filled || !human || busy || t.phase !== 'act';
+      b.setAttribute('aria-label', `${i >= card.lines.length ? 'Extra steal line: ' : 'Line: '}${lineText(ln)}${filled ? ', filled' : ''}`);
+      b.appendChild(lineEl(ln));
+      if (filled) {
+        const used = el('span', 'tused');
+        used.innerHTML = '✓ ' + t.dice.filter((d) => d.state === 'placed' && d.line === i).map((d) => faceHtml(d.value)).join('');
+        b.appendChild(used);
+      }
+      b.addEventListener('click', () => onLine(i));
+      lines.appendChild(b);
+    });
+    p.appendChild(lines);
+  }
+
+  const tumble = performance.now() - throwFrom < ROLL_MS && !fastMode() && !reduced();
+  beginDice();
+  const tray = el('div', 'dice fae');
+  const canPick = human && !busy && t.phase === 'act';
+  free.forEach((d) => tray.appendChild(dieButton(d, canPick, tumble)));
+  p.appendChild(tray);
+  const out = t.dice.filter((d) => d.state === 'out').length;
+  if (out) p.appendChild(el('p', 'note', `Sacrificed this turn: ${out}`));
+
+  if (human && !busy && t.phase === 'roll') {
+    const roll = el('button', 'primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`);
+    roll.type = 'button';
+    roll.dataset.key = 'roll';
+    roll.addEventListener('click', () => act({ type: 'ROLL' }));
+    p.appendChild(roll);
+  } else if (human && !busy && t.phase === 'act') {
+    const sac = el('button', 'secondary sacbtn', 'Sacrifice selected die');
+    sac.type = 'button';
+    sac.dataset.key = 'sac';
+    sac.disabled = sel.size !== 1;
+    sac.addEventListener('click', () => act({ type: 'SACRIFICE', ids: [...sel] }));
+    p.appendChild(sac);
+  }
+}
+
+// Redraw every changing part from the session state; called after each action.
 function drawGame() {
+  const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null; // keep keyboard focus across the redraw
   const st = session.state;
   const opts = session.options.seats;
+  const human = !st.seats[st.current].isBot;
+  const legal = human && !busy ? fae.legalActions(st, st.current) : [];
+  const targets = new Set(legal.filter((a) => a.type === 'CHOOSE').map((a) => a.card));
+  const picked = st.turn.target ? st.turn.target.card : null;
+
   ui.scores.innerHTML = '';
   st.seats.forEach((s, i) => {
     const chip = el('div', 'chip' + (i === st.current ? ' active' : ''));
@@ -1708,11 +2073,13 @@ function drawGame() {
     chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`));
     ui.scores.appendChild(chip);
   });
-  ui.turn.textContent = fae.isOver(st) ? 'Game over' : `${st.seats[st.current].name} to play`;
+  ui.status.textContent = fae.isOver(st) ? 'Game over' : '';
+
+  drawTurn(st, legal, targets);
 
   ui.centerHead.textContent = `Centre · ${st.center.length} left`;
   ui.center.innerHTML = '';
-  st.center.slice().sort((a, b) => a - b).forEach((id) => ui.center.appendChild(cardTile(CARD_BY_ID[id])));
+  st.center.slice().sort((a, b) => a - b).forEach((id) => ui.center.appendChild(cardTile(CARD_BY_ID[id], targets.has(id) ? () => act({ type: 'CHOOSE', card: id }) : null, id === picked)));
 
   ui.piles.innerHTML = '';
   st.seats.forEach((s, i) => {
@@ -1721,14 +2088,19 @@ function drawGame() {
     h.style.setProperty('--cc', opts[i].color);
     const pile = el('div', 'pile');
     s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
-    s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id])));
+    s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id], targets.has(id) ? () => act({ type: 'CHOOSE', card: id }) : null, id === picked)));
     if (!pile.children.length) pile.appendChild(el('span', 'plnone', 'No cards yet'));
     panel.append(h, pile);
     ui.piles.appendChild(panel);
   });
+  if (keep) { const e = app.querySelector(`[data-key="${keep}"]`); if (e && !e.disabled) e.focus(); }
 }
 
 function enterGame() {
+  sched.cancelAll();
+  busy = false;
+  sel = new Set();
+  note = '';
   app.innerHTML = '';
   const screen = el('section', 'screen');
   const bar = el('header', 'bar');
@@ -1737,10 +2109,10 @@ function enterGame() {
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
   bar.append(menu);
-  ui = { scores: el('div', 'scores'), turn: el('div', 'turnline'), center: el('div', 'cards'), centerHead: el('h2'), piles: el('div', 'piles') };
+  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), piles: el('div', 'piles') };
   const centerPanel = el('div', 'panel');
   centerPanel.append(ui.centerHead, ui.center);
-  screen.append(bar, ui.scores, ui.turn, centerPanel, ui.piles);
+  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.piles);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
   drawGame();
