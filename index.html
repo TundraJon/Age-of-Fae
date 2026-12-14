@@ -4,8 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Age of Fae</title>
+<style>
+/* Base styles and setup-screen rules, taken from Jon's Diceverse theme.css (avatar-builder.css base + the menu, panel, seg, stepper and score-chip rules). */
+:root {
+  --felt-1: #134e3a;
+  --felt-2: #08211a;
+  --gold: #fbbf24;
+  --gold-2: #d99a0b;
+  --ink: #0f172a;
+  --panel: rgba(0, 0, 0, 0.5);
+  --line: rgba(255, 255, 255, 0.12);
+  --danger: #dc2626;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+/* Text size: the base size grows a little with the screen width (16 px up to 20 px on a tablet) and the Text size setting scales it again
+   (Normal 1, Large 1.125, Larger 1.25). Every size written in rem follows it. */
+html { font-size: calc(clamp(16px, 4.1vw, 20px) * var(--ts, 1)); }
+html[data-text="large"] { --ts: 1.125; }
+html[data-text="larger"] { --ts: 1.25; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at center, var(--felt-1) 0%, var(--felt-2) 100%) fixed;
+  min-height: 100dvh;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.primary { min-height: 56px; border: 0; border-radius: 14px; font-weight: 800; font-size: 1.1rem; color: var(--ink); background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
+.secondary { min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.08); font-weight: 600; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+#app { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
+.screen { flex: 1; display: flex; flex-direction: column; padding: 12px 16px 16px; gap: 12px; position: relative; }
+header.bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
+header.bar h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--gold); }
+.icon-btn { min-height: 44px; min-width: 44px; padding: 0 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 22px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; backdrop-filter: blur(6px); }
+.panel h2 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+
+/* Menu */
+.hero { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 56px 0 4px; } /* logo and title on one line; the right padding keeps clear of the settings button (6a2) */
+.hero .logo { font-size: 2rem; line-height: 1; }
+.hero h1 { margin: 0; font-size: 1.5rem; color: var(--gold); letter-spacing: 0.08em; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.seg button { min-height: 48px; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; line-height: 1.15; padding-top: 6px; padding-bottom: 6px; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row h2 { margin: 0; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.08); font-size: 1.4rem; }
+.stepper span { min-width: 2ch; text-align: center; font-size: 1.4rem; font-weight: 800; color: var(--gold); }
+
+/* Score chips */
+.scores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.chip { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.chip.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
+.chip .name .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.25); }
+.chip .name { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+.chip.active .name { color: var(--gold); }
+.chip .total { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.chip .tp { font-size: 0.85rem; color: var(--gold); min-height: 1.1em; }
+.savewarn { font-size: 0.8rem; color: var(--gold); text-align: center; padding: 2px 0; }
+</style>
 </head>
 <body>
+<div id="app"></div>
 <script type="module">
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -208,10 +277,10 @@ function replaySession(game, saved) {
   }
 }
 
-// ==== from Diceverse shell/save.js (commit 5f5e525) ====
+// ==== from Diceverse shell/save.js (commit 5f5e525); storage keys prefixed fae: so they cannot clash with Diceverse on the same github.io origin ====
 // localStorage helpers. Every access is wrapped: storage may be missing or blocked.
-const saveKey = (id) => `diceverse:${id}:save`;
-const SETTINGS_KEY = 'diceverse:settings';
+const saveKey = (id) => `fae:${id}:save`;
+const SETTINGS_KEY = 'fae:settings';
 
 function read(key) {
   try { return window.localStorage.getItem(key); } catch { return null; }
@@ -224,7 +293,7 @@ function remove(key) {
 }
 
 const storageAvailable = () => {
-  try { window.localStorage.setItem('diceverse:probe', '1'); window.localStorage.removeItem('diceverse:probe'); return true; }
+  try { window.localStorage.setItem('fae:probe', '1'); window.localStorage.removeItem('fae:probe'); return true; }
   catch { return false; }
 };
 
@@ -251,7 +320,7 @@ function loadSettings() {
 const writeSettings = (s) => write(SETTINGS_KEY, JSON.stringify(s));
 
 // Solo personal best per game and rule set (Pig keeps its original key format).
-const bestKey = (id, soloKey) => `diceverse:${id}:best:${soloKey}`;
+const bestKey = (id, soloKey) => `fae:${id}:best:${soloKey}`;
 function loadBest(id, soloKey) {
   const raw = read(bestKey(id, soloKey));
   if (raw === null) return null;
@@ -991,6 +1060,494 @@ function chooseAction(game, obs, seat, presetKey, seed) {
 function thinkMs(closeness) {
   return Math.round(700 + Math.min(1, closeness) * 800);
 }
+
+// ==== Age of Fae rules: src/games/fae-data.js + src/games/fae.js, wrapped in one namespace (the src files stay the tested source) ====
+const fae = (() => {
+// Fae Courts card data (Age of War 1:1 clone, Fae-themed). Pure data + one startup check.
+// Symbols: M = Fae Monarch, B = Moonbeam (archery), D = Dragonfly (cavalry).
+// A line is an array of symbols that must all be placed, or a number N = Sprite dice summing >= N.
+// steal: true = the extra standalone Monarch line applies when the card is taken from another player.
+// Source of truth: DESIGN_NOTES.md (verified by Jon).
+
+// Clan set values live in ONE table so they can be edited without touching rules code.
+// set = score for a completed (locked) clan, REPLACING its cards' printed points.
+const CLANS = {
+  sunlit:      { name: 'Sunlit Court',      set: 10, cards: 4 },
+  frost:       { name: 'Frost Court',       set: 8,  cards: 3 },
+  thistle:     { name: 'Thistle Court',     set: 4,  cards: 2 },
+  starlight:   { name: 'Starlight Court',   set: 8,  cards: 2 },
+  shadowbriar: { name: 'Shadowbriar Court', set: 5,  cards: 2 },
+  throne:      { name: 'High Fae Throne',   set: 3,  cards: 1 }, // locks on capture, no bonus over its 3 pts
+};
+
+const CARDS = [
+  { id: 1,  name: 'Dewdrop Glade',     clan: 'sunlit',      pts: 1, steal: true,  lines: [['M'], ['B'], ['D']] },
+  { id: 2,  name: 'Amber Spire',       clan: 'sunlit',      pts: 2, steal: true,  lines: [['B'], ['B'], 7] },
+  { id: 3,  name: 'Gossamer Meadow',   clan: 'sunlit',      pts: 1, steal: true,  lines: [10] },
+  { id: 4,  name: 'Summer Crown Keep', clan: 'sunlit',      pts: 3, steal: true,  lines: [['B'], ['D', 'D'], 5] },
+  { id: 5,  name: 'Crystal Hollow',    clan: 'frost',       pts: 3, steal: true,  lines: [['B', 'D'], ['B', 'D'], 3] },
+  { id: 6,  name: 'Rimewatch',         clan: 'frost',       pts: 2, steal: true,  lines: [['M'], ['B'], ['D'], 3] },
+  { id: 7,  name: 'Icicle Crag',       clan: 'frost',       pts: 1, steal: true,  lines: [['M'], ['B', 'B']] },
+  { id: 8,  name: 'Bramble Fort',      clan: 'thistle',     pts: 2, steal: true,  lines: [['M'], 4, 4] },
+  { id: 9,  name: 'Nettlewatch',       clan: 'thistle',     pts: 1, steal: true,  lines: [['M', 'M'], ['D']] },
+  { id: 10, name: 'Astral Sanctuary',  clan: 'starlight',   pts: 4, steal: true,  lines: [['B', 'B'], ['D', 'D']] },
+  { id: 11, name: 'Moonwell Bastion',  clan: 'starlight',   pts: 3, steal: true,  lines: [['M'], ['B', 'D'], 6] },
+  { id: 12, name: 'Nightshade Fen',    clan: 'shadowbriar', pts: 2, steal: true,  lines: [['M'], 8] },
+  { id: 13, name: 'Mothwing Hold',     clan: 'shadowbriar', pts: 2, steal: true,  lines: [['D', 'D'], 5, 2] },
+  { id: 14, name: 'The Eternal Glade', clan: 'throne',      pts: 3, steal: false, lines: [['M', 'M'], ['B'], ['D'], 4] },
+];
+
+// Startup sanity check: catches a typo'd clan key or a card-count mismatch before any rules code trusts the data.
+// Returns a list of problems (empty = good) instead of throwing, so the UI can decide what to do.
+function validateCards(cards = CARDS, clans = CLANS) {
+  const problems = [];
+  if (cards.length !== 14) problems.push(`expected 14 cards, got ${cards.length}`);
+  for (const key of Object.keys(clans)) {
+    const n = cards.filter((c) => c.clan === key).length;
+    if (n !== clans[key].cards) problems.push(`${key}: ${n} cards, table says ${clans[key].cards}`);
+  }
+  for (const c of cards) if (!clans[c.clan]) problems.push(`card ${c.id}: unknown clan ${c.clan}`);
+  return problems;
+}
+
+// Fae Courts: pure rules module (Age of War 1:1 clone). No DOM, no timers, no Math.random.
+// Same module contract as pig.js: meta, setup, legalActions, apply -> { state, events }, observe, isOver, result.
+
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const DICE = 7;
+// Face key = the physical d6 key from DESIGN_NOTES: 1-3 Sprite (value = pips), 4 Moonbeam, 5 Dragonfly, 6 Monarch.
+const FACE = { B: 4, D: 5, M: 6 };
+const SPRITE_MAX = 3;
+const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c]));
+
+const meta = {
+  id: 'fae',
+  name: 'Fae Courts',
+  players: { min: 2, max: 5 }, // "solo" = you + one AI seat
+  soloOK: false,
+  houseRules: [],
+};
+
+const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [] });
+
+function setup(options) {
+  const opts = { ...options };
+  const seats = (opts.seats || [{ name: 'You', isBot: false }, { name: 'Bot', isBot: true }]).map((s) => ({
+    name: s.name,
+    isBot: !!s.isBot,
+    preset: s.preset || null,
+    captured: [], // card ids, face-up or locked
+    locked: [], // clan keys that are complete (face-down, cannot be stolen)
+    turns: 0, // finished turns; the bot's rollout stops when this goes up
+  }));
+  return {
+    options: { ...opts, seats: seats.map(({ name, isBot, preset }) => ({ name, isBot, preset })) },
+    seats,
+    current: 0,
+    center: CARDS.map((c) => c.id),
+    turn: freshTurn(),
+    over: false,
+  };
+}
+
+function observe(state) {
+  return state; // No hidden information.
+}
+
+function isOver(state) {
+  return state.over;
+}
+
+// ---- Legal actions ----
+
+// Cards the current seat may go after: everything in the centre, plus opponents' cards whose clan is not locked.
+function targets(state, seat) {
+  const list = state.center.map((id) => ({ id, from: -1 }));
+  state.seats.forEach((s, i) => {
+    if (i === seat) return;
+    s.captured.forEach((id) => {
+      if (!s.locked.includes(CARD[id].clan)) list.push({ id, from: i });
+    });
+  });
+  return list;
+}
+
+// Every way to cover a symbol line, e.g. ['B','D'] = one Moonbeam die + one Dragonfly die.
+// Keyed by sorted ids so the same dice in a different order count once.
+function symbolSets(free, syms) {
+  const found = new Map();
+  const walk = (k, used) => {
+    if (k === syms.length) {
+      const ids = used.slice().sort((a, b) => a - b);
+      found.set(ids.join(), ids);
+      return;
+    }
+    for (const d of free) if (d.value === FACE[syms[k]] && !used.includes(d.id)) walk(k + 1, [...used, d.id]);
+  };
+  walk(0, []);
+  return [...found.values()];
+}
+
+// Sprite sets that reach n. Minimal sets only: dice placed on a line are gone from the reroll pool,
+// so adding a die that isn't needed is never better. The view should trim an over-selection.
+function spriteSets(sprites, n) {
+  const res = [];
+  for (let mask = 1; mask < 1 << sprites.length; mask++) {
+    const pick = sprites.filter((_, i) => mask & (1 << i));
+    const sum = pick.reduce((t, d) => t + d.value, 0);
+    if (sum >= n && pick.every((d) => sum - d.value < n)) res.push(pick.map((d) => d.id).sort((a, b) => a - b));
+  }
+  return res;
+}
+
+function placeOptions(turn) {
+  const free = turn.dice.filter((d) => d.state === 'free');
+  const sprites = free.filter((d) => d.value <= SPRITE_MAX);
+  const out = [];
+  turn.lines.forEach((ln, i) => {
+    if (turn.filled[i]) return;
+    const sets = typeof ln === 'number' ? spriteSets(sprites, ln) : symbolSets(free, ln);
+    sets.forEach((ids) => out.push({ type: 'PLACE', line: i, ids }));
+  });
+  return out;
+}
+
+function legalActions(state, seat) {
+  if (state.over || seat !== state.current) return [];
+  const t = state.turn;
+  if (t.phase === 'roll') return [{ type: 'ROLL' }];
+  if (t.phase === 'choose') return targets(state, seat).map((c) => ({ type: 'CHOOSE', card: c.id }));
+  // 'act': fill one line, or sacrifice one free die (forced when nothing fits, allowed by choice otherwise).
+  const sacrifices = t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] }));
+  return [...placeOptions(t), ...sacrifices];
+}
+
+const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
+
+// ---- Applying actions ----
+
+function nextTurn(s, events) {
+  events.push({ type: 'TURN_ENDED', seat: s.current });
+  s.seats[s.current].turns += 1;
+  s.current = (s.current + 1) % s.seats.length; // pass clockwise
+  s.turn = freshTurn();
+  events.push({ type: 'TURN_STARTED', seat: s.current });
+}
+
+function capture(s, events) {
+  const me = s.seats[s.current];
+  const { card, from } = s.turn.target;
+  if (from === -1) s.center = s.center.filter((id) => id !== card);
+  else s.seats[from].captured = s.seats[from].captured.filter((id) => id !== card);
+  me.captured.push(card);
+  events.push({ type: 'CAPTURED', seat: s.current, card, from });
+  // Clan complete: lock it. A 1-card clan therefore locks the instant it is captured.
+  const clan = CARD[card].clan;
+  if (me.captured.filter((id) => CARD[id].clan === clan).length === CLANS[clan].cards) {
+    me.locked.push(clan);
+    events.push({ type: 'CLAN_LOCKED', seat: s.current, clan });
+  }
+  if (s.center.length === 0) {
+    s.over = true;
+    events.push({ type: 'GAME_OVER' });
+  } else nextTurn(s, events);
+}
+
+function bust(s, events) {
+  events.push({ type: 'BUST', seat: s.current });
+  nextTurn(s, events);
+}
+
+function apply(state, action, rng) {
+  const s = clone(state);
+  const events = [];
+  if (s.over) throw new Error('Game is over');
+  if (!legalActions(s, s.current).some((a) => same(a, action))) throw new Error(`Illegal action ${action.type}`);
+  const t = s.turn;
+  if (action.type === 'ROLL') {
+    t.dice = rollPool(t.dice, rng); // first roll = all 7 dice; later rolls = only the dice still free
+    t.phase = t.target ? 'act' : 'choose';
+    events.push({ type: 'ROLLED', seat: s.current, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
+  } else if (action.type === 'CHOOSE') {
+    const from = s.center.includes(action.card) ? -1 : s.seats.findIndex((x) => x.captured.includes(action.card));
+    const c = CARD[action.card];
+    // Stealing adds the card's extra standalone Monarch line (if it has one) on top of the printed lines.
+    t.target = { card: c.id, from };
+    t.lines = [...clone(c.lines), ...(from !== -1 && c.steal ? [['M']] : [])];
+    t.filled = t.lines.map(() => false);
+    t.phase = 'act';
+    events.push({ type: 'TARGETED', seat: s.current, card: c.id, from });
+  } else if (action.type === 'PLACE') {
+    t.dice.forEach((d) => {
+      if (action.ids.includes(d.id)) {
+        d.state = 'placed';
+        d.line = action.line;
+      }
+    });
+    t.filled[action.line] = true;
+    events.push({ type: 'PLACED', seat: s.current, line: action.line, ids: action.ids });
+    if (t.filled.every(Boolean)) capture(s, events);
+    else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
+    else t.phase = 'roll';
+  } else {
+    // SACRIFICE
+    t.dice.find((d) => d.id === action.ids[0]).state = 'out';
+    events.push({ type: 'SACRIFICED', seat: s.current, id: action.ids[0] });
+    if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
+    else t.phase = 'roll';
+  }
+  return { state: s, events };
+}
+
+// ---- Scoring ----
+
+// A completed clan scores its set value INSTEAD of its cards' printed points.
+function score(state, seat) {
+  const me = state.seats[seat];
+  return Object.keys(CLANS).reduce((tot, clan) => {
+    if (me.locked.includes(clan)) return tot + CLANS[clan].set;
+    return tot + me.captured.filter((id) => CARD[id].clan === clan).reduce((p, id) => p + CARD[id].pts, 0);
+  }, 0);
+}
+
+// Tiebreakers: 1) score, 2) most cards, 3) most completed clans, else shared victory (winner = null, winners lists all).
+function result(state) {
+  const standings = state.seats
+    .map((s, i) => ({ seat: i, name: s.name, total: score(state, i), cards: s.captured.length, clans: s.locked.length }))
+    .sort((a, b) => b.total - a.total || b.cards - a.cards || b.clans - a.clans);
+  const top = standings[0];
+  const winners = standings.filter((x) => x.total === top.total && x.cards === top.cards && x.clans === top.clans).map((x) => x.seat);
+  return { winner: winners.length === 1 ? winners[0] : null, winners, standings };
+}
+
+// ---- Bot hooks (used by brain.js) ----
+// Value scale here is a few points, not Pig's tens, so the presets' noise is scaled down to match.
+const botHints = { riskScale: 1, noiseScale: 0.5 };
+
+// One plan per distinct action. Dice with the same face are interchangeable, so equivalent PLACE / SACRIFICE
+// choices are merged by face values; this keeps the number of simulated plans small.
+function candidatePlans(obs, seat) {
+  const seen = new Set();
+  const val = (id) => obs.turn.dice[id].value;
+  return legalActions(obs, seat)
+    .filter((a) => {
+      const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((a) => [a]);
+}
+
+// How much a free die is worth keeping: needed symbol faces first, then Sprites (bigger = better) while a number line is open.
+function keepValue(d, turn) {
+  const open = turn.lines.filter((_, i) => !turn.filled[i]);
+  if (d.value > SPRITE_MAX) return open.some((ln) => Array.isArray(ln) && ln.some((sym) => FACE[sym] === d.value)) ? 10 : 0;
+  return open.some((ln) => typeof ln === 'number') ? 1 + d.value : 0;
+}
+
+// Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
+// Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
+function botAction(state) {
+  const acts = legalActions(state, state.current);
+  const t = state.turn;
+  if (t.phase !== 'act') return acts[0];
+  const places = acts.filter((a) => a.type === 'PLACE');
+  if (places.length) {
+    const rank = (a) => {
+      const ln = t.lines[a.line];
+      if (Array.isArray(ln)) return [0, -ln.length, 0];
+      const sum = a.ids.reduce((tot, id) => tot + t.dice[id].value, 0);
+      return [1, a.ids.length, sum - ln];
+    };
+    return places.reduce((best, a) => {
+      const x = rank(a), y = rank(best);
+      for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? a : best;
+      return best;
+    });
+  }
+  return acts.reduce((best, a) => (keepValue(t.dice[a.ids[0]], t) < keepValue(t.dice[best.ids[0]], t) ? a : best));
+}
+
+// Play the rest of the bot's own turn (capture or bust) with the policy above.
+function rollout(state, seat, rng, turnsAtStart) {
+  let s = state;
+  for (let i = 0; i < 400 && !s.over && s.current === seat && s.seats[seat].turns === turnsAtStart; i++) {
+    s = apply(s, botAction(s), rng).state;
+  }
+  return s;
+}
+
+// Score lead over the best opponent. A steal moves points from them to me, so it counts twice; clan locks come through score().
+function turnValue(state, seat) {
+  const mine = score(state, seat);
+  const best = Math.max(...state.seats.map((_, i) => (i === seat ? -Infinity : score(state, i))));
+  return mine - best;
+}
+
+return { CARDS, CLANS, validateCards, meta, setup, observe, isOver, legalActions, apply, score, result, botHints, candidatePlans, rollout, turnValue };
+})();
+
+// ==== Age of Fae shell, build 6a: setup screen, start / resume, autosave, placeholder game screen ====
+// Table, dice and turn flow arrive in 6b-6d; the Avatar Builder and player roster in 6a2.
+const GAME_ID = fae.meta.id;
+const MAX_SEATS = fae.meta.players.max;
+const app = document.getElementById('app');
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+// Settings are cleaned on load so a hand-edited or older save can never put the menu in a state it cannot draw.
+const cleanSettings = (s = {}) => ({
+  mode: s.mode === 'pass' ? 'pass' : 'bots',
+  players: Number.isInteger(s.players) && s.players >= 2 && s.players <= MAX_SEATS ? s.players : 2,
+  preset: PRESETS[s.preset] ? s.preset : 'balanced',
+  color: cleanColor(s.color),
+  name: cleanName(s.name),
+  avatar: cleanAvatar(s.avatar),
+});
+let settings = cleanSettings(loadSettings() || {});
+let session = null;
+const setSetting = (patch) => {
+  settings = cleanSettings({ ...settings, ...patch });
+  writeSettings(settings);
+  renderMenu();
+};
+
+// Seats: "bots" = you plus AI opponents drawn from the roster (cosmetic names and faces); "pass" = all humans (named in 6a2).
+function buildOptions() {
+  let seats;
+  if (settings.mode === 'pass') {
+    seats = Array.from({ length: settings.players }, (_, i) => ({ name: `Player ${i + 1}`, isBot: false, avatar: PLAIN_FACE }));
+  } else {
+    const you = { name: settings.name, isBot: false, me: true, avatar: personFace(settings.avatar) };
+    const ids = drawOpponents(settings.players - 1, [...newSeed(), ...newSeed()]);
+    seats = [you].concat(ids.map((id) => ({ name: AI_ROSTER[id].name, isBot: true, preset: settings.preset, botId: id, avatar: AI_ROSTER[id].defaultEmoji })));
+  }
+  seatColors(seats.length, settings.color).forEach((hex, i) => { seats[i].color = hex; });
+  return { seats };
+}
+
+function persistSession() {
+  if (!session) return;
+  if (session.isOver()) { clearSave(GAME_ID); return; }
+  if (!writeSave(GAME_ID, session.save())) showSaveWarning();
+}
+
+function showSaveWarning() {
+  const bar = app.querySelector('header.bar');
+  if (!bar || app.querySelector('.savewarn')) return;
+  const w = el('div', 'savewarn', 'Progress cannot be saved on this device.');
+  w.setAttribute('role', 'status');
+  bar.after(w);
+}
+
+function startNew() {
+  session = createSession(fae, buildOptions(), newSeed());
+  persistSession();
+  enterGame();
+}
+
+function resumeGame() {
+  const restored = replaySession(fae, loadSave(GAME_ID));
+  if (!restored) { clearSave(GAME_ID); renderMenu(); return; } // an unreadable save is dropped, not trusted
+  session = restored;
+  enterGame();
+}
+
+function segment(labels, current, onPick) {
+  const seg = el('div', 'seg');
+  labels.forEach(([value, label]) => {
+    const b = el('button', null, label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(value === current));
+    b.addEventListener('click', () => onPick(value));
+    seg.appendChild(b);
+  });
+  return seg;
+}
+
+function renderMenu() {
+  session = null;
+  app.innerHTML = '';
+  const screen = el('section', 'screen');
+  const hero = el('div', 'hero');
+  hero.append(el('span', 'logo', '\u{1F9DA}'), el('h1', null, 'Age of Fae'));
+
+  const mode = el('div', 'panel');
+  mode.append(el('h2', null, 'Mode'), segment([['bots', 'Solo vs AI'], ['pass', 'Pass & Play']], settings.mode, (mode) => setSetting({ mode })));
+
+  const players = el('div', 'panel');
+  const prow = el('div', 'row');
+  const stepper = el('div', 'stepper');
+  const minus = el('button', null, '−');
+  const plus = el('button', null, '+');
+  minus.type = plus.type = 'button';
+  minus.setAttribute('aria-label', 'Fewer players');
+  plus.setAttribute('aria-label', 'More players');
+  minus.disabled = settings.players <= 2;
+  plus.disabled = settings.players >= MAX_SEATS;
+  minus.addEventListener('click', () => setSetting({ players: settings.players - 1 }));
+  plus.addEventListener('click', () => setSetting({ players: settings.players + 1 }));
+  stepper.append(minus, el('span', null, String(settings.players)), plus);
+  prow.append(el('h2', null, 'Players'), stepper);
+  players.append(prow, el('p', 'note', settings.mode === 'bots' ? `You and ${settings.players - 1} AI` : `${settings.players} people share this phone`));
+
+  screen.append(hero, mode, players);
+  if (settings.mode === 'bots') {
+    const level = el('div', 'panel');
+    level.append(el('h2', null, 'AI level'), segment(Object.keys(PRESETS).map((k) => [k, PRESETS[k].label]), settings.preset, (preset) => setSetting({ preset })));
+    screen.appendChild(level);
+  }
+
+  const start = el('button', 'primary', 'Start new game');
+  start.type = 'button';
+  start.addEventListener('click', startNew);
+  screen.appendChild(start);
+  if (loadSave(GAME_ID)) {
+    const resume = el('button', 'secondary', 'Resume game');
+    resume.type = 'button';
+    resume.addEventListener('click', resumeGame);
+    screen.appendChild(resume);
+  }
+  app.appendChild(screen);
+}
+
+// Placeholder game screen: proves seats, state, autosave and resume work end to end. The real table replaces it in 6b.
+function enterGame() {
+  app.innerHTML = '';
+  const screen = el('section', 'screen');
+  const bar = el('header', 'bar');
+  bar.append(el('h1', null, 'Age of Fae'));
+  const menu = el('button', 'icon-btn', 'Menu');
+  menu.type = 'button';
+  menu.addEventListener('click', renderMenu);
+  bar.append(menu);
+  screen.appendChild(bar);
+  app.appendChild(screen);
+  if (!storageAvailable()) showSaveWarning();
+
+  const st = session.state;
+  const opts = session.options.seats;
+  const scores = el('div', 'scores');
+  st.seats.forEach((s, i) => {
+    const chip = el('div', 'chip' + (i === st.current ? ' active' : ''));
+    const name = el('div', 'name');
+    const sw = el('span', 'swatch');
+    sw.style.background = opts[i].color;
+    name.append(el('span', null, `${opts[i].avatar} ${s.name}`), sw);
+    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`));
+    scores.appendChild(chip);
+  });
+  const info = el('div', 'panel');
+  info.append(el('h2', null, 'Table'), el('p', 'note', `${st.center.length} cards in the centre. ${st.seats[st.current].name} to play. The dice table arrives in the next builds.`));
+  screen.append(scores, info);
+}
+
+renderMenu();
 </script>
 </body>
 </html>
