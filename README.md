@@ -3,11 +3,24 @@ Age of (genre here)
 
 ## Build Queue
 
-_Empty — nothing here yet._
+**Not yet authorized.** Needs "go ahead and build it".
+
+**#1 Fae Courts: Age of War 1:1 clone** | Target version: v0.1 | Full notes: `DESIGN_NOTES.md`
+
+Build order (each step its own build and commit):
+1. **Card data:** the 14 cards as data (id, name, clan, points, lines, steal box). Clan bonus is one constant, default +1 (unverified, Jon to confirm).
+2. **Game module `fae.js`** (pattern of `pig.js`): pure `setup / legalActions / apply / observe / isOver / result`. Covers one line per roll, Sprite sums (>=), sacrifice and reroll, bust, steal with the extra Monarch line, clan locking, end condition, scoring, tiebreakers.
+3. **Reused Diceverse modules** (`rng`, `dice-pool`, `engine`, `scheduler`, `save`, `roster`): inlined into one self-contained `index.html`, no CDN.
+4. **Engine change:** `sameAction` in `engine.js` extended with Fae payload fields (target card, line, dice ids). *(Added by Claude. Change before authorizing if wanted.)*
+5. **Bot:** new `candidatePlans`, `rollout` (one card attempt), `turnValue` for `brain.js`. Bots may attack unlocked cards, Monarch steal line included. No hidden info, so no card-dealing sampler.
+6. **UI:** card table, 7 dice (Sprite faces show 1/2/3, other faces icon only), line placement, Pass & Play cover, solo vs AI.
+7. **Later, not in v0.1:** Fae art pass, pocket print layout with d6 key (1-3 Sprite, 4 Moonbeam, 5 Dragonfly, 6 Monarch), card redesign before any sale (IP).
+
+Open: clan bonus value, which Diceverse modules Jon wants kept (`moods.js`, avatars, panels).
 
 ## Build Planner
 
-1. **Fae Courts: Age of War 1:1 clone, Fae-themed** — dice-and-card capture game (7 dice, 14 cards, 6 clans). Solo vs AI plus pass-and-play, single HTML file first, pocket print version later. Plan: card data, rules engine, hook into Jon's existing dice/AI code, Fae UI. Open: clan bonus value (assumed +1, unverified), code upload, IP redesign before any sale. Full notes: `DESIGN_NOTES.md`.
+_Empty — nothing here yet._
 
 ## Build Log
 
