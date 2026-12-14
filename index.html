@@ -156,6 +156,29 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 .pldie { width: 44px; height: 44px; }
 .pldie svg { width: 100%; height: 100%; display: block; }
 .plwinner { text-align: center; font-weight: 800; color: var(--gold); }
+
+/* ---- 6b: the table ---- */
+.turnline { color: var(--muted); text-align: center; min-height: 1.4em; font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; padding-top: 6px; }
+.fcard { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 11px 8px 8px; background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); border: 1px solid var(--line); border-top: 4px solid var(--cc); border-radius: 12px; }
+.fcard .ch { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.fcard .cn { font-weight: 800; font-size: 0.85rem; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+.fcard .cpts { flex: none; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--cc); color: #111; font-weight: 900; font-size: 0.85rem; display: grid; place-items: center; }
+.fcard .ccl { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cc); line-height: 1.1; }
+.flines { display: flex; flex-wrap: wrap; gap: 4px; }
+.fln { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; padding: 0 6px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid var(--line); font-size: 0.95rem; }
+.fln b { font-size: 0.95rem; }
+.sym { display: inline-block; font-size: 1rem; line-height: 1; }
+svg.sym { width: 1.1rem; height: 1.1rem; }
+svg.sym.d { color: #67e8f9; }
+.fsteal { position: absolute; top: -10px; left: 8px; padding: 0 6px; border-radius: 8px; background: #0e1f1a; border: 1px solid var(--line); font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
+.piles { display: flex; flex-direction: column; gap: 8px; }
+.ppanel h2 { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--text); border-left: 6px solid var(--cc); padding-left: 8px; }
+.pile { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 8px; border-left: 5px solid var(--cc); border-radius: 8px; background: rgba(255,255,255,0.08); font-size: 0.85rem; }
+.mini .mn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini b { color: var(--gold); }
+.mini.down { background: rgba(0,0,0,0.5); border: 1px dashed var(--cc); border-left-width: 5px; }
 </style>
 </head>
 <body>
@@ -1503,6 +1526,7 @@ function cleanSettings(s = {}) {
 }
 let settings = cleanSettings(loadSettings() || {});
 let session = null;
+let ui = {}; // the game screen's containers
 const setSetting = (patch) => {
   settings = cleanSettings({ ...settings, ...patch });
   writeSettings(settings);
@@ -1617,7 +1641,93 @@ function renderMenu() {
   app.appendChild(screen);
 }
 
-// Placeholder game screen: proves seats, state, autosave and resume work end to end. The real table replaces it in 6b.
+// ==== 6b: the table (static view of the state; taps and dice arrive in 6c) ====
+// Clan colours from DESIGN_NOTES (presentation only, so the data table stays pure).
+const CLAN_COLORS = { sunlit: '#facc15', frost: '#d6b98a', thistle: '#7b93c4', starlight: '#b072d1', shadowbriar: '#e5484d', throne: '#22a55b' };
+const CARD_BY_ID = Object.fromEntries(fae.CARDS.map((c) => [c.id, c]));
+// Placeholder symbols until the art pass (step 7). There is no dragonfly emoji, so it is a small inline picture.
+const DRAGONFLY_SVG = '<svg class="sym d" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="7" cy="9" rx="5" ry="2.2" transform="rotate(-18 7 9)"/><ellipse cx="17" cy="9" rx="5" ry="2.2" transform="rotate(18 17 9)"/><ellipse cx="7.5" cy="13.5" rx="4.5" ry="2" transform="rotate(14 7.5 13.5)"/><ellipse cx="16.5" cy="13.5" rx="4.5" ry="2" transform="rotate(-14 16.5 13.5)"/></g></svg>';
+const SYMBOLS = { M: { html: '<span class="sym" aria-hidden="true">\u{1F451}</span>', name: 'Monarch' }, B: { html: '<span class="sym" aria-hidden="true">\u{1F319}</span>', name: 'Moonbeam' }, D: { html: DRAGONFLY_SVG, name: 'Dragonfly' } };
+
+// One battle line: a symbol line is its icons in one box, a number line is "N" plus the Sprite icon (Sprite dice summing to at least N).
+function lineEl(line) {
+  const box = el('span', 'fln' + (typeof line === 'number' ? ' spr' : ''));
+  if (typeof line === 'number') box.innerHTML = `<b>${line}</b><span class="sym" aria-hidden="true">\u{1F9DA}</span>`;
+  else box.innerHTML = line.map((s) => SYMBOLS[s].html).join('');
+  return box;
+}
+const lineText = (line) => (typeof line === 'number' ? `${line} Sprites` : line.map((s) => SYMBOLS[s].name).join(' and '));
+
+function cardTile(card) {
+  const clan = fae.CLANS[card.clan];
+  const tile = el('div', 'fcard');
+  tile.style.setProperty('--cc', CLAN_COLORS[card.clan]);
+  tile.dataset.card = card.id;
+  tile.setAttribute('role', 'group');
+  tile.setAttribute('aria-label', `${card.name}, ${card.pts} ${card.pts === 1 ? 'point' : 'points'}, ${clan.name}: ${card.lines.map(lineText).join('; ')}${card.steal ? '. Taking it from a player needs one extra Monarch' : ''}`);
+  const head = el('div', 'ch');
+  head.append(el('span', 'cn', card.name), el('span', 'cpts', String(card.pts)));
+  const lines = el('div', 'flines');
+  card.lines.forEach((ln) => lines.appendChild(lineEl(ln)));
+  tile.append(head, el('div', 'ccl', clan.name), lines);
+  if (card.steal) { // the steal-only Monarch box in the corner of the printed card
+    const steal = el('span', 'fsteal');
+    steal.innerHTML = `+${SYMBOLS.M.html}`;
+    steal.setAttribute('aria-hidden', 'true');
+    tile.appendChild(steal);
+  }
+  return tile;
+}
+
+// A captured card in a player's pile, and a locked (face-down) clan set.
+function miniCard(card) {
+  const m = el('span', 'mini');
+  m.style.setProperty('--cc', CLAN_COLORS[card.clan]);
+  m.append(el('span', 'mn', card.name), el('b', null, String(card.pts)));
+  return m;
+}
+function lockedSet(clanKey) {
+  const m = el('span', 'mini down');
+  m.style.setProperty('--cc', CLAN_COLORS[clanKey]);
+  m.setAttribute('aria-label', `${fae.CLANS[clanKey].name}, complete and locked, worth ${fae.CLANS[clanKey].set}`);
+  m.append(el('span', 'mn', `\u{1F512} ${fae.CLANS[clanKey].name}`), el('b', null, String(fae.CLANS[clanKey].set)));
+  return m;
+}
+
+// Redraw every changing part from the session state. 6c calls this after each action.
+function drawGame() {
+  const st = session.state;
+  const opts = session.options.seats;
+  ui.scores.innerHTML = '';
+  st.seats.forEach((s, i) => {
+    const chip = el('div', 'chip' + (i === st.current ? ' active' : ''));
+    const name = el('div', 'name');
+    const sw = el('span', 'swatch');
+    sw.style.background = opts[i].color;
+    name.append(el('span', null, `${opts[i].avatar} ${s.name}`), sw);
+    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`));
+    ui.scores.appendChild(chip);
+  });
+  ui.turn.textContent = fae.isOver(st) ? 'Game over' : `${st.seats[st.current].name} to play`;
+
+  ui.centerHead.textContent = `Centre · ${st.center.length} left`;
+  ui.center.innerHTML = '';
+  st.center.slice().sort((a, b) => a - b).forEach((id) => ui.center.appendChild(cardTile(CARD_BY_ID[id])));
+
+  ui.piles.innerHTML = '';
+  st.seats.forEach((s, i) => {
+    const panel = el('div', 'panel ppanel');
+    const h = el('h2', null, `${opts[i].avatar} ${s.name}`);
+    h.style.setProperty('--cc', opts[i].color);
+    const pile = el('div', 'pile');
+    s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
+    s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id])));
+    if (!pile.children.length) pile.appendChild(el('span', 'plnone', 'No cards yet'));
+    panel.append(h, pile);
+    ui.piles.appendChild(panel);
+  });
+}
+
 function enterGame() {
   app.innerHTML = '';
   const screen = el('section', 'screen');
@@ -1627,27 +1737,14 @@ function enterGame() {
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
   bar.append(menu);
-  screen.appendChild(bar);
+  ui = { scores: el('div', 'scores'), turn: el('div', 'turnline'), center: el('div', 'cards'), centerHead: el('h2'), piles: el('div', 'piles') };
+  const centerPanel = el('div', 'panel');
+  centerPanel.append(ui.centerHead, ui.center);
+  screen.append(bar, ui.scores, ui.turn, centerPanel, ui.piles);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
-
-  const st = session.state;
-  const opts = session.options.seats;
-  const scores = el('div', 'scores');
-  st.seats.forEach((s, i) => {
-    const chip = el('div', 'chip' + (i === st.current ? ' active' : ''));
-    const name = el('div', 'name');
-    const sw = el('span', 'swatch');
-    sw.style.background = opts[i].color;
-    name.append(el('span', null, `${opts[i].avatar} ${s.name}`), sw);
-    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`));
-    scores.appendChild(chip);
-  });
-  const info = el('div', 'panel');
-  info.append(el('h2', null, 'Table'), el('p', 'note', `${st.center.length} cards in the centre. ${st.seats[st.current].name} to play. The dice table arrives in the next builds.`));
-  screen.append(scores, info);
+  drawGame();
 }
-
 
 // ==== 6a2: Players screen, Avatar Builder and Settings (ported from the Diceverse main.js excerpt; helpers below replace what main.js owned) ====
 const persistSettings = () => writeSettings(settings);
