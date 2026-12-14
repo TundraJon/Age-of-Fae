@@ -280,8 +280,41 @@ function scoreAfterTaking(obs, seat, id) {
   return score(s, seat);
 }
 
-// Returns the card id this seat's personality goes for, or null for Balanced (leave it to the search).
+// A card's lines as this seat would face them. A steal adds the extra Monarch line, same as apply() does on CHOOSE.
+const cardLines = (id, from) => [...CARD[id].lines, ...(from !== -1 && CARD[id].steal ? [['M']] : [])];
+
+// Share of target picks where Bold / Cautious ignore their rule and go for another card (Jon's call: 15%).
+const NOISE = 0.15;
+
+// Deterministic 0..1 draws from what the bot can see (the module stays free of Math.random).
+// Bot choices are stored in the action log, so replays never re-decide and need no seed.
+function draws(obs, seat) {
+  let h = 2166136261;
+  [seat, obs.center.length, ...obs.turn.dice.map((d) => d.value), ...obs.seats.map((_, i) => score(obs, i) * 7 + obs.seats[i].captured.length + obs.seats[i].turns * 13)].forEach((n) => {
+    h = Math.imul(h ^ n, 16777619);
+  });
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9;
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+}
+
+// Target for Bold / Cautious: the rule's pick, except 15% of the time a different card whose lines the roll partly covers
+// (any legal card if the roll covers nothing). Returns null for Balanced.
 function pickTarget(obs, seat) {
+  const id = ruleTarget(obs, seat);
+  if (id === null) return null;
+  const rand = draws(obs, seat);
+  if (rand() >= NOISE) return id;
+  const others = targets(obs, seat).filter((t) => t.id !== id);
+  const covered = others.filter((t) => cardLines(t.id, t.from).some((l) => covers(l, obs.turn.dice)));
+  const pool = covered.length ? covered : others;
+  return pool.length ? pool[Math.floor(rand() * pool.length)].id : id; // the rule's card can be the only legal one
+}
+
+// The rule-based pick for this seat's personality, or null for Balanced (leave it to the search).
+function ruleTarget(obs, seat) {
   const preset = obs.seats[seat].preset;
   if (preset !== 'bold' && preset !== 'cautious') return null;
   const dice = obs.turn.dice;
@@ -292,17 +325,18 @@ function pickTarget(obs, seat) {
     id,
     from,
     card: CARD[id],
-    // Lines hardest-first. A steal adds the extra Monarch line, same as apply() does on CHOOSE.
-    lines: [...CARD[id].lines, ...(from !== -1 && CARD[id].steal ? [['M']] : [])]
+    // Lines hardest-first.
+    lines: cardLines(id, from)
       .map((line) => ({ line, p: lineOdds(line), hit: covers(line, dice) }))
       .sort((a, b) => a.p - b.p),
   }));
 
   if (preset === 'bold') {
-    // Bold: highest points first (ties: richer clan). Leading, it wants the game over, so centre cards come before steals.
+    // Bold: biggest clan set first (a Frost / Starlight tie goes to the clan with fewer cards, it locks sooner), then the
+    // card's points. Leading, it wants the game over, so centre cards come before steals.
     const leading = mine > bestOpp;
     const set = (c) => CLANS[c.card.clan].set;
-    cands.sort((a, b) => (leading ? (a.from === -1 ? 0 : 1) - (b.from === -1 ? 0 : 1) : 0) || b.card.pts - a.card.pts || set(b) - set(a) || a.id - b.id);
+    cands.sort((a, b) => (leading ? (a.from === -1 ? 0 : 1) - (b.from === -1 ? 0 : 1) : 0) || set(b) - set(a) || CLANS[a.card.clan].cards - CLANS[b.card.clan].cards || b.card.pts - a.card.pts || a.id - b.id);
     // Last centre card: take it to end the game, but only when that finishes with Bold still on top.
     const centre = cands.filter((c) => c.from === -1);
     if (leading && centre.length === 1 && centre[0].lines.some((l) => l.hit) && scoreAfterTaking(obs, seat, centre[0].id) > bestOpp) return centre[0].id;
