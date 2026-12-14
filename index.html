@@ -248,7 +248,7 @@ svg.sym.d { color: #67e8f9; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.01';
+const APP_VERSION = '0.02';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1788,7 +1788,7 @@ function resumeGame() {
 // The heading used on the menu and the game screen.
 function titleEl() {
   const h = el('h1', null, 'Age of Fae');
-  h.append(' ', el('small', 'ver', `v${APP_VERSION}`)); // the space keeps screen readers from joining the words
+  h.append(' ', el('small', 'ver', `(v${APP_VERSION})`)); // the space keeps screen readers from joining the words
   return h;
 }
 
