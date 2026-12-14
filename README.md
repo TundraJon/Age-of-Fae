@@ -24,7 +24,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 | # | Idea | Notes |
 |---|------|-------|
-| 2 | **Art pass B: clan art** | Crest, card frame and pattern for each of the 6 clans, flat and bold. Next after icons (Build Log #19). |
 | 3 | **Art pass C: table** | Dice faces polish, background texture, pile areas. After B. |
 | 4 | **Dice roll sound** | Short roll sound, with a mute toggle in Settings. |
 | 5 | **Tap-and-hold icon tooltip** | Names each symbol (Monarch, Moonbeam, Dragonfly, Sprite) for new players. |
@@ -40,8 +39,8 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 ## Build Log
 
-15. **AI personalities** — `src/games/fae.js` + inlined copy in `index.html`: Bold and Cautious now pick their target by rule (`pickTarget`, line odds via `lineOdds`, `covers`), Balanced unchanged; version 0.03. Worked? Yes, 0 JS errors; 16-game bot runs: Cautious beat Balanced 13-3, Balanced beat Bold 13-3, Cautious beat Bold 12-4; full Solo games at Bold and Cautious through the UI.
 16. **Bold clan-first and 15% noise** — `src/games/fae.js` + inlined copy in `index.html`: Bold ranks by clan set value (Frost/Starlight tie to the clan with fewer cards) then card points; Bold and Cautious go for a different card 15% of target picks (`pickTarget` wraps `ruleTarget`); version 0.04. Worked? Yes, 0 JS errors; noise measured 14-15% over 3000 random states, one-legal-target crash fixed, 10 Bold vs Cautious games (Cautious 9-1), full Solo games at Bold and Cautious through the UI.
 17. **Bold hardest-two test** — `src/games/fae.js` + inlined copy in `index.html`: Bold takes the first ranked card where the roll covers one of its two hardest lines (easy-line-only picks left to the 15% noise); version 0.05. Worked? Yes, 0 JS errors; 10 three-way games (Balanced 4, Bold 3, Cautious 3), full Solo games at Bold and Cautious through the UI.
 18. **Bold finishes clans, calmer dice play** — `src/games/fae.js` + inlined copy in `index.html`: Bold ranks clans it holds 2+ cards of (or is one short of) first, fewest missing first; Bold preset noise 1.2 to 0.6 in the inlined `brain`; version 0.06. Worked? Yes, 0 JS errors; Bold picked the one-short card 84% of rolls (rest is the 15% noise), Cautious vs Bold 4-6, three-way Bold 4 / Cautious 3 / Balanced 3, full Solo games at Bold and Cautious through the UI.
 19. **Art pass A: symbol icons** — `index.html`: flat bold SVG icons for Monarch, Moonbeam, Dragonfly and Sprite (`ICONS`, one source for inline use and dice faces), replacing the emoji on cards, lines, placed dice and all six die faces; steal badge sized for the new crown; version 0.07. Worked? Yes, 0 JS errors; screenshot of table and rolled dice checked, full Solo and Pass & Play games through the UI.
+20. **Art pass B: clan art** — `index.html`: a flat bold crest per clan (`CLAN_CRESTS`: sun, ice crystal, thistle, star, briar, throne), shown in the clan label, pile chips and locked sets, plus a faint watermark crest and an inner frame ring on every card; version 0.08. Worked? Yes, 0 JS errors; screenshots of all six crests, the card grid, piles and a locked set checked, full Solo and Pass & Play games through the UI.

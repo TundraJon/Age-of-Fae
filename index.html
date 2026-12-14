@@ -160,7 +160,12 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 /* ---- 6b: the table ---- */
 .turnline { color: var(--muted); text-align: center; min-height: 1.4em; font-weight: 700; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; padding-top: 6px; }
-.fcard { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 11px 8px 8px; background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); border: 1px solid var(--line); border-top: 4px solid var(--cc); border-radius: 12px; }
+.fcard { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 11px 8px 8px; background: var(--crest, none) no-repeat right 8px bottom 8px / 44px 44px, linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); border: 1px solid var(--line); border-top: 4px solid var(--cc); border-radius: 12px; }
+.fcard::before { content: ''; position: absolute; inset: 3px; border: 1px solid var(--cc); border-radius: 9px; opacity: 0.35; pointer-events: none; } /* the printed card's inner frame, in the clan colour */
+.crest { width: 1.15rem; height: 1.15rem; flex: none; }
+.ccl { display: flex; align-items: center; gap: 5px; }
+.mini .crest { width: 0.95rem; height: 0.95rem; }
+.ttarget .crest { width: 1.4rem; height: 1.4rem; }
 .fcard .ch { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
 .fcard .cn { font-weight: 800; font-size: 0.85rem; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
 .fcard .cpts { flex: none; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--cc); color: #111; font-weight: 900; font-size: 0.85rem; display: grid; place-items: center; }
@@ -222,7 +227,7 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .tused b { color: var(--text); }
 .rollbtn, .sacbtn { width: 100%; }
 .fcard.target, .mini.target { cursor: pointer; box-shadow: 0 0 0 2px rgba(251,191,36,0.85); }
-.fcard.picked, .mini.picked { box-shadow: 0 0 0 3px var(--gold); background: rgba(251,191,36,0.14); }
+.fcard.picked, .mini.picked { box-shadow: 0 0 0 3px var(--gold); background-color: rgba(251,191,36,0.14); } /* colour only, so the card's watermark crest stays */
 .mini.target { color: inherit; font: inherit; font-size: 0.85rem; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; }
 
 /* ---- 6d: Pass the phone cover and the results ---- */
@@ -247,7 +252,7 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.07';
+const APP_VERSION = '0.08';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2054,6 +2059,38 @@ const FACE_LABELS = ['Sprite 1', 'Sprite 2', 'Sprite 3', 'Moonbeam', 'Dragonfly'
     .map(([cls, inner]) => `.symface.${cls} { background-image: ${uri(inner)}; }`).join('\n');
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 }
+// Clan crests (art pass B): one flat bold emblem per court, same outline as the symbol icons. Used as a small badge (label, piles)
+// and, faint, as the watermark on each card (`--crest`). Drawn in the clan colour `c`.
+const CLAN_CRESTS = {
+  sunlit: (c) => {
+    // Eight rays round a disc.
+    const rays = Array.from({ length: 8 }, (_, i) => {
+      const a = (i * Math.PI) / 4, w = 0.33;
+      const pt = (r, d) => `${(12 + r * Math.cos(a + d)).toFixed(1)},${(12 + r * Math.sin(a + d)).toFixed(1)}`;
+      return `<polygon points="${pt(7.4, -w)} ${pt(11.6, 0)} ${pt(7.4, w)}"/>`;
+    }).join('');
+    return `<g fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.2" stroke-linejoin="round">${rays}<circle cx="12" cy="12" r="5.6"/></g>`;
+  },
+  frost: (c) => {
+    // Ice crystal: three crossing spokes. A stroke needs a wider dark one under it to get the outline.
+    const spokes = 'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6';
+    return `<g fill="none" stroke-linecap="round"><path d="${spokes}" stroke="${ICON_OUTLINE}" stroke-width="4.8"/><path d="${spokes}" stroke="${c}" stroke-width="2.4"/></g><circle cx="12" cy="12" r="3" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.2"/>`;
+  },
+  thistle: (c) => `<g fill="none" stroke-linecap="round"><path d="M12 15v7M12 19.5l-4.2-2.6M12 19.5l4.2-2.6" stroke="${ICON_OUTLINE}" stroke-width="4.4"/><path d="M12 15v7M12 19.5l-4.2-2.6M12 19.5l4.2-2.6" stroke="${c}" stroke-width="2"/></g><path d="M6 9.5h12c0 4.9-2.7 8-6 8s-6-3.1-6-8z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.4 9.5L7 2.6l2.5 4.2L12 1.8l2.5 5 2.5-4.2 1.6 6.9z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.3" stroke-linejoin="round"/>`,
+  starlight: (c) => `<path d="M12 1.5l3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.4" stroke-linejoin="round"/>`,
+  shadowbriar: (c) => `<g fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.2" stroke-linejoin="round"><path d="M5.6 17.4l3.2-2.8-6.4-3.6z"/><path d="M9.4 14.4l4-1-1.6 8z"/><path d="M14.4 11.6l3.4-2.4-4.6-6.6z"/></g><g fill="none" stroke-linecap="round"><path d="M4 20.5C7 11 15 16 20 3.5" stroke="${ICON_OUTLINE}" stroke-width="4.6"/><path d="M4 20.5C7 11 15 16 20 3.5" stroke="${c}" stroke-width="2.2"/></g>`,
+  throne: (c) => `<path d="M6.5 21.5V8.4l2.7 2.2L12 4l2.8 6.6 2.7-2.2v13.1z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.2 14.8h15.6v3.6H4.2z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.4" stroke-linejoin="round"/>`,
+};
+const crestSvg = (clan) => `<svg class="crest" viewBox="0 0 24 24" aria-hidden="true">${CLAN_CRESTS[clan](CLAN_COLORS[clan])}</svg>`;
+// The card watermark: the same crest, faint, as a CSS background value.
+const crestUri = (clan) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g opacity="0.16">${CLAN_CRESTS[clan](CLAN_COLORS[clan])}</g></svg>`)}")`;
+// A clan name with its crest in front.
+function clanLabel(tag, clan) {
+  const n = el(tag, 'ccl');
+  n.innerHTML = `${crestSvg(clan)}<span>${fae.CLANS[clan].name}</span>`;
+  return n;
+}
+
 // A die face as small markup (for dice already placed on a line).
 const faceHtml = (v) => (v <= 3 ? `${SPRITE_ICON}<b>${v}</b>` : SYMBOLS[{ 4: 'B', 5: 'D', 6: 'M' }[v]].html);
 
@@ -2071,6 +2108,7 @@ function cardTile(card, onPick, picked) {
   const clan = fae.CLANS[card.clan];
   const tile = el('div', 'fcard' + (onPick ? ' target' : '') + (picked ? ' picked' : ''));
   tile.style.setProperty('--cc', CLAN_COLORS[card.clan]);
+  tile.style.setProperty('--crest', crestUri(card.clan));
   tile.dataset.card = card.id;
   const label = `${card.name}, ${card.pts} ${card.pts === 1 ? 'point' : 'points'}, ${clan.name}: ${card.lines.map(lineText).join('; ')}${card.steal ? '. Taking it from a player needs one extra Monarch' : ''}`;
   tile.setAttribute('aria-label', onPick ? `Go after ${label}` : label);
@@ -2085,7 +2123,7 @@ function cardTile(card, onPick, picked) {
   head.append(el('span', 'cn', card.name), el('span', 'cpts', String(card.pts)));
   const lines = el('div', 'flines');
   card.lines.forEach((ln) => lines.appendChild(lineEl(ln)));
-  tile.append(head, el('div', 'ccl', clan.name), lines);
+  tile.append(head, clanLabel('div', card.clan), lines);
   if (card.steal) { // the steal-only Monarch box in the corner of the printed card
     const steal = el('span', 'fsteal');
     steal.innerHTML = `+${SYMBOLS.M.html}`;
@@ -2099,6 +2137,7 @@ function cardTile(card, onPick, picked) {
 function miniCard(card, onPick, picked) {
   const m = el(onPick ? 'button' : 'span', 'mini' + (onPick ? ' target' : '') + (picked ? ' picked' : ''));
   m.style.setProperty('--cc', CLAN_COLORS[card.clan]);
+  m.insertAdjacentHTML('afterbegin', crestSvg(card.clan));
   m.append(el('span', 'mn', card.name), el('b', null, String(card.pts)));
   if (onPick) {
     m.type = 'button';
@@ -2112,6 +2151,7 @@ function lockedSet(clanKey) {
   const m = el('span', 'mini down');
   m.style.setProperty('--cc', CLAN_COLORS[clanKey]);
   m.setAttribute('aria-label', `${fae.CLANS[clanKey].name}, complete and locked, worth ${fae.CLANS[clanKey].set}`);
+  m.insertAdjacentHTML('afterbegin', crestSvg(clanKey));
   m.append(el('span', 'mn', `\u{1F512} ${fae.CLANS[clanKey].name}`), el('b', null, String(fae.CLANS[clanKey].set)));
   return m;
 }
@@ -2224,7 +2264,7 @@ function drawTurn(st, legal, targets) {
     const card = CARD_BY_ID[t.target.card];
     const head = el('div', 'ttarget');
     head.style.setProperty('--cc', CLAN_COLORS[card.clan]);
-    head.append(el('b', null, card.name), el('span', 'ccl', fae.CLANS[card.clan].name), el('span', 'cpts', String(card.pts)));
+    head.append(el('b', null, card.name), clanLabel('span', card.clan), el('span', 'cpts', String(card.pts)));
     p.appendChild(head);
     if (t.target.from !== -1 && card.steal) p.appendChild(el('p', 'note', `Taking it from ${st.seats[t.target.from].name}: one extra Monarch line.`));
     const lines = el('div', 'tlines');
