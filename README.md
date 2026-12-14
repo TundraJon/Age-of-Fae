@@ -16,7 +16,7 @@ Build order (each step its own build and commit):
 6. **UI:** card table, 7 dice (Sprite faces show 1/2/3, other faces icon only), line placement, Pass & Play cover, solo vs AI.
 7. **Later, not in v0.1:** Fae art pass, pocket print layout with d6 key (1-3 Sprite, 4 Moonbeam, 5 Dragonfly, 6 Monarch), card redesign before any sale (IP).
 
-Keep from Diceverse: `moods.js` and avatars (Jon confirmed). Open: score panels (`panels.js`), not yet decided.
+Keep from Diceverse: `moods.js`, avatars and score panels `panels.js` (Jon confirmed). No open questions.
 
 ## Build Planner
 
