@@ -248,7 +248,7 @@ svg.sym.d { color: #67e8f9; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.02';
+const APP_VERSION = '0.03';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1643,9 +1643,128 @@ function result(state) {
 // Value scale here is a few points, not Pig's tens, so the presets' noise is scaled down to match.
 const botHints = { riskScale: 1, noiseScale: 0.5 };
 
+// ---- Bold / Cautious target choice (rule-based, no simulation) ----
+// Both judge the first roll only: a line is "covered" when the seven dice already satisfy it on their own.
+// Balanced keeps the Monte-Carlo search for the target too.
+
+// Single-roll odds that 7 dice cover a line. Cached per line shape; used to rank lines hardest-first.
+const LINE_ODDS = new Map();
+function lineOdds(line) {
+  const key = JSON.stringify(line);
+  if (LINE_ODDS.has(key)) return LINE_ODDS.get(key);
+  let p;
+  if (typeof line === 'number') {
+    // DP over the dice: Sprite pips so far, capped at the target (a non-Sprite face adds nothing, odds 1/2).
+    let dist = new Array(line + 1).fill(0);
+    dist[0] = 1;
+    for (let i = 0; i < DICE; i++) {
+      const next = new Array(line + 1).fill(0);
+      dist.forEach((pr, sum) => {
+        next[sum] += pr / 2;
+        for (let v = 1; v <= SPRITE_MAX; v++) next[Math.min(line, sum + v)] += pr / 6;
+      });
+      dist = next;
+    }
+    p = dist[line];
+  } else {
+    // DP over the dice: counts of M / B / D so far, each capped at what the line needs.
+    const need = { M: 0, B: 0, D: 0 };
+    line.forEach((sym) => need[sym]++);
+    let dist = new Map([['0,0,0', 1]]);
+    for (let i = 0; i < DICE; i++) {
+      const next = new Map();
+      const add = (k, pr) => next.set(k, (next.get(k) || 0) + pr);
+      dist.forEach((pr, k) => {
+        const [m, b, d] = k.split(',').map(Number);
+        add(k, pr / 2); // a Sprite face helps no symbol line
+        add(`${Math.min(need.M, m + 1)},${b},${d}`, pr / 6);
+        add(`${m},${Math.min(need.B, b + 1)},${d}`, pr / 6);
+        add(`${m},${b},${Math.min(need.D, d + 1)}`, pr / 6);
+      });
+      dist = next;
+    }
+    p = dist.get(`${need.M},${need.B},${need.D}`) || 0;
+  }
+  LINE_ODDS.set(key, p);
+  return p;
+}
+
+function covers(line, dice) {
+  if (typeof line === 'number') return dice.reduce((t, d) => t + (d.value <= SPRITE_MAX ? d.value : 0), 0) >= line;
+  const have = { M: 0, B: 0, D: 0 };
+  dice.forEach((d) => Object.keys(FACE).forEach((sym) => { if (FACE[sym] === d.value) have[sym]++; }));
+  const need = { M: 0, B: 0, D: 0 };
+  line.forEach((sym) => need[sym]++);
+  return Object.keys(need).every((sym) => have[sym] >= need[sym]);
+}
+
+// The seat's score if it took a centre card now (clan lock included), to know whether ending the game wins it.
+function scoreAfterTaking(obs, seat, id) {
+  const s = clone(obs);
+  s.center = s.center.filter((c) => c !== id);
+  const me = s.seats[seat];
+  me.captured.push(id);
+  const clan = CARD[id].clan;
+  if (me.captured.filter((c) => CARD[c].clan === clan).length === CLANS[clan].cards) me.locked.push(clan);
+  return score(s, seat);
+}
+
+// Returns the card id this seat's personality goes for, or null for Balanced (leave it to the search).
+function pickTarget(obs, seat) {
+  const preset = obs.seats[seat].preset;
+  if (preset !== 'bold' && preset !== 'cautious') return null;
+  const dice = obs.turn.dice;
+  const me = obs.seats[seat];
+  const mine = score(obs, seat);
+  const bestOpp = Math.max(...obs.seats.map((_, i) => (i === seat ? -Infinity : score(obs, i))));
+  const cands = targets(obs, seat).map(({ id, from }) => ({
+    id,
+    from,
+    card: CARD[id],
+    // Lines hardest-first. A steal adds the extra Monarch line, same as apply() does on CHOOSE.
+    lines: [...CARD[id].lines, ...(from !== -1 && CARD[id].steal ? [['M']] : [])]
+      .map((line) => ({ line, p: lineOdds(line), hit: covers(line, dice) }))
+      .sort((a, b) => a.p - b.p),
+  }));
+
+  if (preset === 'bold') {
+    // Bold: highest points first (ties: richer clan). Leading, it wants the game over, so centre cards come before steals.
+    const leading = mine > bestOpp;
+    const set = (c) => CLANS[c.card.clan].set;
+    cands.sort((a, b) => (leading ? (a.from === -1 ? 0 : 1) - (b.from === -1 ? 0 : 1) : 0) || b.card.pts - a.card.pts || set(b) - set(a) || a.id - b.id);
+    // Last centre card: take it to end the game, but only when that finishes with Bold still on top.
+    const centre = cands.filter((c) => c.from === -1);
+    if (leading && centre.length === 1 && centre[0].lines.some((l) => l.hit) && scoreAfterTaking(obs, seat, centre[0].id) > bestOpp) return centre[0].id;
+    // First card with any covered line; if nothing is covered anywhere, the top card anyway.
+    return (cands.find((c) => c.lines.some((l) => l.hit)) || cands[0]).id;
+  }
+
+  // Cautious: judges a card by its hardest line. Centre cards first, lowest points first; steals only from clans it
+  // holds half of. Behind on score it steals first and from any clan it holds a card in.
+  const behind = mine < bestOpp;
+  const held = (clan) => me.captured.filter((id) => CARD[id].clan === clan).length;
+  const pool = cands.filter((c) => c.from === -1 || (behind ? held(c.card.clan) >= 1 : held(c.card.clan) / CLANS[c.card.clan].cards >= 0.5));
+  const easy = (a, b) => a.card.pts - b.card.pts || b.lines[0].p - a.lines[0].p || a.id - b.id;
+  const centre = pool.filter((c) => c.from === -1).sort(easy);
+  const steals = pool.filter((c) => c.from !== -1).sort(easy);
+  const order = behind ? [...steals, ...centre] : [...centre, ...steals];
+  // Pass 1 checks every card's hardest line, pass 2 the second hardest, and so on down.
+  const depth = Math.max(...order.map((c) => c.lines.length));
+  for (let i = 0; i < depth; i++) {
+    const c = order.find((x) => x.lines[i] && x.lines[i].hit);
+    if (c) return c.id;
+  }
+  // Nothing covered anywhere: the centre card whose hardest line is the easiest.
+  return centre.slice().sort((a, b) => b.lines[0].p - a.lines[0].p || easy(a, b))[0].id;
+}
+
 // One plan per distinct action. Dice with the same face are interchangeable, so equivalent PLACE / SACRIFICE
 // choices are merged by face values; this keeps the number of simulated plans small.
 function candidatePlans(obs, seat) {
+  if (obs.turn.phase === 'choose') {
+    const id = pickTarget(obs, seat);
+    if (id !== null) return [[{ type: 'CHOOSE', card: id }]]; // a single plan: brain.decide skips the search
+  }
   const seen = new Set();
   const val = (id) => obs.turn.dice[id].value;
   return legalActions(obs, seat)
