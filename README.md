@@ -20,7 +20,23 @@ Keep from Diceverse: `moods.js`, avatars and score panels `panels.js` (Jon confi
 
 ## Build Planner
 
-_Empty — nothing here yet._
+Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and build it".
+
+| # | Idea | Notes |
+|---|------|-------|
+| 2 | **Art pass B: clan art** | Crest, card frame and pattern for each of the 6 clans, flat and bold. Next after icons (Build Log #19). |
+| 3 | **Art pass C: table** | Dice faces polish, background texture, pile areas. After B. |
+| 4 | **Dice roll sound** | Short roll sound, with a mute toggle in Settings. |
+| 5 | **Tap-and-hold icon tooltip** | Names each symbol (Monarch, Moonbeam, Dragonfly, Sprite) for new players. |
+| 6 | **High-contrast icon mode** | Settings toggle for thicker outlines and stronger fills. |
+| 7 | **Menu logo icon** | Menu hero still uses the 🧚 emoji; swap for the Sprite SVG. |
+| 8 | **Text size option in Settings** | The CSS already scales with `html[data-text]`; only the setting is missing. |
+| 9 | **Bot moods and chatter** | Reuse the Diceverse mood lines for the AI seats. |
+| 10 | **Highlight fillable lines** | Mark which lines the current dice can fill. |
+| 11 | **Grammar fix "1 cards"** | Score chip should read "1 card". |
+| 12 | **Bold fallback rule** | When no card passes the hardest-two test, take the highest-clan card with the easiest hardest line, not just the top card. |
+| 13 | **AI level names** | Levels are now personalities (Balanced, Bold, Cautious), not strength tiers; consider relabeling the setup menu. |
+| 14 | **Pocket print layout** | Printable card set with the d6 key (1-3 Sprite, 4 Moonbeam, 5 Dragonfly, 6 Monarch). Already listed in the Queue's step 7. |
 
 ## Build Log
 
