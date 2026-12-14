@@ -8,7 +8,7 @@ Age of (genre here)
 **#1 Fae Courts: Age of War 1:1 clone** | Target version: v0.1 | Full notes: `DESIGN_NOTES.md`
 
 Build order (each step its own build and commit):
-1. **Card data:** the 14 cards as data (id, name, clan, points, lines, steal box). Clan set values are one editable table (verified by Jon): Sunlit 10, Frost 8, Thistle 4, Starlight 8, Shadowbriar 5, High Fae Throne 3 (locks only). A completed clan scores its set value INSTEAD of its cards' printed points (max 38).
+1. **Card data:** built, see Build Log #2.
 2. **Game module `fae.js`** (pattern of `pig.js`): pure `setup / legalActions / apply / observe / isOver / result`. Covers one line per roll, Sprite sums (>=), sacrifice and reroll, bust, steal with the extra Monarch line, clan locking, end condition, scoring, tiebreakers.
 3. **Reused Diceverse modules** (`rng`, `dice-pool`, `engine`, `scheduler`, `save`, `roster`): inlined into one self-contained `index.html`, no CDN.
 4. **Engine change:** `sameAction` in `engine.js` extended with Fae payload fields (target card, line, dice ids). *(Added by Claude. Change before authorizing if wanted.)*
@@ -25,3 +25,4 @@ _Empty — nothing here yet._
 ## Build Log
 
 1. **Bare index.html skeleton** — `index.html` (doctype, viewport meta, title, empty body). Worked? Yes, 0 JS errors.
+2. **Card data** — `src/games/fae-data.js` (`CLANS` table, `CARDS`, `validateCards`). Worked? Yes, 0 JS errors; 14 cards, clan pts 7/6/3/7/4/3, set max 38.
