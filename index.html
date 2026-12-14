@@ -212,19 +212,30 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .dock[hidden] { display: none; }
 .dockbar { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: #0e1f1a; border: 1px solid var(--line); }
 .dockbar .rollbtn, .dockbar .sacbtn { min-height: 44px; font-size: 1rem; }
-/* The opened card: the full card, with its lines to play. Opaque, because it floats over the table. */
-.sheet { background-color: #0e1f1a; padding: 12px 12px 10px; box-shadow: 0 -6px 24px rgba(0,0,0,0.55); }
-.sheet .tlines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sheet .tline { justify-content: center; }
-.sheetx { position: absolute; top: 6px; right: 6px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,0.1); color: var(--text); font-size: 1.1rem; font-weight: 800; }
-.sheet .ch { padding-right: 44px; } /* room for the X */
+/* The opened card: a portrait card over a dimmed table. The dock (z-index 10) stays above it, so the dice remain usable. */
+.cardlayer { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 56px 14px 150px; background: rgba(0,0,0,0.62); }
+.cardlayer[hidden] { display: none; }
+.cardx { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(14,31,26,0.95); color: var(--text); font-size: 1.1rem; font-weight: 800; }
+.cardview { width: min(270px, 100%); background: #0e1f1a; border: 4px solid var(--cc); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+.cvhead { display: flex; align-items: stretch; }
+.cvname { flex: 1; min-width: 0; display: flex; align-items: center; padding: 8px 10px; background: #fff; color: #111; font-weight: 900; font-size: 1rem; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+.cvpts { flex: none; min-width: 3.4rem; display: grid; place-items: center; padding: 0 8px; background: var(--cc); color: #111; font-weight: 900; font-size: 2.2rem; line-height: 1; }
+.cvclan { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--cc); color: #111; font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; border-bottom-right-radius: 12px; align-self: flex-start; margin-top: 0; }
+.cvclan .crest { width: 1rem; height: 1rem; }
+.cvsize { display: flex; gap: 5px; padding: 6px 10px 0; }
+.cvsize i { width: 16px; height: 16px; border-radius: 3px; background: var(--cc); border: 2px solid #0f172a; }
+.cvbody { display: flex; align-items: center; gap: 6px; padding: 8px 10px 12px; }
+.cvart { flex: 1; min-width: 0; display: grid; place-items: center; }
+.cvart .crest { width: 84px; height: 84px; }
+.cvlines { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.cvrow { display: flex; gap: 6px; }
+.cvlines svg.sym { width: 1.5rem; height: 1.5rem; }
+.cvlines .tline .fln b { font-size: 1.2rem; }
 /* Centre tiles: info only. Outline in the clan colour, crest and points on the left, the lines in a column on the right. */
 .ctile { display: flex; align-items: flex-start; gap: 4px; min-width: 0; padding: 3px 4px; color: inherit; font: inherit; text-align: left; background: rgba(255,255,255,0.06); border: 2px solid var(--cc); border-radius: 10px; }
 .ctile .tl { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ctile .tr { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .ctile .fln { min-height: 19px; padding: 0 4px; gap: 2px; font-size: 0.8rem; }
-.sheet svg.sym { width: 1.5rem; height: 1.5rem; }
-.sheet .tline .fln b { font-size: 1.2rem; }
 /* In the game the top of the page is kept short so the 14 centre tiles have room. */
 .ingame { gap: 8px; padding-top: 4px; }
 .ingame header.bar { padding: 2px 0; }
@@ -278,7 +289,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.09';
+const APP_VERSION = '0.10';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1993,6 +2004,34 @@ function segment(labels, current, onPick) {
   return seg;
 }
 
+// How to play, in generic terms (cards, lines, symbols, sets, dice): no names from any one card or dice set, so alternative sets can share it.
+const HOW_TO_PLAY = [
+  ['Goal', 'Collect cards. Cards belong to sets. Complete a set and it locks, so nobody can take it, and it scores its set value instead of its cards\' printed points. The game ends when the last card in the centre is taken. The highest total wins.'],
+  ['Your turn', 'Roll all your dice, then choose a target: a card in the centre, or an unlocked card in another player\'s pile. Tap a card to look at it. Tap X to put it back and look at another.'],
+  ['Lines', 'Every card has lines. A line is a requirement for your dice: certain symbols, or a total of number dice. The card is yours when every line is filled.'],
+  ['Placing dice', 'Tap the dice you want, then tap a line to place them. Tapping a line with no dice selected picks the cheapest dice that fill it. Each roll fills one line. Placing a die on a card, or sacrificing one, commits you to that card for the turn.'],
+  ['Rolling again', 'After you fill a line, the dice you have left are rolled again. Keep filling lines until the card is complete.'],
+  ['Nothing fits', 'If nothing you rolled fills a line, you must sacrifice one die: it is out for the rest of the turn. If you run out of dice before the card is complete, you bust: you take nothing and the turn passes.'],
+  ['Taking a card', 'You can take a card from another player\'s pile unless its set is locked. Some cards add an extra line when taken this way.'],
+  ['Ties', 'If totals are equal, the player with the most cards wins, then the most completed sets.'],
+  ['Pass & Play', 'A cover screen appears between turns, so the next player can pick up the device.'],
+];
+function openHowToPlay() {
+  openSheet((sheet, close) => {
+    sheet.appendChild(el('h2', null, 'How to play'));
+    HOW_TO_PLAY.forEach(([head, text]) => {
+      const para = el('p');
+      para.append(el('b', null, `${head}. `), text);
+      sheet.appendChild(para);
+    });
+    const done = el('button', 'secondary', 'Close');
+    done.type = 'button';
+    done.addEventListener('click', close);
+    sheet.appendChild(done);
+    requestAnimationFrame(() => { sheet.scrollTop = 0; }); // openSheet focuses the last button, which scrolls the text to its end: start at the top
+  });
+}
+
 function renderMenu() {
   sched.cancelAll();
   removePassCover();
@@ -2048,6 +2087,10 @@ function renderMenu() {
     resume.addEventListener('click', resumeGame);
     screen.appendChild(resume);
   }
+  const how = el('button', 'secondary', 'How to play');
+  how.type = 'button';
+  how.addEventListener('click', openHowToPlay);
+  screen.appendChild(how);
   app.appendChild(screen);
 }
 
@@ -2130,7 +2173,7 @@ function lineEl(line) {
 const lineText = (line) => (typeof line === 'number' ? `${line} Sprites` : line.map((s) => SYMBOLS[s].name).join(' and '));
 
 // A card in the centre. With `onPick` it is a target the player can tap.
-// A centre card as an information tile (art pass: all 14 fit on screen). Tapping it opens the full card (see `sheetEl`).
+// A centre card as an information tile (art pass: all 14 fit on screen). Tapping it opens the full card (see `drawCardView`).
 function tileEl(card, onPick, picked) {
   const clan = fae.CLANS[card.clan];
   const tile = el(onPick ? 'button' : 'div', 'ctile' + (onPick ? ' target' : '') + (picked ? ' picked' : ''));
@@ -2255,34 +2298,38 @@ function dieButton(d, canPick, tumble) {
   return b;
 }
 
-// The opened card, floating above the dice: the card being looked at (X puts it back) or, once a line is placed, the card in play.
-function sheetEl(st, human) {
+// The opened card as a portrait card (name and points on top, clan tab and size boxes, crest art left, lines right) over a dimmed table.
+// It is the card being looked at (X, fixed at the window's top-right, puts it back) or, once a line is placed, the card in play.
+function drawCardView(st) {
+  const layer = ui.cardlayer;
+  layer.innerHTML = '';
   const t = st.turn;
+  const human = !st.seats[st.current].isBot;
   const committed = !!t.target;
-  const id = committed ? t.target.card : inspectId;
-  if (id == null) return null;
+  const id = fae.isOver(st) ? null : committed ? t.target.card : inspectId;
+  layer.hidden = id == null;
+  if (id == null) return;
   const card = CARD_BY_ID[id];
+  const clan = fae.CLANS[card.clan];
   const from = committed ? t.target.from : (st.center.includes(id) ? -1 : st.seats.findIndex((s) => s.captured.includes(id)));
   const lines = committed ? t.lines : [...card.lines, ...(from !== -1 && card.steal ? [['M']] : [])]; // the steal's extra Monarch line, as apply() adds it
   const filled = committed ? t.filled : lines.map(() => false);
   const playable = human && !busy && (committed ? t.phase === 'act' : t.phase === 'choose');
-  const sheet = el('div', 'fcard sheet');
-  sheet.style.setProperty('--cc', CLAN_COLORS[card.clan]);
-  sheet.style.setProperty('--crest', crestUri(card.clan));
-  const head = el('div', 'ch');
-  head.append(el('span', 'cn', card.name), el('span', 'cpts', String(card.pts)));
-  sheet.append(head, clanLabel('div', card.clan));
-  if (!committed && human) {
-    const x = el('button', 'sheetx', '\u2715');
-    x.type = 'button';
-    x.dataset.key = 'close';
-    x.setAttribute('aria-label', 'Put the card back');
-    x.addEventListener('click', () => { inspectId = null; drawGame(); });
-    sheet.appendChild(x);
-  }
-  if (from !== -1 && card.steal) sheet.appendChild(el('p', 'note', `Taking it from ${st.seats[from].name}: one extra Monarch line.`));
-  const box = el('div', 'tlines');
-  lines.forEach((ln, i) => {
+  const view = el('div', 'cardview');
+  view.style.setProperty('--cc', CLAN_COLORS[card.clan]);
+  view.setAttribute('role', 'group');
+  view.setAttribute('aria-label', `${card.name}, ${card.pts} ${card.pts === 1 ? 'point' : 'points'}, ${clan.name}`);
+  const head = el('div', 'cvhead');
+  head.append(el('div', 'cvname', card.name), el('div', 'cvpts', String(card.pts)));
+  const tab = el('div', 'cvclan');
+  tab.innerHTML = `${crestSvg(card.clan)}<span>${clan.name}</span>`;
+  const size = el('div', 'cvsize');
+  for (let i = 0; i < clan.cards; i++) size.appendChild(el('i'));
+  size.setAttribute('aria-label', `${clan.cards} ${clan.cards === 1 ? 'card' : 'cards'} in the set`);
+  const art = el('div', 'cvart');
+  art.innerHTML = crestSvg(card.clan);
+  const box = el('div', 'cvlines');
+  const lineBtn = (ln, i) => {
     const done = filled[i];
     const b = el('button', 'tline' + (done ? ' done' : '') + (i >= card.lines.length ? ' extra' : ''));
     b.type = 'button';
@@ -2296,10 +2343,28 @@ function sheetEl(st, human) {
       b.appendChild(used);
     }
     b.addEventListener('click', () => onLine(i));
-    box.appendChild(b);
+    return b;
+  };
+  // The steal line sits left of the first line, on its row, like the printed card.
+  const extra = lines.length > card.lines.length ? lines.length - 1 : -1;
+  card.lines.forEach((ln, i) => {
+    const row = el('div', 'cvrow');
+    if (i === 0 && extra !== -1) row.appendChild(lineBtn(lines[extra], extra));
+    row.appendChild(lineBtn(ln, i));
+    box.appendChild(row);
   });
-  sheet.appendChild(box);
-  return sheet;
+  const body = el('div', 'cvbody');
+  body.append(art, box);
+  view.append(head, tab, size, body);
+  layer.appendChild(view);
+  if (!committed && human) {
+    const x = el('button', 'cardx', '\u2715');
+    x.type = 'button';
+    x.dataset.key = 'close';
+    x.setAttribute('aria-label', 'Put the card back');
+    x.addEventListener('click', () => { inspectId = null; drawGame(); });
+    layer.appendChild(x);
+  }
 }
 
 // The text part of the turn: whose turn, what just happened, what to do next.
@@ -2319,23 +2384,17 @@ function drawTurn(st, legal, targets) {
   const t = st.turn;
   const seat = st.seats[st.current];
   const human = !seat.isBot;
-  const free = t.dice.filter((d) => d.state === 'free');
-  const places = legal.filter((a) => a.type === 'PLACE');
 
   p.appendChild(el('h2', null, `${seat.name}'s turn`));
   if (note) p.appendChild(el('p', 'turnnote', note));
-  let msg;
-  if (!human) msg = `${seat.name} is thinking...`; // the AI's moves arrive in 6d
-  else if (busy) msg = 'Rolling...';
-  else if (t.phase === 'roll') msg = t.target ? `Roll your remaining ${free.length} ${free.length === 1 ? 'die' : 'dice'}.` : 'Roll all 7 dice.';
-  else if (t.phase === 'choose') msg = inspectId != null ? 'Tap dice, then a line on the card. Nothing fits? Pick a die and sacrifice it, or tap X for another card.' : "Tap a card in the centre, or a face-up card in another player's pile, to look at it.";
-  else msg = places.length ? 'Tap dice, then tap a line to fill it (one line per roll). Tapping a line alone picks the dice for you.' : 'Nothing fits. Tap one die and sacrifice it.';
-  p.appendChild(el('p', 'hint', msg));
+  // Status only (no how-to text: that lives in the menu's How to play).
+  const msg = !human ? `${seat.name} is thinking...` : busy ? 'Rolling...' : '';
+  if (msg) p.appendChild(el('p', 'hint', msg));
   const out = t.dice.filter((d) => d.state === 'out').length;
   if (out) p.appendChild(el('p', 'note', `Sacrificed this turn: ${out}`));
 }
 
-// The dock, fixed to the bottom of the viewport: the opened card on top, then Roll / Sacrifice and the free dice in one row.
+// The dock, fixed to the bottom of the viewport: Roll / Sacrifice and the free dice in one row.
 function drawDock(st) {
   const d = ui.dock;
   d.innerHTML = '';
@@ -2344,8 +2403,6 @@ function drawDock(st) {
   const t = st.turn;
   const human = !st.seats[st.current].isBot;
   const free = t.dice.filter((x) => x.state === 'free');
-  const sheet = sheetEl(st, human);
-  if (sheet) d.appendChild(sheet);
   const bar = el('div', 'dockbar');
   if (human && !busy && t.phase === 'roll') {
     const roll = el('button', 'primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`);
@@ -2401,6 +2458,7 @@ function drawGame() {
 
   drawTurn(st, legal, targets);
   drawDock(st);
+  drawCardView(st);
 
   ui.centerHead.textContent = `Centre · ${st.center.length} left`;
   ui.center.innerHTML = '';
@@ -2554,10 +2612,10 @@ function enterGame() {
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
   bar.append(menu);
-  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), piles: el('div', 'piles'), dock: el('div', 'dock') };
+  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), piles: el('div', 'piles'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
   const centerPanel = el('div', 'panel cpanel');
   centerPanel.append(ui.centerHead, ui.center);
-  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.piles, ui.dock);
+  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.piles, ui.cardlayer, ui.dock);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
   afterEvents(); // draws, then the cover, the AI or the results
