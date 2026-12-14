@@ -28,6 +28,7 @@ export function setup(options) {
     preset: s.preset || null,
     captured: [], // card ids, face-up or locked
     locked: [], // clan keys that are complete (face-down, cannot be stolen)
+    turns: 0, // finished turns; the bot's rollout stops when this goes up
   }));
   return {
     options: { ...opts, seats: seats.map(({ name, isBot, preset }) => ({ name, isBot, preset })) },
@@ -117,6 +118,7 @@ const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.li
 
 function nextTurn(s, events) {
   events.push({ type: 'TURN_ENDED', seat: s.current });
+  s.seats[s.current].turns += 1;
   s.current = (s.current + 1) % s.seats.length; // pass clockwise
   s.turn = freshTurn();
   events.push({ type: 'TURN_STARTED', seat: s.current });
@@ -206,4 +208,69 @@ export function result(state) {
   const top = standings[0];
   const winners = standings.filter((x) => x.total === top.total && x.cards === top.cards && x.clans === top.clans).map((x) => x.seat);
   return { winner: winners.length === 1 ? winners[0] : null, winners, standings };
+}
+
+// ---- Bot hooks (used by brain.js) ----
+// Value scale here is a few points, not Pig's tens, so the presets' noise is scaled down to match.
+export const botHints = { riskScale: 1, noiseScale: 0.5 };
+
+// One plan per distinct action. Dice with the same face are interchangeable, so equivalent PLACE / SACRIFICE
+// choices are merged by face values; this keeps the number of simulated plans small.
+export function candidatePlans(obs, seat) {
+  const seen = new Set();
+  const val = (id) => obs.turn.dice[id].value;
+  return legalActions(obs, seat)
+    .filter((a) => {
+      const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((a) => [a]);
+}
+
+// How much a free die is worth keeping: needed symbol faces first, then Sprites (bigger = better) while a number line is open.
+function keepValue(d, turn) {
+  const open = turn.lines.filter((_, i) => !turn.filled[i]);
+  if (d.value > SPRITE_MAX) return open.some((ln) => Array.isArray(ln) && ln.some((sym) => FACE[sym] === d.value)) ? 10 : 0;
+  return open.some((ln) => typeof ln === 'number') ? 1 + d.value : 0;
+}
+
+// Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
+// Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
+function botAction(state) {
+  const acts = legalActions(state, state.current);
+  const t = state.turn;
+  if (t.phase !== 'act') return acts[0];
+  const places = acts.filter((a) => a.type === 'PLACE');
+  if (places.length) {
+    const rank = (a) => {
+      const ln = t.lines[a.line];
+      if (Array.isArray(ln)) return [0, -ln.length, 0];
+      const sum = a.ids.reduce((tot, id) => tot + t.dice[id].value, 0);
+      return [1, a.ids.length, sum - ln];
+    };
+    return places.reduce((best, a) => {
+      const x = rank(a), y = rank(best);
+      for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? a : best;
+      return best;
+    });
+  }
+  return acts.reduce((best, a) => (keepValue(t.dice[a.ids[0]], t) < keepValue(t.dice[best.ids[0]], t) ? a : best));
+}
+
+// Play the rest of the bot's own turn (capture or bust) with the policy above.
+export function rollout(state, seat, rng, turnsAtStart) {
+  let s = state;
+  for (let i = 0; i < 400 && !s.over && s.current === seat && s.seats[seat].turns === turnsAtStart; i++) {
+    s = apply(s, botAction(s), rng).state;
+  }
+  return s;
+}
+
+// Score lead over the best opponent. A steal moves points from them to me, so it counts twice; clan locks come through score().
+export function turnValue(state, seat) {
+  const mine = score(state, seat);
+  const best = Math.max(...state.seats.map((_, i) => (i === seat ? -Infinity : score(state, i))));
+  return mine - best;
 }
