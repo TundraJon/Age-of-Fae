@@ -231,7 +231,7 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .cvsize { display: flex; gap: 5px; padding: 6px 10px 0; }
 .cvsize i { width: 16px; height: 16px; border-radius: 3px; background: var(--cc); border: 2px solid #0f172a; }
 .cvbody { display: flex; align-items: center; gap: 6px; padding: 8px 10px 12px; min-height: calc(4 * 48px + 3 * 8px + 20px); } /* tall enough for the 4-line card: every card is the same size */
-.cvart { position: relative; flex: 1; align-self: stretch; min-width: 0; display: grid; place-items: center; }
+.cvart { position: relative; flex: 1; align-self: stretch; min-width: 0; display: grid; place-items: center; pointer-events: none; } /* decorative: the crest is positioned, so without this it sat over wide lines and swallowed their taps */
 .cvart .crest { position: absolute; width: 124px; height: 124px; opacity: 0.22; } /* the clan crest, faint, behind the points */
 .cvnum { position: relative; font-size: 5.6rem; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.65); }
 .cvlines { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -248,13 +248,15 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .ingame header.bar { padding: 2px 0; }
 .ingame .chip { padding: 6px 10px; }
 .ingame .chip .total { font-size: 1.4rem; }
-.ingame .chip .pile { margin-top: 4px; gap: 4px; min-height: 64px; align-content: flex-start; } /* room for two rows, so the table only moves when a player holds more than that */
+.ingame .chip .pile { margin-top: 4px; gap: 4px; } /* grows only as cards arrive */
 .chip .mini { padding: 3px 6px; min-height: 30px; gap: 4px; font-size: 0.8rem; }
 .chip .mini .mn { display: none; }
 .chip .mini.down::before { content: '\1F512'; font-size: 0.7rem; }
 .ingame .chip .tp { font-size: 0.75rem; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ingame .turnline:empty { display: none; }
-.ingame .turnpanel { padding: 8px 12px; gap: 4px; min-height: 128px; } /* fixed room for name + note + status + sacrificed, so lines appearing never push the table around */
+.ingame .turnpanel { padding: 8px 12px; gap: 4px; } /* only shown at game over */
+.toast { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 11; max-width: min(440px, 92%); padding: 8px 14px; border-radius: 12px; background: rgba(14,31,26,0.96); border: 1px solid var(--gold); color: var(--gold); font-weight: 700; font-size: 0.9rem; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.toast.on { opacity: 1; }
 .ingame .hint { font-size: 0.85rem; line-height: 1.3; }
 .ctile .fln b { font-size: 0.8rem; }
 .ctile svg.sym { width: 0.9rem; height: 0.9rem; }
@@ -300,7 +302,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.15';
+const APP_VERSION = '0.16';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2329,6 +2331,16 @@ let busy = false; // true while the dice are rolling: nothing that depends on th
 let sel = new Set(); // dice the player has tapped
 let layout = []; // slot order of the centre cards (see initialLayout)
 let inspectId = null; // the card the human has opened to look at; it only joins the turn when a line is filled (or a die sacrificed) on it
+// A floating note (no layout space, so nothing jumps): shows a few seconds, then fades. Screen readers get it through announce().
+let toastTimer = 0;
+function showToast(text) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = text;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), fastMode() ? 300 : 3500);
+}
 let note = ''; // what the last action ended in ("Zed captured Amber Spire"), shown until the next action
 let throwFrom = -1e9; // when the current dice throw began
 const fastMode = () => document.body.classList.contains('fast'); // ?-less test switch: no waits, no throws
@@ -2361,6 +2373,7 @@ function run(action) {
     events = session.dispatch(action);
   } catch {
     note = 'That move is not allowed.';
+    showToast(note);
     drawGame();
     return;
   }
@@ -2368,7 +2381,7 @@ function run(action) {
   persistSession();
   sel = new Set();
   note = describe(events);
-  if (note) announce(note);
+  if (note) { announce(note); showToast(note); }
   if (events.some((e) => e.type === 'ROLLED')) {
     const now = performance.now();
     throwFrom = now;
@@ -2389,7 +2402,7 @@ function onLine(i) {
   const opts = fae.legalActions(st, st.current).filter((a) => a.type === 'PLACE' && a.line === i);
   const dice = st.turn.dice;
   const pool = sel.size ? opts.filter((a) => a.ids.every((id) => sel.has(id))) : opts;
-  if (!pool.length) { note = sel.size ? 'Those dice do not fill that line.' : 'Nothing you rolled fills that line.'; drawGame(); return; }
+  if (!pool.length) { note = sel.size ? 'Those dice do not fill that line.' : 'Nothing you rolled fills that line.'; showToast(note); drawGame(); return; }
   const cost = (a) => [a.ids.length, a.ids.reduce((t, id) => t + dice[id].value, 0)];
   const best = pool.reduce((b, a) => { const x = cost(a), y = cost(b); return x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]) ? a : b; });
   if (opening) run({ type: 'CHOOSE', card: inspectId });
@@ -2493,17 +2506,8 @@ function drawTurn(st, legal, targets) {
     p.appendChild(again);
     return;
   }
-  const t = st.turn;
-  const seat = st.seats[st.current];
-  const human = !seat.isBot;
-
-  p.appendChild(el('h2', null, `${seat.name}'s turn`));
-  if (note) p.appendChild(el('p', 'turnnote', note));
-  // Status only (no how-to text: that lives in the menu's How to play).
-  const msg = !human ? `${seat.name} is thinking...` : busy ? 'Rolling...' : '';
-  if (msg) p.appendChild(el('p', 'hint', msg));
-  const out = t.dice.filter((d) => d.state === 'out').length;
-  if (out) p.appendChild(el('p', 'note', `Sacrificed this turn: ${out}`));
+  // During play there is no panel: whose turn it is shows on the highlighted chip, notes float as a toast and the AI's status sits in the dock.
+  p.hidden = true;
 }
 
 // The dock, fixed to the bottom of the viewport: Roll / Sacrifice and the free dice in one row.
@@ -2525,13 +2529,14 @@ function drawDock(st) {
     return b;
   };
   const giveUp = human && !busy && fae.legalActions(st, st.current).some((a) => a.type === 'GIVEUP');
-  if (!human) bar.appendChild(slot('secondary statusbtn', `${st.seats[st.current].name} is playing...`));
+  if (!human) bar.appendChild(slot('secondary statusbtn', `${st.seats[st.current].name} is thinking...`));
   else if (busy) bar.appendChild(slot('secondary statusbtn', 'Rolling...'));
   else if (giveUp) bar.appendChild(slot('secondary giveupbtn', 'Give up (cannot finish)', () => act({ type: 'GIVEUP' }), 'giveup')); // replaces Roll / Sacrifice: both are pointless now
   else if (t.phase === 'roll') bar.appendChild(slot('primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`, () => act({ type: 'ROLL' }), 'roll'));
   else {
     // Sacrificing on a card that is only opened picks that card too (the choice is made with the first die lost or line filled).
-    const sac = slot('secondary sacbtn', 'Sacrifice selected die', () => {
+    const out = t.dice.filter((x) => x.state === 'out').length;
+    const sac = slot('secondary sacbtn', `Sacrifice selected die${out ? ` (${out} out)` : ''}`, () => {
       const ids = [...sel];
       if (!t.target && inspectId != null) run({ type: 'CHOOSE', card: inspectId });
       act({ type: 'SACRIFICE', ids });
@@ -2724,7 +2729,10 @@ function enterGame() {
   ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
   const centerPanel = el('div', 'panel cpanel');
   centerPanel.append(ui.centerHead, ui.center);
-  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.cardlayer, ui.dock);
+  const toast = el('div', 'toast');
+  toast.id = 'toast';
+  toast.setAttribute('aria-hidden', 'true');
+  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.cardlayer, ui.dock, toast);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
   afterEvents(); // draws, then the cover, the AI or the results
