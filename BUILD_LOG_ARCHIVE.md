@@ -24,3 +24,5 @@
 29. **Fairy title icon** — `index.html`: the fairy from `reference/fairy-small.svg` (full figure) replaces the 🧚 on the menu and now sits in the in-game header; one shared `<symbol id="fairy">` drawn with `fairyIcon()`; wing paths at 60% opacity with the solid silhouette masked out behind them; version 0.17. Worked? Yes, 0 JS errors; both icons rendered (screenshots), full Solo game passes.
 
 30. **Fairy icon: blue wings, white patch removed** — `index.html`: wing paths recoloured to pale-to-sky blue shades by lightness at 55% opacity (including the brown lower-left lobe, now masked too); the white sliver between her legs deleted; version 0.18. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).
+
+31. **Fairy icon: legs gap cleared, wings 30%** — `index.html`: the gap between her legs is cut out of the solid silhouette (it was showing as a blue strip once the white path went), wing opacity 55% to 30%; version 0.19. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).

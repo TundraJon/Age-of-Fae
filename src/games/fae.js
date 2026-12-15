@@ -395,8 +395,10 @@ export function candidatePlans(obs, seat) {
   }
   const seen = new Set();
   const val = (id) => obs.turn.dice[id].value;
+  // A lost card: give up at once (same bust as sacrificing to the end, minus the dead time). One plan, so no search runs.
+  if (cannotFinish(obs)) return [[{ type: 'GIVEUP' }]];
   return legalActions(obs, seat)
-    .filter((a) => a.type !== 'GIVEUP') // the bots' search keeps its old action set
+    .filter((a) => a.type !== 'GIVEUP') // the search itself keeps its old action set
     .filter((a) => {
       const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
