@@ -16,3 +16,5 @@
 25. **Fixed-height turn panel** — `index.html`: `.ingame .turnpanel` gets `min-height: 128px` so the note, status and sacrificed lines appearing never move the table; version 0.13. Worked? Yes, 0 JS errors; panel stayed 128px through full Cautious and Bold Solo games, Centre grid only shifts at Game over.
 
 26. **Delete saved game** — `index.html`: trash button right of Resume (`confirmDeleteSave`, `.resumerow`) opens an in-app Cancel/Delete sheet; Delete clears only the `fae:` save; version 0.14. Worked? Yes, 0 JS errors; trash only with a save, Cancel keeps it, Delete removes it and the menu redraws.
+
+27. **Players only at the top** — `index.html`: each score chip now holds the player's captured cards (compact crest + points, locked sets with a lock; `.chip .pile`), the bottom player panels are gone; version 0.15. Worked? Yes, 0 JS errors; full Solo (Cautious, Bold, Balanced) and Pass & Play games pass. Chip pile reserves two rows; a third row (many cards) grows the chip by one row.
