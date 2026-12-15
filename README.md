@@ -7,7 +7,6 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
-| 23 | **Steal crown icon size** | v0.25 | The steal badge (top-left of the opened card) sits outside `.cvlines`, so it misses the `.cvlines svg.sym` size (1.5rem) and renders smaller than every other icon. Give `.stealbadge svg.sym` the line-icon size or slightly larger (1.7rem). **Jon's decision:** the box stays as is (wider, with its ✓ slot); only the crown icon gets bigger. CSS only. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Planner
 
@@ -29,7 +28,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | 15 | **Fill the clan size boxes** | The boxes under the clan tab on the opened card could fill for cards you hold in that clan. |
 | 16 | **SVG number font** | Custom styled numerals (points on the opened card, tile points, scores). Design talk first. |
 | 19 | **Card redesign before any sale (IP)** | The exact card set, clans, points and battle lines are Knizia's: fine for a private prototype, must be redesigned before selling on Google Play (see `DESIGN_NOTES.md`). Was listed in the old Queue's step 7. |
-| 24 | **Custom SVG dice/line icons (replace the current symbols)** | Jon is supplying tiny SVGs for Sprite, Moonbeam, Dragonfly, Monarch (emoji rejected: they render differently per device, and the 🐞 is a ladybug). Received so far: `reference/dice-sprite.svg` (full fairy with wand, 10 KB) `reference/dice-moonbeam.svg` (smiling crescent-moon face, 6 KB) and `reference/dice-monarch.svg` (jewelled crown, 9 KB) and `reference/dice-dragonfly.svg` (blue-headed dragonfly, 14 KB). All four received. Dragonfly simplified (bold wings and body, no eyes, 4 KB): `reference/dice-dragonfly-simple.svg`, to be used for the dice; the original was too faint at die size. Sprite simplified too (bold outline, solid wings, plain face, straight right leg, 4 KB): `reference/dice-sprite-simple.svg`, the base for the 1/2/3 recolours. Moonbeam simplified (bold outline, one dot eye, 1 KB): `reference/dice-moonbeam-simple.svg`. Monarch simplified (bold outline, three big jewels, 3 KB): `reference/dice-monarch-simple.svg`. All four simplified icons are ready. **Sprite colours (decided by Jon):** Sprite 1 = black hair, blue dress, tan skin (🧚🏼‍♀️); Sprite 2 = the current pink hair and purple suit with medium-brown skin (🧚🏽‍♀️); Sprite 3 = blonde hair, green dress, the current light skin. Made by recolouring `dice-sprite-simple.svg` (hair/suit gradient stops and the two skin fills). Previewed: all three read clearly at 24-110px. Icons go on the dice and in the line/tile/card views. Next step: Jon's go-ahead to build. Plan: repair + shrink it later; make the Sprite variants by recolouring hair, skin and outfit (decided: one recolour per Sprite value, so the 1, 2 and 3 dice each get their own hair/skin/outfit colours). Inline as `<symbol>`s with prefixed gradient IDs, as the title fairy does. Not authorized. *(Added by Claude.)* |
 
 ## Build Log
 
@@ -40,8 +38,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-32. **Fairy icon touch-ups** — `index.html` + `reference/fairy-small.svg`: hair streak made hair brown, shoulder patch dress blue, 3 skin bumps removed (2 on the left arm vanish into the wing, the right-hand one takes the sleeve colour), blue line down the right leg made brown, shoes the same red, flesh on the right shoe red, shoe-top brown line completed; reference also gets the white sliver removed and legs gap cut (original wing colours kept); version 0.20. Worked? Yes, 0 JS errors; checked zoomed crops and at icon size.
-
 33. **Give up beside the main button** — `src/games/fae.js` (`cannotFinish` also true after a roll where nothing fits and any sacrifice leaves too few dice) + inlined copy and dock in `index.html`: Give up is a 20% button left of Roll/Sacrifice (80%), never instead of it; version 0.21. Worked? Yes, 0 JS errors; 400 random games, Give up legal exactly by the rule and every sacrifice from a flagged state is unfinishable; split dock measured 20%/44px with steady height; full Solo and Pass & Play games pass.
 
 34. **Random AI style (🎲) and Solo max 4 players (Queue #17, #18)** — `index.html`: fourth AI-level button 🎲 (aria-label Random; `RANDOM_STYLE`, `segment()` takes an optional aria label) gives each AI its own random style at game start, stored in the seat so Resume replays it, hidden until play; `MAX_SOLO = 4` caps the Solo stepper and an older 5-player setting loads as 4 (Pass & Play and saved 5-seat games untouched); version 0.22. Worked? Yes, 0 JS errors; all three styles appeared over 8 starts, Resume kept the styles, fixed Bold still gives Bold AIs, plus disabled at 4, full Solo game passes.
@@ -49,3 +45,5 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 35. **Centre compresses as cards leave (Queue #20)** — `index.html`: `compact()`, `pairOk()`, `rowsUsed()`; `relocate` keeps 6 and 14 together; empty rows are skipped when drawing. v0.23. Worked? Yes, 0 JS errors (6 Solo games, 2094 table checks: pair always together, rows never above ceil(cards/3)).
 
 36. **AI gives up when doomed; opened-card cleanup (Queue #20, #21)** — `src/games/fae.js` (`candidatePlans` returns GIVEUP when `cannotFinish`), `index.html` (`drawCardView`: check-only lines with a reserved slot, dimmed done lines, full-card `.cvmark` crest watermark, steal crown as `.stealbadge` in the top-left corner). v0.24. Worked? Yes, 0 JS errors (3 Solo games: points number and watermark never moved, badge never touched line one).
+
+37. **Custom symbol icons + steal crown size (Planner #24, Queue #23)** — `index.html`: `ART` (Monarch, Moonbeam, Dragonfly, Sprite from `reference/dice-*-simple.svg`), `SPRITE_LOOKS` (Sprite 1 black/blue/tan, 2 pink/purple/medium-brown, 3 blonde/green/light), `artUri`, `.symimg` (lines, tiles, card, dice faces); steal badge crown 1.7rem. v0.25. Worked? Yes, 0 JS errors (Solo game, steal flow, table and dice screenshots).
