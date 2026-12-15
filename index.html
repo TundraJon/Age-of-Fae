@@ -75,6 +75,11 @@ header.bar h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; color: va
 
 /* ---- 6a2: sheets, Settings, Avatar Builder, Pass & Play players screen (from Jon's avatar-builder.css and theme.css) ---- */
 .gear { position: absolute; top: 12px; right: 16px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); font-size: 1.3rem; }
+.resumerow { display: flex; gap: 8px; }
+.resumerow > button:first-child { flex: 1; }
+.resumerow > .trashbtn { flex: 0 0 48px; width: 48px; padding: 0; display: grid; place-items: center; }
+.sheet .resumerow > button { flex: 1; }
+.dangerbtn { color: #fca5a5; border-color: #b4474b; }
 .secondary.small { min-height: 40px; padding: 0 14px; font-size: 0.9rem; }
 .sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
 .sheet { background: #0e1f1a; border: 1px solid var(--line); border-radius: 18px; padding: 0 18px 18px; width: 100%; max-width: 420px; max-height: 85dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
@@ -291,7 +296,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.13';
+const APP_VERSION = '0.14';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1989,6 +1994,23 @@ function showSaveWarning() {
   bar.after(w);
 }
 
+// In-app confirm (native confirm() looks rough in an Android WebView). Cancel comes first so it takes the initial focus.
+function confirmDeleteSave() {
+  openSheet((sheet, close) => {
+    sheet.appendChild(el('h2', null, 'Delete saved game?'));
+    sheet.appendChild(el('p', null, 'The game in progress will be gone for good.'));
+    const cancel = el('button', 'secondary', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', close);
+    const del = el('button', 'secondary dangerbtn', 'Delete');
+    del.type = 'button';
+    del.addEventListener('click', () => { clearSave(GAME_ID); close(); renderMenu(); });
+    const row = el('div', 'resumerow');
+    row.append(cancel, del);
+    sheet.appendChild(row);
+  });
+}
+
 function startNew() {
   session = createSession(fae, buildOptions(), newSeed());
   persistSession();
@@ -2102,7 +2124,15 @@ function renderMenu() {
     const resume = el('button', 'secondary', 'Resume game');
     resume.type = 'button';
     resume.addEventListener('click', resumeGame);
-    screen.appendChild(resume);
+    // Trash button on the right of Resume; it opens a confirm sheet first so a stray tap cannot wipe a game.
+    const trash = el('button', 'secondary trashbtn');
+    trash.type = 'button';
+    trash.setAttribute('aria-label', 'Delete saved game');
+    trash.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    trash.addEventListener('click', confirmDeleteSave);
+    const resumeRow = el('div', 'resumerow');
+    resumeRow.append(resume, trash);
+    screen.appendChild(resumeRow);
   }
   const how = el('button', 'secondary', 'How to play');
   how.type = 'button';
