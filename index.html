@@ -248,6 +248,10 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .ingame header.bar { padding: 2px 0; }
 .ingame .chip { padding: 6px 10px; }
 .ingame .chip .total { font-size: 1.4rem; }
+.ingame .chip .pile { margin-top: 4px; gap: 4px; min-height: 64px; align-content: flex-start; } /* room for two rows, so the table only moves when a player holds more than that */
+.chip .mini { padding: 3px 6px; min-height: 30px; gap: 4px; font-size: 0.8rem; }
+.chip .mini .mn { display: none; }
+.chip .mini.down::before { content: '\1F512'; font-size: 0.7rem; }
 .ingame .chip .tp { font-size: 0.75rem; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ingame .turnline:empty { display: none; }
 .ingame .turnpanel { padding: 8px 12px; gap: 4px; min-height: 128px; } /* fixed room for name + note + status + sacrificed, so lines appearing never push the table around */
@@ -296,7 +300,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.14';
+const APP_VERSION = '0.15';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2563,7 +2567,11 @@ function drawGame() {
     const sw = el('span', 'swatch');
     sw.style.background = opts[i].color;
     name.append(el('span', null, `${opts[i].avatar} ${s.name}`), sw);
-    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`));
+    // Captured cards live in the chip (compact: crest + points; locked sets show a lock), so each player appears once, at the top.
+    const pile = el('div', 'pile');
+    s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
+    s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
+    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`), pile);
     ui.scores.appendChild(chip);
   });
   ui.status.textContent = fae.isOver(st) ? 'Game over' : '';
@@ -2576,18 +2584,6 @@ function drawGame() {
   ui.center.innerHTML = '';
   layout.forEach((id) => ui.center.appendChild(st.center.includes(id) ? tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked) : el('div', 'cgap'))); // a gap keeps its slot, so nothing shifts
 
-  ui.piles.innerHTML = '';
-  st.seats.forEach((s, i) => {
-    const panel = el('div', 'panel ppanel');
-    const h = el('h2', null, `${opts[i].avatar} ${s.name}`);
-    h.style.setProperty('--cc', opts[i].color);
-    const pile = el('div', 'pile');
-    s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
-    s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
-    if (!pile.children.length) pile.appendChild(el('span', 'plnone', 'No cards yet'));
-    panel.append(h, pile);
-    ui.piles.appendChild(panel);
-  });
   if (keep) { const e = app.querySelector(`[data-key="${keep}"]`); if (e && !e.disabled) e.focus(); }
 }
 
@@ -2725,10 +2721,10 @@ function enterGame() {
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
   bar.append(menu);
-  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), piles: el('div', 'piles'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
+  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
   const centerPanel = el('div', 'panel cpanel');
   centerPanel.append(ui.centerHead, ui.center);
-  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.piles, ui.cardlayer, ui.dock);
+  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.cardlayer, ui.dock);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
   afterEvents(); // draws, then the cover, the AI or the results
