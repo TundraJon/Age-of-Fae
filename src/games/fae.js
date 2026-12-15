@@ -108,7 +108,10 @@ export function cannotFinish(state) {
   const t = state.turn;
   if (!t.target) return false;
   const need = t.lines.reduce((n, ln, i) => n + (t.filled[i] ? 0 : typeof ln === 'number' ? Math.ceil(ln / SPRITE_MAX) : ln.length), 0);
-  return t.dice.filter((d) => d.state === 'free').length < need;
+  const free = t.dice.filter((d) => d.state === 'free').length;
+  if (free < need) return true;
+  // After a roll where nothing fits, the only move is to sacrifice a die; if that would leave too few dice, the card is already lost.
+  return t.phase === 'act' && placeOptions(t).length === 0 && free - 1 < need;
 }
 
 export function legalActions(state, seat) {

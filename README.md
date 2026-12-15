@@ -46,7 +46,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-28. **No turn panel, toast notes, AI status in the dock** — `index.html`: the turn panel only shows at game over; notes float as a toast (`showToast`, `#toast`); AI status reads "X is thinking..." in the dock's top slot; Sacrifice button shows "(n out)"; chip card area no longer reserves space; the decorative card crest got `pointer-events: none` (it covered wide lines and swallowed taps since v0.12); version 0.16. Worked? Yes, 0 JS errors; Solo (Cautious, Bold) and Pass & Play full games pass.
 
 29. **Fairy title icon** — `index.html`: the fairy from `reference/fairy-small.svg` (full figure) replaces the 🧚 on the menu and now sits in the in-game header; one shared `<symbol id="fairy">` drawn with `fairyIcon()`; wing paths at 60% opacity with the solid silhouette masked out behind them; version 0.17. Worked? Yes, 0 JS errors; both icons rendered (screenshots), full Solo game passes.
 
@@ -55,3 +54,5 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 31. **Fairy icon: legs gap cleared, wings 30%** — `index.html`: the gap between her legs is cut out of the solid silhouette (it was showing as a blue strip once the white path went), wing opacity 55% to 30%; version 0.19. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).
 
 32. **Fairy icon touch-ups** — `index.html` + `reference/fairy-small.svg`: hair streak made hair brown, shoulder patch dress blue, 3 skin bumps removed (2 on the left arm vanish into the wing, the right-hand one takes the sleeve colour), blue line down the right leg made brown, shoes the same red, flesh on the right shoe red, shoe-top brown line completed; reference also gets the white sliver removed and legs gap cut (original wing colours kept); version 0.20. Worked? Yes, 0 JS errors; checked zoomed crops and at icon size.
+
+33. **Give up beside the main button** — `src/games/fae.js` (`cannotFinish` also true after a roll where nothing fits and any sacrifice leaves too few dice) + inlined copy and dock in `index.html`: Give up is a 20% button left of Roll/Sacrifice (80%), never instead of it; version 0.21. Worked? Yes, 0 JS errors; 400 random games, Give up legal exactly by the rule and every sacrifice from a flagged state is unfinishable; split dock measured 20%/44px with steady height; full Solo and Pass & Play games pass.

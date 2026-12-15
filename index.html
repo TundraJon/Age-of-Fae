@@ -220,6 +220,10 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .dock[hidden] { display: none; }
 .dockbar { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: #0e1f1a; border: 1px solid var(--line); }
 .dockbar > button { height: 44px; min-height: 44px; font-size: 1rem; } /* row 1 is always one button of this size */
+.dockrow { display: flex; gap: 8px; }
+.dockrow > button { height: 44px; min-height: 44px; font-size: 1rem; padding: 0 6px; }
+.dockrow > .giveupbtn { flex: 0 0 20%; padding: 0; font-size: 0.82rem; white-space: nowrap; }
+.dockrow > :not(.giveupbtn) { flex: 1 1 0; min-width: 0; }
 .dockbar .dice.fae { min-height: 54px; } /* row 2 keeps its height even with no free dice */
 /* The opened card: a portrait card over a dimmed table. The dock (z-index 10) stays above it, so the dice remain usable. */
 .cardlayer { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 56px 14px 150px; background: rgba(0,0,0,0.62); }
@@ -307,7 +311,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.20';
+const APP_VERSION = '0.21';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1596,7 +1600,10 @@ function cannotFinish(state) {
   const t = state.turn;
   if (!t.target) return false;
   const need = t.lines.reduce((n, ln, i) => n + (t.filled[i] ? 0 : typeof ln === 'number' ? Math.ceil(ln / SPRITE_MAX) : ln.length), 0);
-  return t.dice.filter((d) => d.state === 'free').length < need;
+  const free = t.dice.filter((d) => d.state === 'free').length;
+  if (free < need) return true;
+  // After a roll where nothing fits, the only move is to sacrifice a die; if that would leave too few dice, the card is already lost.
+  return t.phase === 'act' && placeOptions(t).length === 0 && free - 1 < need;
 }
 
 function legalActions(state, seat) {
@@ -2545,10 +2552,10 @@ function drawDock(st) {
     return b;
   };
   const giveUp = human && !busy && fae.legalActions(st, st.current).some((a) => a.type === 'GIVEUP');
+  let main = null; // the Roll or Sacrifice button, set below
   if (!human) bar.appendChild(slot('secondary statusbtn', `${st.seats[st.current].name} is thinking...`));
   else if (busy) bar.appendChild(slot('secondary statusbtn', 'Rolling...'));
-  else if (giveUp) bar.appendChild(slot('secondary giveupbtn', 'Give up (cannot finish)', () => act({ type: 'GIVEUP' }), 'giveup')); // replaces Roll / Sacrifice: both are pointless now
-  else if (t.phase === 'roll') bar.appendChild(slot('primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`, () => act({ type: 'ROLL' }), 'roll'));
+  else if (t.phase === 'roll') main = slot('primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`, () => act({ type: 'ROLL' }), 'roll');
   else {
     // Sacrificing on a card that is only opened picks that card too (the choice is made with the first die lost or line filled).
     const out = t.dice.filter((x) => x.state === 'out').length;
@@ -2558,7 +2565,15 @@ function drawDock(st) {
       act({ type: 'SACRIFICE', ids });
     }, 'sac');
     sac.disabled = sel.size !== 1 || (!t.target && inspectId == null);
-    bar.appendChild(sac);
+    main = sac;
+  }
+  if (main) {
+    if (giveUp) {
+      // Give up takes the left 20% beside the normal button (never instead of it), so a wrong "cannot finish" calculation can never trap a player.
+      const row = el('div', 'dockrow');
+      row.append(slot('secondary giveupbtn', 'Give up', () => act({ type: 'GIVEUP' }), 'giveup'), main);
+      bar.appendChild(row);
+    } else bar.appendChild(main);
   }
   const tumble = performance.now() - throwFrom < ROLL_MS && !fastMode() && !reduced();
   beginDice();
