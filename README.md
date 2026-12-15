@@ -7,6 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
+| 20 | **AI gives up the moment the card is lost** | v0.24 | Bots currently never see `GIVEUP`, so a doomed bot sacrifices a die and keeps re-rolling to the bust (Jon watched: 4 dice, needs a crown + 7 Sprites, rolled neither, then wasted ~10 s of sacrifices and rolls). Fix: when `cannotFinish(state)` is true on the bot's turn, `botAction` returns `GIVEUP` immediately (stops filtering it in `candidatePlans`/`botAction`). Same outcome as the bust, minus the dead time. Rules and non-doomed play unchanged. Replaces the Planner idea of the same name. *(Added by Claude. Change before authorizing if wanted.)* |
 | 21 | **Opened-card cleanup: check-only lines, greyed done lines, fixed points, full-card crest, steal crown in the corner** | v0.24 | In the opened card (`drawCardView`): (a) a completed line shows only the ✓ (left of the line), no dice icons, so a 7-Sprite line isn't a pile of dice; (b) the big points number never moves when a ✓ appears; (c) the clan crest becomes a faint watermark across the whole card (centred, behind the lines), fixed in place, not just behind the points; stays `pointer-events:none`. Lines are not resized by (a), so nothing shifts. (d) Completed lines are slightly greyed out (reduced opacity, still readable) so it's obvious they no longer need filling. (e) Steal crown (was #22): When opening a card to steal it from another player, the crown marker moves to the card's top-left corner (a badge on the card itself) instead of sitting beside line one, so it no longer looks like line one is part of the steal or needs one roll. Line one renders like any other line. **Jon's rule:** clear space between the crown and line one, so it's obvious the steal is a separate option, not part of line one. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Planner
@@ -29,7 +30,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | 15 | **Fill the clan size boxes** | The boxes under the clan tab on the opened card could fill for cards you hold in that clan. |
 | 16 | **SVG number font** | Custom styled numerals (points on the opened card, tile points, scores). Design talk first. |
 | 19 | **Card redesign before any sale (IP)** | The exact card set, clans, points and battle lines are Knizia's: fine for a private prototype, must be redesigned before selling on Google Play (see `DESIGN_NOTES.md`). Was listed in the old Queue's step 7. |
-| 20 | **AI gives up when doomed** | Bots never see GIVEUP; when a card can't be finished they sacrifice a die first, then bust. Idea: let the bot call `GIVEUP` as soon as `cannotFinish` is true. Outcome is identical (a bust either way), so the only gain is fewer steps/animation. Giving up on a merely *unlikely* card gains nothing: dice can't be kept after a bust. Low value; decide before building. *(Added by Claude.)* |
 
 ## Build Log
 
