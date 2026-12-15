@@ -1,0 +1,55 @@
+# Alternate themes (supplied by Jon, stored verbatim)
+
+Theme 1 is the current Fae and Fairy Courts game (see DESIGN_NOTES.md). These four are alternate re-skins of the same 14-card set. The clan labels in brackets (Oda, Tokugawa, Chosokabe, Uesugi, Mori, Shimazu) are the original game's clans, kept here as the mapping key.
+
+Theme 2: Sci-Fi / Fleet Command
+Dice Faces: Infantry = Marine (1, 2, 3 slashes) | Archery = Railgun | Cavalry = Recon Skiff | Daimyo = Fleet Admiral
+Clan 1 — Terran Hegemony (4 Cards — Oda)
+Luna Relay (1 pt): [Admiral] | [Railgun] | [Skiff]
+Valkyrie Dock (2 pts): [Railgun] | [Railgun] | [7 Marines]
+Aegis Belt (1 pt): [10 Marines]
+New Geneva Citadel (3 pts): [Railgun] | [Skiff] + [Skiff] | [5 Marines]
+Clan 2 — Outer Rim Armada (3 Cards — Tokugawa) 5. Titan Foundry (3 pts): [Railgun] + [Skiff] | [Railgun] + [Skiff] | [3 Marines] 6. Enceladus Spire (2 pts): [Admiral] | [Railgun] | [Skiff] | [3 Marines] 7. Triton Outpost (1 pt): [Admiral] | [Railgun] + [Railgun]
+Clan 3 — Jovian Syndicate (2 Cards — Chosokabe) 8. Europa Array (2 pts): [Admiral] | [4 Marines] | [4 Marines] 9. Ganymede Gate (1 pt): [Admiral] + [Admiral] | [Skiff]
+Clan 4 — Martian Republic (2 Cards — Uesugi) 10. Phobos Shipyards (4 pts): [Railgun] + [Railgun] | [Skiff] + [Skiff] 11. Tharsis Bastion (3 pts): [Admiral] | [Railgun] + [Skiff] | [6 Marines]
+Clan 5 — Belt Mining Coalition (2 Cards — Mori) 12. Ceres Refinery (2 pts): [Admiral] | [8 Marines] 13. Vesta Garrison (2 pts): [Skiff] + [Skiff] | [5 Marines] | [2 Marines]
+Clan 6 — Sol Central Command (1 Card — Shimazu) 14. Olympus Flagship (3 pts): [Admiral] + [Admiral] | [Railgun] | [Skiff] | [4 Marines]
+
+Theme 3: Cyberpunk Heist
+Dice Faces: Infantry = Netrunner (1, 2, 3 slashes) | Archery = Breach ICE | Cavalry = Getaway Rig | Daimyo = Fixer
+Clan 1 — Apex Security (4 Cards — Oda)
+Precinct 9 (1 pt): [Fixer] | [ICE] | [Rig]
+Drone Bay 12 (2 pts): [ICE] | [ICE] | [7 Netrunners]
+Panopticon Grid (1 pt): [10 Netrunners]
+The Black Vault (3 pts): [ICE] | [Rig] + [Rig] | [5 Netrunners]
+Clan 2 — Ghost Collective (3 Cards — Tokugawa) 5. Undercity Node (3 pts): [ICE] + [Rig] | [ICE] + [Rig] | [3 Netrunners] 6. Data Haven (2 pts): [Fixer] | [ICE] | [Rig] | [3 Netrunners] 7. Zero-Day Cache (1 pt): [Fixer] | [ICE] + [ICE]
+Clan 3 — Kurosawa Heavy (2 Cards — Chosokabe) 8. Mecha Foundry (2 pts): [Fixer] | [4 Netrunners] | [4 Netrunners] 9. Launchpad 04 (1 pt): [Fixer] + [Fixer] | [Rig]
+Clan 4 — Biodyne Corp (2 Cards — Uesugi) 10. Synth-Lab Nexus (4 pts): [ICE] + [ICE] | [Rig] + [Rig] 11. Gene-Vault (3 pts): [Fixer] | [ICE] + [Rig] | [6 Netrunners]
+Clan 5 — Neon Slums (2 Cards — Mori) 12. Chrome Clinic (2 pts): [Fixer] | [8 Netrunners] 13. Night Market (2 pts): [Rig] + [Rig] | [5 Netrunners] | [2 Netrunners]
+Clan 6 — Orbital Zaibatsu (1 Card — Shimazu) 14. Aether Mainframe (3 pts): [Fixer] + [Fixer] | [ICE] | [Rig] | [4 Netrunners]
+
+Theme 4: Pirate Raids
+Dice Faces: Infantry = Deckhand (1, 2, 3 slashes) | Archery = Cannon | Cavalry = Grappling Hook | Daimyo = Captain
+Clan 1 — Treasure Fleet (4 Cards — Oda)
+Escort Brig (1 pt): [Captain] | [Cannon] | [Hook]
+Silver Sloop (2 pts): [Cannon] | [Cannon] | [7 Deckhands]
+Sanctuary Galleon (1 pt): [10 Deckhands]
+El Dorado Fort (3 pts): [Cannon] | [Hook] + [Hook] | [5 Deckhands]
+Clan 2 — Sea Dogs (3 Cards — Tokugawa) 5. Cutlass Cay (3 pts): [Cannon] + [Hook] | [Cannon] + [Hook] | [3 Deckhands] 6. Kraken's Watch (2 pts): [Captain] | [Cannon] | [Hook] | [3 Deckhands] 7. Siren's Point (1 pt): [Captain] | [Cannon] + [Cannon]
+Clan 3 — Crimson Corsairs (2 Cards — Chosokabe) 8. Shipwreck Shoals (2 pts): [Captain] | [4 Deckhands] | [4 Deckhands] 9. Tortuga Keep (1 pt): [Captain] + [Captain] | [Hook]
+Clan 4 — Trade Company (2 Cards — Uesugi) 10. Spice Warehouse (4 pts): [Cannon] + [Cannon] | [Hook] + [Hook] 11. Governor's Harbor (3 pts): [Captain] | [Cannon] + [Hook] | [6 Deckhands]
+Clan 5 — Smuggler's Cove (2 Cards — Mori) 12. Rumrunner Reef (2 pts): [Captain] | [8 Deckhands] 13. Driftwood Cay (2 pts): [Hook] + [Hook] | [5 Deckhands] | [2 Deckhands]
+Clan 6 — Royal Armada (1 Card — Shimazu) 14. Fortress Sovereign (3 pts): [Captain] + [Captain] | [Cannon] | [Hook] | [4 Deckhands]
+
+Theme 5: Fantasy Siege
+Dice Faces: Infantry = Footman (1, 2, 3 slashes) | Archery = Ranger | Cavalry = Griffin | Daimyo = Warlord
+Clan 1 — Suncrest Empire (4 Cards — Oda)
+Vanguard Post (1 pt): [Warlord] | [Ranger] | [Griffin]
+Sunstone Tower (2 pts): [Ranger] | [Ranger] | [7 Footmen]
+Golden Bastion (1 pt): [10 Footmen]
+Grand Cathedral (3 pts): [Ranger] | [Griffin] + [Griffin] | [5 Footmen]
+Clan 2 — Ashen Wastes (3 Cards — Tokugawa) 5. Cinder Outpost (3 pts): [Ranger] + [Griffin] | [Ranger] + [Griffin] | [3 Footmen] 6. Obsidian Keep (2 pts): [Warlord] | [Ranger] | [Griffin] | [3 Footmen] 7. Skullcrag (1 pt): [Warlord] | [Ranger] + [Ranger]
+Clan 3 — Ironpeak Clans (2 Cards — Chosokabe) 8. Anvil Hall (2 pts): [Warlord] | [4 Footmen] | [4 Footmen] 9. Deepforge Gate (1 pt): [Warlord] + [Warlord] | [Griffin]
+Clan 4 — Emerald Wood (2 Cards — Uesugi) 10. Starfall Sanctum (4 pts): [Ranger] + [Ranger] | [Griffin] + [Griffin] 11. Elderwood Hold (3 pts): [Warlord] | [Ranger] + [Griffin] | [6 Footmen]
+Clan 5 — Borderland Barony (2 Cards — Mori) 12. Millbrook Keep (2 pts): [Warlord] | [8 Footmen] 13. Stonebridge Watch (2 pts): [Griffin] + [Griffin] | [5 Footmen] | [2 Footmen]
+Clan 6 — High Crown (1 Card — Shimazu) 14. Dragonspire Citadel (3 pts): [Warlord] + [Warlord] | [Ranger] | [Griffin] | [4 Footmen]
