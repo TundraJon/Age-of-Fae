@@ -37,6 +37,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | 13 | **AI level names** | Levels are now personalities (Balanced, Bold, Cautious), not strength tiers; consider relabeling the setup menu. |
 | 14 | **Pocket print layout** | Printable card set with the d6 key (1-3 Sprite, 4 Moonbeam, 5 Dragonfly, 6 Monarch). Already listed in the Queue's step 7. |
 | 15 | **Fill the clan size boxes** | The boxes under the clan tab on the opened card could fill for cards you hold in that clan. |
+| 16 | **SVG number font** | Custom styled numerals (points on the opened card, tile points, scores). Design talk first. |
 
 ## Build Log
 
