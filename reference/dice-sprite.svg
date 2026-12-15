@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="wingBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c8f7ec"/>
+      <stop offset="35%" stop-color="#d5f3fa"/>
+      <stop offset="70%" stop-color="#f3d8f2"/>
+      <stop offset="100%" stop-color="#c3f2ea"/>
+    </linearGradient>
+    <radialGradient id="wingSheenCyan" cx="35%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#7ef2e6" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#7ef2e6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wingSheenPink" cx="70%" cy="65%" r="50%">
+      <stop offset="0%" stop-color="#f5a3e0" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f5a3e0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wingSheenBlue" cx="55%" cy="25%" r="40%">
+      <stop offset="0%" stop-color="#8cc8ff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#8cc8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hairMain" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#f257bc"/>
+      <stop offset="50%" stop-color="#d42b97"/>
+      <stop offset="100%" stop-color="#9e196c"/>
+    </linearGradient>
+    <linearGradient id="ponytailGrad" x1="100%" y1="20%" x2="0%" y2="80%">
+      <stop offset="0%" stop-color="#e33ea7"/>
+      <stop offset="45%" stop-color="#f569c5"/>
+      <stop offset="100%" stop-color="#a81b74"/>
+    </linearGradient>
+    <radialGradient id="faceSkin" cx="48%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#f7cfa8"/>
+      <stop offset="72%" stop-color="#e4b082"/>
+      <stop offset="100%" stop-color="#c48b5c"/>
+    </radialGradient>
+    <linearGradient id="limbSkin" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d49c6e"/>
+      <stop offset="35%" stop-color="#f5cba4"/>
+      <stop offset="75%" stop-color="#e6b285"/>
+      <stop offset="100%" stop-color="#bf8658"/>
+    </linearGradient>
+    <linearGradient id="limbSkinVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cf9667"/>
+      <stop offset="40%" stop-color="#f5cba4"/>
+      <stop offset="80%" stop-color="#e0aa7c"/>
+      <stop offset="100%" stop-color="#bc8355"/>
+    </linearGradient>
+    <linearGradient id="bodysuitGrad" x1="30%" y1="0%" x2="70%" y2="100%">
+      <stop offset="0%" stop-color="#a533eb"/>
+      <stop offset="38%" stop-color="#9b1fd4"/>
+      <stop offset="75%" stop-color="#c8169e"/>
+      <stop offset="100%" stop-color="#a30d7d"/>
+    </linearGradient>
+    <linearGradient id="wandWood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#473020"/>
+      <stop offset="50%" stop-color="#755238"/>
+      <stop offset="100%" stop-color="#3b2618"/>
+    </linearGradient>
+    <linearGradient id="starGold" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#fff46b"/>
+      <stop offset="55%" stop-color="#ffd000"/>
+      <stop offset="100%" stop-color="#e09600"/>
+    </linearGradient>
+  </defs>
+
+  <!-- IRIDESCENT WINGS (4 lobes) -->
+  <g id="wings">
+    <path d="M 43 32 C 29 19 6 15 3 24 C 0 33 17 42 36 45 Z" fill="url(#wingBase)"/>
+    <path d="M 43 32 C 29 19 6 15 3 24 C 0 33 17 42 36 45 Z" fill="url(#wingSheenCyan)"/>
+    <path d="M 43 32 C 29 19 6 15 3 24 C 0 33 17 42 36 45 Z" fill="url(#wingSheenPink)"/>
+    <path d="M 38 43 C 23 45 10 54 14 63 C 18 70 33 63 42 54 Z" fill="url(#wingBase)"/>
+    <path d="M 38 43 C 23 45 10 54 14 63 C 18 70 33 63 42 54 Z" fill="url(#wingSheenBlue)"/>
+    <path d="M 38 43 C 23 45 10 54 14 63 C 18 70 33 63 42 54 Z" fill="url(#wingSheenPink)"/>
+    <path d="M 56 32 C 70 19 93 15 96 24 C 99 33 82 42 63 45 Z" fill="url(#wingBase)"/>
+    <path d="M 56 32 C 70 19 93 15 96 24 C 99 33 82 42 63 45 Z" fill="url(#wingSheenCyan)"/>
+    <path d="M 56 32 C 70 19 93 15 96 24 C 99 33 82 42 63 45 Z" fill="url(#wingSheenBlue)"/>
+    <path d="M 61 43 C 76 45 89 54 85 63 C 81 70 66 63 57 54 Z" fill="url(#wingBase)"/>
+    <path d="M 61 43 C 76 45 89 54 85 63 C 81 70 66 63 57 54 Z" fill="url(#wingSheenPink)"/>
+    <path d="M 61 43 C 76 45 89 54 85 63 C 81 70 66 63 57 54 Z" fill="url(#wingSheenCyan)"/>
+  </g>
+
+  <!-- PONYTAIL (sweeping left with wispy tips) -->
+  <g id="ponytail">
+    <path d="M 39 7 C 33 7 31 12 27 13 C 25.5 13.3 25.5 11.5 25.2 10.6 C 24 11.5 23.5 13 22.2 13 C 19.5 13 16.5 12.2 15.5 15.5 C 17.5 14 20 15.2 22 17.5 C 25.5 21.5 33 22.5 38 18 Z" fill="url(#ponytailGrad)"/>
+  </g>
+
+  <!-- LEGS (bent right leg tucked behind extended left leg) -->
+  <g id="legs">
+    <path d="M 54 51 L 60 64 C 61.5 67 60.5 69.5 57 70.5 L 41 73.5 L 36.5 72.5 C 34.5 71.5 34.2 69.2 35.8 68.2 L 41 66.5 L 52.5 63.5 L 49 54 Z" fill="url(#limbSkinVert)"/>
+    <path d="M 41 73.5 L 57 70.5 C 60 69.5 61 67.5 60 65.5" fill="none" stroke="#b57b4e" stroke-width="0.6" opacity="0.5"/>
+    <path d="M 38.5 51 L 37.5 68 L 36 86 L 35.2 91.5 C 35 93.8 36 95.2 38.2 95.5 C 40.2 95.8 41.2 94.6 40.9 92.2 L 40.3 87 L 45.2 68.5 L 49.5 55 Z" fill="url(#limbSkin)"/>
+    <path d="M 49.5 55 L 45.2 68.5 L 40.3 87" fill="none" stroke="#bd8356" stroke-width="0.6" opacity="0.45"/>
+  </g>
+
+  <!-- ARMS & HANDS -->
+  <g id="arms">
+    <path d="M 33.5 34 L 22 49 C 20.8 50.5 19.5 51 17.5 51 L 12 51 C 10.2 51 9 52 9.2 53 C 10.5 53.2 11.8 53 12.8 52.8 C 11.8 53.6 10.8 54.4 11.2 55.3 C 12.4 55.3 13.8 54.3 14.8 53.5 L 16.5 53.5 C 15.2 54.5 14 55.2 14.3 56.2 C 15.6 56.5 17.5 55.5 19.5 55.5 C 21.8 55.5 23.5 54.5 25.5 52.2 L 38.5 39 Z" fill="url(#limbSkin)"/>
+    <path d="M 64.5 34 L 71 42 L 78.5 36.5 C 80 35 81.5 34 83.2 34.5 L 85.8 35.5 C 86.8 36 86.5 37.2 85.3 37.3 L 86.4 38 C 87.2 38.6 86.8 39.7 85.5 39.7 L 86 40.4 C 86.6 41 86 42 84.5 41.8 L 81.8 41.2 L 73 48.5 C 71 50 68.5 49.8 66.8 47.8 L 59.5 39 Z" fill="url(#limbSkin)"/>
+  </g>
+
+  <!-- NECK & BODYSUIT TORSO -->
+  <g id="torso">
+    <path d="M 45.5 25 L 45.5 30.5 C 43 31 40 31.2 38.5 31.2 L 49.5 37.5 L 60.5 31.2 C 59 31.2 56 31 53.5 30.5 L 53.5 25 Z" fill="url(#limbSkin)"/>
+    <ellipse cx="49.5" cy="28.3" rx="3.8" ry="1.6" fill="#bd8254" opacity="0.55"/>
+    <path d="M 39.5 30.5 C 36 30.5 34 32.5 32.3 35.2 L 38.3 40.5 L 38.3 52.2 L 48.2 57.5 C 49.2 58 50.2 58 51.2 57.5 L 60.5 52.2 L 60.5 40.5 L 66.2 35.2 C 64.5 32.5 62.5 30.5 59.2 30.5 C 57.5 34.2 53.8 36 49.5 36 C 45.2 36 41.5 34.2 39.5 30.5 Z" fill="url(#bodysuitGrad)"/>
+    <path d="M 38.3 40.5 L 39.2 37.2 M 60.5 40.5 L 59.6 37.2" stroke="#6f129e" stroke-width="0.6" opacity="0.6" stroke-linecap="round"/>
+    <path d="M 38.5 52.1 L 48.5 57.4 C 49.3 57.8 50.1 57.8 50.9 57.4 L 60.3 52.1" fill="none" stroke="#7d095e" stroke-width="0.5" opacity="0.6"/>
+  </g>
+
+  <!-- MAGIC WAND & STAR -->
+  <g id="wand">
+    <line x1="81.2" y1="47.2" x2="88.8" y2="16.2" stroke="url(#wandWood)" stroke-width="1.65" stroke-linecap="round"/>
+    <rect x="83.4" y="34.8" width="3.1" height="1.45" rx="0.7" fill="#ecc096" stroke="#c28859" stroke-width="0.25"/>
+    <rect x="83.8" y="36.5" width="3.2" height="1.45" rx="0.7" fill="#ecc096" stroke="#c28859" stroke-width="0.25"/>
+    <rect x="83.6" y="38.2" width="3.0" height="1.45" rx="0.7" fill="#e4b082" stroke="#c28859" stroke-width="0.25"/>
+    <rect x="83.2" y="39.9" width="2.7" height="1.35" rx="0.65" fill="#dba374" stroke="#c28859" stroke-width="0.25"/>
+    <path d="M 81.2 35.5 C 82.4 34.8 84.2 35.4 84.3 36.6 C 84.3 37.5 82.8 37.8 81.5 37.3 Z" fill="#f3c79e" stroke="#c28859" stroke-width="0.25"/>
+    <polygon points="90.1,9.5 91.2,13.1 94.9,13.6 91.8,15.6 92.2,19.3 89.2,17.0 85.9,18.5 87.2,15.0 84.7,12.2 88.4,12.7" fill="url(#starGold)" stroke="#d98b00" stroke-width="0.3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- HEAD, FACE & PARTED HAIR -->
+  <g id="head">
+    <ellipse cx="38.2" cy="18.8" rx="1.3" ry="2.2" transform="rotate(-10 38.2 18.8)" fill="#dba476"/>
+    <ellipse cx="60.4" cy="18.8" rx="1.3" ry="2.2" transform="rotate(10 60.4 18.8)" fill="#dba476"/>
+    <path d="M 38.5 14 C 38.5 7 60.1 7 60.1 14 L 60.1 18.5 C 60.1 24.8 55.2 28.5 49.3 28.5 C 43.4 28.5 38.5 24.8 38.5 18.5 Z" fill="url(#faceSkin)"/>
+    <ellipse cx="43.2" cy="20.8" rx="2.1" ry="1.2" fill="#e07a6c" opacity="0.24"/>
+    <ellipse cx="55.4" cy="20.8" rx="2.1" ry="1.2" fill="#e07a6c" opacity="0.24"/>
+    <path d="M 42.1 14.5 Q 44.1 13.6 46.1 14.4" fill="none" stroke="#855129" stroke-width="0.95" stroke-linecap="round"/>
+    <path d="M 52.5 14.4 Q 54.5 13.6 56.5 14.5" fill="none" stroke="#855129" stroke-width="0.95" stroke-linecap="round"/>
+    <ellipse cx="44.2" cy="17.3" rx="1.9" ry="1.65" fill="#ffffff"/>
+    <circle cx="44.3" cy="17.3" r="1.45" fill="#1e1612"/>
+    <circle cx="43.8" cy="16.8" r="0.48" fill="#ffffff"/>
+    <path d="M 42.3 17.0 Q 44.2 15.3 46.1 17.0" fill="none" stroke="#2e1d14" stroke-width="0.55" stroke-linecap="round"/>
+    <ellipse cx="54.4" cy="17.3" rx="1.9" ry="1.65" fill="#ffffff"/>
+    <circle cx="54.3" cy="17.3" r="1.45" fill="#1e1612"/>
+    <circle cx="53.8" cy="16.8" r="0.48" fill="#ffffff"/>
+    <path d="M 52.5 17.0 Q 54.4 15.3 56.3 17.0" fill="none" stroke="#2e1d14" stroke-width="0.55" stroke-linecap="round"/>
+    <path d="M 48.3 20.6 Q 49.3 21.5 50.3 20.6" fill="none" stroke="#b87c4e" stroke-width="0.85" stroke-linecap="round"/>
+    <ellipse cx="49.3" cy="20.1" rx="0.8" ry="0.5" fill="#fae0c3" opacity="0.5"/>
+    <path d="M 45.6 23.1 Q 49.3 23.8 53.0 23.1 C 52.3 25.0 46.3 25.0 45.6 23.1 Z" fill="#3d1e18"/>
+    <path d="M 46.2 23.3 Q 49.3 23.8 52.4 23.3" fill="none" stroke="#ffffff" stroke-width="0.55" stroke-linecap="round"/>
+    <path d="M 47.6 25.4 Q 49.3 25.9 51.0 25.4" fill="none" stroke="#c98b5d" stroke-width="0.65" stroke-linecap="round"/>
+    <path d="M 38.4 18.8 C 36.5 14.5 36.8 8.5 41.5 5.2 C 44.8 2.8 49.2 2.4 51.3 4.0 C 53.5 2.4 57.5 3.2 59.8 6.5 C 62.2 10.0 61.8 15.2 60.2 18.8 C 59.6 16.5 59.2 14.8 58.6 13.8 C 55.5 13.0 52.8 11.4 51.2 9.5 C 48.2 11.8 43.8 13.2 39.8 14.2 C 39.2 15.2 38.8 16.8 38.4 18.8 Z" fill="url(#hairMain)"/>
+    <path d="M 51.3 4.0 C 51.1 6.2 51.1 8.0 51.2 9.5" fill="none" stroke="#8c145e" stroke-width="0.65" stroke-linecap="round"/>
+    <path d="M 41.2 6.8 Q 45.5 4.2 49.5 5.5" fill="none" stroke="#ff8cd6" stroke-width="0.9" opacity="0.55" stroke-linecap="round"/>
+    <path d="M 53.2 5.2 Q 56.5 4.8 58.8 7.5" fill="none" stroke="#ff8cd6" stroke-width="0.8" opacity="0.45" stroke-linecap="round"/>
+  </g>
+</svg>
