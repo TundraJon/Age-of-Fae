@@ -29,6 +29,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | 15 | **Fill the clan size boxes** | The boxes under the clan tab on the opened card could fill for cards you hold in that clan. |
 | 16 | **SVG number font** | Custom styled numerals (points on the opened card, tile points, scores). Design talk first. |
 | 19 | **Card redesign before any sale (IP)** | The exact card set, clans, points and battle lines are Knizia's: fine for a private prototype, must be redesigned before selling on Google Play (see `DESIGN_NOTES.md`). Was listed in the old Queue's step 7. |
+| 24 | **Custom SVG dice/line icons (replace the current symbols)** | Jon is supplying tiny SVGs for Sprite, Moonbeam, Dragonfly, Monarch (emoji rejected: they render differently per device, and the 🐞 is a ladybug). Received so far: `reference/dice-sprite.svg` (full fairy with wand, 10 KB). Plan: repair + shrink it later; make the Sprite variants by recolouring hair, skin and outfit (open: one per Sprite value 1/2/3, or something else). Inline as `<symbol>`s with prefixed gradient IDs, as the title fairy does. Still to receive: Moonbeam, Dragonfly, Monarch. Not authorized. *(Added by Claude.)* |
 
 ## Build Log
 
