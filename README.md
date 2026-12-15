@@ -3,12 +3,9 @@ Age of (genre here)
 
 ## Build Queue
 
-**Not yet authorized.** Needs "go ahead and build it". Designs below are settled with Jon; Target versions are provisional (next free number when built).
+**Not yet authorized.** Needs "go ahead and build it". Target version column is required for every entry.
 
-| # | Item | Target version | Spec |
-|---|------|----------------|------|
-| 17 | **Random AI style (🎲)** | v0.22 | Fourth button on the AI level row, Solo vs AI only, labelled 🎲 with an accessible label "Random". At game start each AI opponent independently gets a random Cautious, Balanced or Bold, written into that seat's `preset` in `buildOptions()` so a saved game replays the same styles. Three of a kind is allowed. **The roll stays hidden until the game starts (decided: no preview, no highlighted style buttons).** Chips show the real style in game ("Bold AI"). Visible with 1 AI too (one random style). The saved setting becomes `preset: 'random'`; settings validation (`PRESETS[s.preset] ? ... : 'balanced'`) must accept it. Pass & Play untouched. Alternatives Jon weighed: names Mix, Wild, Surprise, "Random" text; chose the 🎲 icon. *(Added by Claude. Change before authorizing if wanted.)* |
-| 18 | **Solo vs AI max 4 players** | v0.23 | Solo vs AI caps at 4 (you + 3 AIs): the "+" disables at 4. A saved setting of 5 players loads as 4 in Solo only. An already-saved 5-seat game is left alone so Resume still works. Pass & Play stays at 5 (`fae.meta.players.max`). The bot dice-throw directions (`BOT_THROWS`) cover 3 opponents, which fits the cap. *(Added by Claude. Change before authorizing if wanted.)* |
+Nothing queued right now.
 
 ## Build Planner
 
@@ -39,7 +36,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-29. **Fairy title icon** — `index.html`: the fairy from `reference/fairy-small.svg` (full figure) replaces the 🧚 on the menu and now sits in the in-game header; one shared `<symbol id="fairy">` drawn with `fairyIcon()`; wing paths at 60% opacity with the solid silhouette masked out behind them; version 0.17. Worked? Yes, 0 JS errors; both icons rendered (screenshots), full Solo game passes.
 
 30. **Fairy icon: blue wings, white patch removed** — `index.html`: wing paths recoloured to pale-to-sky blue shades by lightness at 55% opacity (including the brown lower-left lobe, now masked too); the white sliver between her legs deleted; version 0.18. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).
 
@@ -48,3 +44,5 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 32. **Fairy icon touch-ups** — `index.html` + `reference/fairy-small.svg`: hair streak made hair brown, shoulder patch dress blue, 3 skin bumps removed (2 on the left arm vanish into the wing, the right-hand one takes the sleeve colour), blue line down the right leg made brown, shoes the same red, flesh on the right shoe red, shoe-top brown line completed; reference also gets the white sliver removed and legs gap cut (original wing colours kept); version 0.20. Worked? Yes, 0 JS errors; checked zoomed crops and at icon size.
 
 33. **Give up beside the main button** — `src/games/fae.js` (`cannotFinish` also true after a roll where nothing fits and any sacrifice leaves too few dice) + inlined copy and dock in `index.html`: Give up is a 20% button left of Roll/Sacrifice (80%), never instead of it; version 0.21. Worked? Yes, 0 JS errors; 400 random games, Give up legal exactly by the rule and every sacrifice from a flagged state is unfinishable; split dock measured 20%/44px with steady height; full Solo and Pass & Play games pass.
+
+34. **Random AI style (🎲) and Solo max 4 players (Queue #17, #18)** — `index.html`: fourth AI-level button 🎲 (aria-label Random; `RANDOM_STYLE`, `segment()` takes an optional aria label) gives each AI its own random style at game start, stored in the seat so Resume replays it, hidden until play; `MAX_SOLO = 4` caps the Solo stepper and an older 5-player setting loads as 4 (Pass & Play and saved 5-seat games untouched); version 0.22. Worked? Yes, 0 JS errors; all three styles appeared over 8 starts, Resume kept the styles, fixed Bold still gives Bold AIs, plus disabled at 4, full Solo game passes.

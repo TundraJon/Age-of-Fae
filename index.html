@@ -311,7 +311,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.21';
+const APP_VERSION = '0.22';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1951,6 +1951,8 @@ return { CARDS, CLANS, validateCards, meta, setup, observe, isOver, legalActions
 // Table, dice and turn flow arrive in 6b-6d; the Avatar Builder and player roster in 6a2.
 const GAME_ID = fae.meta.id;
 const MAX_SEATS = fae.meta.players.max;
+const MAX_SOLO = 4; // Solo vs AI: you + 3 AIs (Pass & Play still goes to MAX_SEATS)
+const RANDOM_STYLE = 'random'; // the 🎲 AI level: each AI gets its own style when the game starts
 const app = document.getElementById('app');
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -1965,8 +1967,8 @@ function cleanSettings(s = {}) {
   const roster = cleanRoster(s.roster, color);
   return {
     mode: s.mode === 'pass' ? 'pass' : 'bots',
-    players: Number.isInteger(s.players) && s.players >= 2 && s.players <= MAX_SEATS ? s.players : 2,
-    preset: PRESETS[s.preset] ? s.preset : 'balanced',
+    players: Number.isInteger(s.players) && s.players >= 2 && s.players <= MAX_SEATS ? Math.min(s.players, MAX_SOLO) : 2, // an older 5-player setting loads as 4
+    preset: PRESETS[s.preset] || s.preset === RANDOM_STYLE ? s.preset : 'balanced',
     color,
     name: cleanName(s.name),
     avatar: cleanAvatar(s.avatar),
@@ -1992,7 +1994,9 @@ function buildOptions() {
   } else {
     const you = { name: settings.name, isBot: false, me: true, avatar: personFace(settings.avatar) };
     const ids = drawOpponents(settings.players - 1, [...newSeed(), ...newSeed()]);
-    seats = [you].concat(ids.map((id) => ({ name: AI_ROSTER[id].name, isBot: true, preset: settings.preset, botId: id, avatar: AI_ROSTER[id].defaultEmoji })));
+    const styles = Object.keys(PRESETS);
+    const words = newSeed(); // one random word per AI, so a seat's style is chosen independently of the others
+    seats = [you].concat(ids.map((id, i) => ({ name: AI_ROSTER[id].name, isBot: true, preset: settings.preset === RANDOM_STYLE ? styles[words[i] % styles.length] : settings.preset, botId: id, avatar: AI_ROSTER[id].defaultEmoji })));
   }
   if (settings.mode !== 'pass') seatColors(seats.length, settings.color).forEach((hex, i) => { seats[i].color = hex; }); // Pass & Play players keep their own colours
   return { seats };
@@ -2062,9 +2066,10 @@ function titleEl() {
 
 function segment(labels, current, onPick) {
   const seg = el('div', 'seg');
-  labels.forEach(([value, label]) => {
+  labels.forEach(([value, label, aria]) => {
     const b = el('button', null, label);
     b.type = 'button';
+    if (aria) b.setAttribute('aria-label', aria); // for icon-only buttons (the 🎲 Random style)
     b.setAttribute('aria-pressed', String(value === current));
     b.addEventListener('click', () => onPick(value));
     seg.appendChild(b);
@@ -2127,7 +2132,7 @@ function renderMenu() {
     minus.setAttribute('aria-label', 'Fewer players');
     plus.setAttribute('aria-label', 'More players');
     minus.disabled = settings.players <= 2;
-    plus.disabled = settings.players >= MAX_SEATS;
+    plus.disabled = settings.players >= MAX_SOLO;
     minus.addEventListener('click', () => setSetting({ players: settings.players - 1 }));
     plus.addEventListener('click', () => setSetting({ players: settings.players + 1 }));
     stepper.append(minus, el('span', null, String(settings.players)), plus);
@@ -2140,7 +2145,7 @@ function renderMenu() {
   screen.append(gear, hero, mode, players);
   if (settings.mode === 'bots') {
     const level = el('div', 'panel');
-    level.append(el('h2', null, 'AI level'), segment(Object.keys(PRESETS).map((k) => [k, PRESETS[k].label]), settings.preset, (preset) => setSetting({ preset })));
+    level.append(el('h2', null, 'AI level'), segment(Object.keys(PRESETS).map((k) => [k, PRESETS[k].label]).concat([[RANDOM_STYLE, '\u{1F3B2}', 'Random']]), settings.preset, (preset) => setSetting({ preset })));
     screen.appendChild(level);
   }
 
