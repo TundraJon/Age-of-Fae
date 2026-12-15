@@ -29,6 +29,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | 15 | **Fill the clan size boxes** | The boxes under the clan tab on the opened card could fill for cards you hold in that clan. |
 | 16 | **SVG number font** | Custom styled numerals (points on the opened card, tile points, scores). Design talk first. |
 | 19 | **Card redesign before any sale (IP)** | The exact card set, clans, points and battle lines are Knizia's: fine for a private prototype, must be redesigned before selling on Google Play (see `DESIGN_NOTES.md`). Was listed in the old Queue's step 7. |
+| 20 | **AI gives up when doomed** | Bots never see GIVEUP; when a card can't be finished they sacrifice a die first, then bust. Idea: let the bot call `GIVEUP` as soon as `cannotFinish` is true. Outcome is identical (a bust either way), so the only gain is fewer steps/animation. Giving up on a merely *unlikely* card gains nothing: dice can't be kept after a bust. Low value; decide before building. *(Added by Claude.)* |
 
 ## Build Log
 
