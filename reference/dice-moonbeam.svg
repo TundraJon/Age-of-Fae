@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <!-- Main 3D crescent moon body gradient -->
+    <radialGradient id="moonBody" cx="28%" cy="32%" r="72%" fx="22%" fy="28%">
+      <stop offset="0%" stop-color="#fff899"/>
+      <stop offset="30%" stop-color="#ffe754"/>
+      <stop offset="72%" stop-color="#f5c62a"/>
+      <stop offset="92%" stop-color="#df9e16"/>
+      <stop offset="100%" stop-color="#c9850c"/>
+    </radialGradient>
+    <!-- Rim light along the outer left and bottom edge -->
+    <linearGradient id="rimGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffce0" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#fff48f" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f7c831" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Brow and eye socket soft sculpting shadow -->
+    <radialGradient id="eyeSocketShadow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#c47e0e" stop-opacity="0.65"/>
+      <stop offset="65%" stop-color="#d99418" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f5c62a" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Nose bridge and tip highlight -->
+    <linearGradient id="noseHighlight" x1="20%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#ffe659"/>
+      <stop offset="65%" stop-color="#f5c327"/>
+      <stop offset="100%" stop-color="#d48d11"/>
+    </linearGradient>
+    <!-- Sclera (eye white) subtle shading -->
+    <linearGradient id="scleraGrad" x1="0%" y1="0%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#e3dcd5"/>
+      <stop offset="30%" stop-color="#ffffff"/>
+      <stop offset="85%" stop-color="#f7f2ed"/>
+      <stop offset="100%" stop-color="#d9cfc5"/>
+    </linearGradient>
+    <!-- Warm dark brown iris -->
+    <radialGradient id="irisGrad" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#6b3423"/>
+      <stop offset="60%" stop-color="#471d12"/>
+      <stop offset="100%" stop-color="#2b0f08"/>
+    </radialGradient>
+    <!-- Clip path for the eye opening -->
+    <clipPath id="eyeClip">
+      <path d="M 22.8 50.8 C 24.8 45.2 31.8 43.2 36.2 46.2 C 37.6 47.2 38.2 49.0 37.8 50.5 C 34.2 52.2 26.8 52.3 22.8 50.8 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Crescent moon silhouette with facial profile -->
+  <path id="crescent-base"
+        d="M 48.5 3.8
+           C 49.8 3.6 50.4 4.8 49.4 6.2
+           C 38.5 19.2 35.8 34.5 43.2 45.5
+           C 45.6 49.0 49.2 50.0 52.5 50.6
+           C 54.4 51.0 54.8 53.6 53.2 55.8
+           C 51.8 57.6 50.2 58.6 48.2 59.0
+           C 49.4 60.4 49.4 62.0 48.0 63.2
+           C 49.6 64.4 49.5 66.2 48.2 67.4
+           C 57.2 75.5 74.5 77.2 92.8 70.6
+           C 94.6 70.0 95.8 71.2 94.8 72.8
+           C 85.2 87.2 68.5 95.2 50.2 94.5
+           C 23.2 93.4 3.5 71.0 5.2 44.2
+           C 6.8 21.5 24.8 6.8 48.5 3.8 Z"
+        fill="url(#moonBody)"/>
+
+  <!-- Soft rim light along outer left and lower curve -->
+  <path d="M 48.2 4.3
+           C 25.2 7.4 7.5 22.0 5.9 44.4
+           C 4.2 70.5 23.5 92.5 50.2 93.6
+           C 67.8 94.3 84.0 86.8 93.6 72.5
+           C 82.5 85.2 66.8 91.5 49.8 90.8
+           C 25.0 89.8 7.8 69.2 9.4 44.6
+           C 10.9 23.4 27.2 9.4 48.2 4.3 Z"
+        fill="url(#rimGlow)"/>
+
+  <!-- Sculpted brow ridge and eye socket -->
+  <g id="eye-region">
+    <ellipse cx="30.2" cy="48.2" rx="11.5" ry="8.5" transform="rotate(-12 30.2 48.2)" fill="url(#eyeSocketShadow)"/>
+    <path d="M 19.2 47.5 C 23.2 40.5 33.5 39.2 38.8 43.8" fill="none" stroke="#ffe966" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 21.8 48.8 C 24.8 43.2 32.5 42.0 37.2 45.2" fill="none" stroke="#b87209" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>
+    <path d="M 22.8 50.8 C 24.8 45.2 31.8 43.2 36.2 46.2 C 37.6 47.2 38.2 49.0 37.8 50.5 C 34.2 52.2 26.8 52.3 22.8 50.8 Z" fill="url(#scleraGrad)"/>
+    <g clip-path="url(#eyeClip)">
+      <ellipse cx="33.4" cy="48.2" rx="4.5" ry="4.7" fill="url(#irisGrad)"/>
+      <ellipse cx="33.8" cy="48.2" rx="2.2" ry="2.4" fill="#170704"/>
+      <ellipse cx="31.3" cy="46.9" rx="1.15" ry="1.35" transform="rotate(-15 31.3 46.9)" fill="#ffffff"/>
+      <path d="M 22.0 49.5 C 25.0 44.2 32.5 42.8 37.5 46.2 L 38.5 44.0 L 21.5 45.0 Z" fill="#6e3c08" opacity="0.35"/>
+    </g>
+    <path d="M 22.6 50.8 C 24.8 45.0 31.8 43.1 36.3 46.2 C 37.4 47.0 38.0 48.6 37.8 50.3" fill="none" stroke="#59320a" stroke-width="0.95" stroke-linecap="round"/>
+    <path d="M 22.8 50.9 C 26.8 52.3 34.2 52.2 37.8 50.5" fill="none" stroke="#c98412" stroke-width="0.7" stroke-linecap="round"/>
+    <path d="M 23.2 52.2 C 27.2 53.6 33.8 53.5 37.5 51.8" fill="none" stroke="#fff380" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>
+  </g>
+
+  <!-- Sculpted nose and nostril -->
+  <g id="nose-region">
+    <path d="M 42.5 45.0 C 44.8 48.5 48.5 50.0 52.4 50.7 C 54.2 51.1 54.6 53.5 53.0 55.6 C 51.4 57.6 49.2 58.8 46.5 58.6 C 44.2 58.4 42.5 57.2 41.8 55.6 C 43.5 55.0 44.5 53.2 44.2 51.2 Z" fill="url(#noseHighlight)"/>
+    <path d="M 43.6 53.2 C 45.2 52.2 47.4 52.8 48.0 54.8 C 48.4 56.2 47.4 57.6 45.8 57.8" fill="none" stroke="#c77e0e" stroke-width="0.85" stroke-linecap="round"/>
+    <ellipse cx="48.8" cy="56.6" rx="1.35" ry="0.65" transform="rotate(-22 48.8 56.6)" fill="#9e5a06" opacity="0.75"/>
+    <path d="M 43.5 58.2 C 46.2 59.3 49.5 59.2 51.8 57.4" fill="none" stroke="#b86f09" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- Smiling lips and chin dimple -->
+  <g id="mouth-region">
+    <path d="M 37.4 61.5 C 36.4 62.6 36.4 64.2 37.3 65.4" fill="none" stroke="#bd740b" stroke-width="0.9" stroke-linecap="round" opacity="0.65"/>
+    <path d="M 37.8 62.6 C 41.2 63.8 45.5 63.6 48.2 62.1" fill="none" stroke="#fff275" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 37.4 63.4 C 41.0 64.9 45.8 64.6 48.8 62.8" fill="none" stroke="#8f4d06" stroke-width="1.15" stroke-linecap="round"/>
+    <path d="M 39.2 64.8 C 42.2 65.8 45.6 65.6 47.8 64.3" fill="none" stroke="#ffe552" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+    <path d="M 40.2 66.2 C 42.8 67.2 45.8 67.0 47.8 65.8" fill="none" stroke="#bd740b" stroke-width="0.95" stroke-linecap="round" opacity="0.55"/>
+  </g>
+</svg>
