@@ -211,7 +211,8 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 10; width: min(480px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(8,24,19,0.0), rgba(8,24,19,0.92) 22%); }
 .dock[hidden] { display: none; }
 .dockbar { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: #0e1f1a; border: 1px solid var(--line); }
-.dockbar .rollbtn, .dockbar .sacbtn { min-height: 44px; font-size: 1rem; }
+.dockbar > button { height: 44px; min-height: 44px; font-size: 1rem; } /* row 1 is always one button of this size */
+.dockbar .dice.fae { min-height: 54px; } /* row 2 keeps its height even with no free dice */
 /* The opened card: a portrait card over a dimmed table. The dock (z-index 10) stays above it, so the dice remain usable. */
 .cardlayer { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 56px 14px 150px; background: rgba(0,0,0,0.62); }
 .cardlayer[hidden] { display: none; }
@@ -219,15 +220,15 @@ svg.sym { width: 1.1rem; height: 1.1rem; }
 .cardx { position: absolute; top: -20px; right: -20px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #0e1f1a; color: var(--text); font-size: 1.1rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,0.5); } /* on the card's top-right corner, overhanging it, clear of the points */
 .cardview { width: 100%; background: #0e1f1a; border: 4px solid var(--cc); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
 .cvhead { display: flex; align-items: stretch; }
-.cvname { flex: 1; min-width: 0; display: flex; align-items: center; padding: 8px 10px; background: #fff; color: #111; font-weight: 900; font-size: 1rem; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
-.cvpts { flex: none; min-width: 3.4rem; display: grid; place-items: center; padding: 0 8px; background: var(--cc); color: #111; font-weight: 900; font-size: 2.2rem; line-height: 1; }
+.cvname { flex: 1; min-width: 0; display: flex; align-items: center; padding: 8px 26px 8px 10px; background: #fff; color: #111; font-weight: 900; font-size: 1rem; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
 .cvclan { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--cc); color: #111; font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; border-bottom-right-radius: 12px; align-self: flex-start; margin-top: 0; }
 .cvclan .crest { width: 1rem; height: 1rem; }
 .cvsize { display: flex; gap: 5px; padding: 6px 10px 0; }
 .cvsize i { width: 16px; height: 16px; border-radius: 3px; background: var(--cc); border: 2px solid #0f172a; }
-.cvbody { display: flex; align-items: center; gap: 6px; padding: 8px 10px 12px; }
-.cvart { flex: 1; min-width: 0; display: grid; place-items: center; }
-.cvart .crest { width: 84px; height: 84px; }
+.cvbody { display: flex; align-items: center; gap: 6px; padding: 8px 10px 12px; min-height: calc(4 * 48px + 3 * 8px + 20px); } /* tall enough for the 4-line card: every card is the same size */
+.cvart { position: relative; flex: 1; align-self: stretch; min-width: 0; display: grid; place-items: center; }
+.cvart .crest { position: absolute; width: 124px; height: 124px; opacity: 0.22; } /* the clan crest, faint, behind the points */
+.cvnum { position: relative; font-size: 5.6rem; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.65); }
 .cvlines { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .cvrow { display: flex; gap: 6px; }
 .cvlines svg.sym { width: 1.5rem; height: 1.5rem; }
@@ -290,7 +291,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.11';
+const APP_VERSION = '0.12';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1573,14 +1574,25 @@ function placeOptions(turn) {
   return out;
 }
 
+// The card in play can no longer be finished: the free dice are fewer than the lines still open need at the very least
+// (one die per symbol, or the line's number divided by the biggest Sprite, rounded up).
+function cannotFinish(state) {
+  const t = state.turn;
+  if (!t.target) return false;
+  const need = t.lines.reduce((n, ln, i) => n + (t.filled[i] ? 0 : typeof ln === 'number' ? Math.ceil(ln / SPRITE_MAX) : ln.length), 0);
+  return t.dice.filter((d) => d.state === 'free').length < need;
+}
+
 function legalActions(state, seat) {
   if (state.over || seat !== state.current) return [];
   const t = state.turn;
-  if (t.phase === 'roll') return [{ type: 'ROLL' }];
+  // GIVEUP ends the turn as a bust; it is only offered when the card can no longer be finished, so nobody has to sacrifice every die by hand.
+  const giveUp = cannotFinish(state) ? [{ type: 'GIVEUP' }] : [];
+  if (t.phase === 'roll') return [{ type: 'ROLL' }, ...giveUp];
   if (t.phase === 'choose') return targets(state, seat).map((c) => ({ type: 'CHOOSE', card: c.id }));
   // 'act': fill one line, or sacrifice one free die (forced when nothing fits, allowed by choice otherwise).
   const sacrifices = t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] }));
-  return [...placeOptions(t), ...sacrifices];
+  return [...placeOptions(t), ...sacrifices, ...giveUp];
 }
 
 const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
@@ -1650,6 +1662,9 @@ function apply(state, action, rng) {
     if (t.filled.every(Boolean)) capture(s, events);
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else t.phase = 'roll';
+  } else if (action.type === 'GIVEUP') {
+    events.push({ type: 'GAVE_UP', seat: s.current });
+    bust(s, events);
   } else {
     // SACRIFICE
     t.dice.find((d) => d.id === action.ids[0]).state = 'out';
@@ -1850,6 +1865,7 @@ function candidatePlans(obs, seat) {
   const seen = new Set();
   const val = (id) => obs.turn.dice[id].value;
   return legalActions(obs, seat)
+    .filter((a) => a.type !== 'GIVEUP') // the bots' search keeps its old action set
     .filter((a) => {
       const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
@@ -1869,7 +1885,7 @@ function keepValue(d, turn) {
 // Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
 // Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
 function botAction(state) {
-  const acts = legalActions(state, state.current);
+  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP');
   const t = state.turn;
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');
@@ -2379,7 +2395,7 @@ function drawCardView(st) {
   view.setAttribute('role', 'group');
   view.setAttribute('aria-label', `${card.name}, ${card.pts} ${card.pts === 1 ? 'point' : 'points'}, ${clan.name}`);
   const head = el('div', 'cvhead');
-  head.append(el('div', 'cvname', card.name), el('div', 'cvpts', String(card.pts)));
+  head.appendChild(el('div', 'cvname', card.name));
   const tab = el('div', 'cvclan');
   tab.innerHTML = `${crestSvg(card.clan)}<span>${clan.name}</span>`;
   const size = el('div', 'cvsize');
@@ -2387,6 +2403,7 @@ function drawCardView(st) {
   size.setAttribute('aria-label', `${clan.cards} ${clan.cards === 1 ? 'card' : 'cards'} in the set`);
   const art = el('div', 'cvart');
   art.innerHTML = crestSvg(card.clan);
+  art.appendChild(el('span', 'cvnum', String(card.pts)));
   const box = el('div', 'cvlines');
   const lineBtn = (ln, i) => {
     const done = filled[i];
@@ -2465,23 +2482,27 @@ function drawDock(st) {
   const human = !st.seats[st.current].isBot;
   const free = t.dice.filter((x) => x.state === 'free');
   const bar = el('div', 'dockbar');
-  if (human && !busy && t.phase === 'roll') {
-    const roll = el('button', 'primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`);
-    roll.type = 'button';
-    roll.dataset.key = 'roll';
-    roll.addEventListener('click', () => act({ type: 'ROLL' }));
-    bar.appendChild(roll);
-  } else if (human && !busy) {
+  // Row 1 always holds exactly one button of the same size: the action that fits now, or a disabled status label.
+  const slot = (cls, label, onClick, key) => {
+    const b = el('button', cls, label);
+    b.type = 'button';
+    if (key) b.dataset.key = key;
+    if (onClick) b.addEventListener('click', onClick); else b.disabled = true;
+    return b;
+  };
+  const giveUp = human && !busy && fae.legalActions(st, st.current).some((a) => a.type === 'GIVEUP');
+  if (!human) bar.appendChild(slot('secondary statusbtn', `${st.seats[st.current].name} is playing...`));
+  else if (busy) bar.appendChild(slot('secondary statusbtn', 'Rolling...'));
+  else if (giveUp) bar.appendChild(slot('secondary giveupbtn', 'Give up (cannot finish)', () => act({ type: 'GIVEUP' }), 'giveup')); // replaces Roll / Sacrifice: both are pointless now
+  else if (t.phase === 'roll') bar.appendChild(slot('primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`, () => act({ type: 'ROLL' }), 'roll'));
+  else {
     // Sacrificing on a card that is only opened picks that card too (the choice is made with the first die lost or line filled).
-    const sac = el('button', 'secondary sacbtn', 'Sacrifice selected die');
-    sac.type = 'button';
-    sac.dataset.key = 'sac';
-    sac.disabled = sel.size !== 1 || (!t.target && inspectId == null);
-    sac.addEventListener('click', () => {
+    const sac = slot('secondary sacbtn', 'Sacrifice selected die', () => {
       const ids = [...sel];
       if (!t.target && inspectId != null) run({ type: 'CHOOSE', card: inspectId });
       act({ type: 'SACRIFICE', ids });
-    });
+    }, 'sac');
+    sac.disabled = sel.size !== 1 || (!t.target && inspectId == null);
     bar.appendChild(sac);
   }
   const tumble = performance.now() - throwFrom < ROLL_MS && !fastMode() && !reduced();

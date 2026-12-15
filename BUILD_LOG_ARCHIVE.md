@@ -1,2 +1,4 @@
 
 18. **Bold finishes clans, calmer dice play** — `src/games/fae.js` + inlined copy in `index.html`: Bold ranks clans it holds 2+ cards of (or is one short of) first, fewest missing first; Bold preset noise 1.2 to 0.6 in the inlined `brain`; version 0.06. Worked? Yes, 0 JS errors; Bold picked the one-short card 84% of rolls (rest is the 15% noise), Cautious vs Bold 4-6, three-way Bold 4 / Cautious 3 / Balanced 3, full Solo games at Bold and Cautious through the UI.
+
+19. **Art pass A: symbol icons** — `index.html`: flat bold SVG icons for Monarch, Moonbeam, Dragonfly and Sprite (`ICONS`, one source for inline use and dice faces), replacing the emoji on cards, lines, placed dice and all six die faces; steal badge sized for the new crown; version 0.07. Worked? Yes, 0 JS errors; screenshot of table and rolled dice checked, full Solo and Pass & Play games through the UI.

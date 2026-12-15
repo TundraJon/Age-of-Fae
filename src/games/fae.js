@@ -102,14 +102,25 @@ function placeOptions(turn) {
   return out;
 }
 
+// The card in play can no longer be finished: the free dice are fewer than the lines still open need at the very least
+// (one die per symbol, or the line's number divided by the biggest Sprite, rounded up).
+export function cannotFinish(state) {
+  const t = state.turn;
+  if (!t.target) return false;
+  const need = t.lines.reduce((n, ln, i) => n + (t.filled[i] ? 0 : typeof ln === 'number' ? Math.ceil(ln / SPRITE_MAX) : ln.length), 0);
+  return t.dice.filter((d) => d.state === 'free').length < need;
+}
+
 export function legalActions(state, seat) {
   if (state.over || seat !== state.current) return [];
   const t = state.turn;
-  if (t.phase === 'roll') return [{ type: 'ROLL' }];
+  // GIVEUP ends the turn as a bust; it is only offered when the card can no longer be finished, so nobody has to sacrifice every die by hand.
+  const giveUp = cannotFinish(state) ? [{ type: 'GIVEUP' }] : [];
+  if (t.phase === 'roll') return [{ type: 'ROLL' }, ...giveUp];
   if (t.phase === 'choose') return targets(state, seat).map((c) => ({ type: 'CHOOSE', card: c.id }));
   // 'act': fill one line, or sacrifice one free die (forced when nothing fits, allowed by choice otherwise).
   const sacrifices = t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] }));
-  return [...placeOptions(t), ...sacrifices];
+  return [...placeOptions(t), ...sacrifices, ...giveUp];
 }
 
 const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
@@ -179,6 +190,9 @@ export function apply(state, action, rng) {
     if (t.filled.every(Boolean)) capture(s, events);
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else t.phase = 'roll';
+  } else if (action.type === 'GIVEUP') {
+    events.push({ type: 'GAVE_UP', seat: s.current });
+    bust(s, events);
   } else {
     // SACRIFICE
     t.dice.find((d) => d.id === action.ids[0]).state = 'out';
@@ -379,6 +393,7 @@ export function candidatePlans(obs, seat) {
   const seen = new Set();
   const val = (id) => obs.turn.dice[id].value;
   return legalActions(obs, seat)
+    .filter((a) => a.type !== 'GIVEUP') // the bots' search keeps its old action set
     .filter((a) => {
       const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
@@ -398,7 +413,7 @@ function keepValue(d, turn) {
 // Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
 // Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
 function botAction(state) {
-  const acts = legalActions(state, state.current);
+  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP');
   const t = state.turn;
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');
