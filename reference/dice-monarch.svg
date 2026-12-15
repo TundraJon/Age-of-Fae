@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <!-- Front crown metallic gold gradient (specular highlight left-centre) -->
+    <linearGradient id="goldFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c97a00"/>
+      <stop offset="12%" stop-color="#ffbe0b"/>
+      <stop offset="22%" stop-color="#fff078"/>
+      <stop offset="30%" stop-color="#ffca14"/>
+      <stop offset="52%" stop-color="#ffb000"/>
+      <stop offset="72%" stop-color="#ffe247"/>
+      <stop offset="85%" stop-color="#f59e00"/>
+      <stop offset="94%" stop-color="#ffcf33"/>
+      <stop offset="100%" stop-color="#b86b00"/>
+    </linearGradient>
+    <!-- Back crown interior gold gradient (shaded cavity) -->
+    <linearGradient id="goldInterior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b86e00"/>
+      <stop offset="32%" stop-color="#7c4200"/>
+      <stop offset="55%" stop-color="#a85e00"/>
+      <stop offset="78%" stop-color="#e89c00"/>
+      <stop offset="90%" stop-color="#ffd53d"/>
+      <stop offset="100%" stop-color="#9c5500"/>
+    </linearGradient>
+    <!-- Base ring band metallic gold gradient -->
+    <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b86b00"/>
+      <stop offset="15%" stop-color="#ffbe0b"/>
+      <stop offset="26%" stop-color="#fff48f"/>
+      <stop offset="38%" stop-color="#ffb703"/>
+      <stop offset="68%" stop-color="#ffa200"/>
+      <stop offset="85%" stop-color="#ffd84d"/>
+      <stop offset="94%" stop-color="#fff085"/>
+      <stop offset="100%" stop-color="#ad6200"/>
+    </linearGradient>
+    <!-- Spherical finial orb gradient -->
+    <radialGradient id="orbGrad" cx="36%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#fffbe0"/>
+      <stop offset="28%" stop-color="#ffdf33"/>
+      <stop offset="68%" stop-color="#f59e00"/>
+      <stop offset="92%" stop-color="#b86800"/>
+      <stop offset="100%" stop-color="#e89600"/>
+    </radialGradient>
+    <!-- Emerald green cabochon jewel gradient -->
+    <radialGradient id="emeraldGrad" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#52d6a6"/>
+      <stop offset="35%" stop-color="#10a372"/>
+      <stop offset="75%" stop-color="#066e4b"/>
+      <stop offset="100%" stop-color="#034730"/>
+    </radialGradient>
+    <!-- Ruby red cabochon jewel gradient -->
+    <radialGradient id="rubyGrad" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ff5e5e"/>
+      <stop offset="38%" stop-color="#e00b0b"/>
+      <stop offset="78%" stop-color="#990000"/>
+      <stop offset="100%" stop-color="#5e0000"/>
+    </radialGradient>
+    <!-- Bezel rim shadow for gems -->
+    <linearGradient id="bezelRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8c4e00"/>
+      <stop offset="50%" stop-color="#ffe159"/>
+      <stop offset="100%" stop-color="#6e3b00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Back crown interior and two rear spires -->
+  <g id="crown-back">
+    <path d="M 16.5 39.5 C 22.0 37.5 26.8 28.0 28.5 16.5 L 32.0 16.5 C 34.5 28.5 40.5 36.8 49.5 37.2 C 58.5 36.8 64.5 28.5 67.0 16.5 L 70.5 16.5 C 72.2 28.0 77.0 37.5 82.5 39.5 L 79.0 56.0 L 20.0 56.0 Z" fill="url(#goldInterior)"/>
+    <path d="M 18.0 40.0 C 23.0 37.8 27.2 28.5 29.0 17.5" fill="none" stroke="#ffd94a" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 81.0 40.0 C 76.0 37.8 71.8 28.5 70.0 17.5" fill="none" stroke="#fff085" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+    <circle cx="30.2" cy="11.2" r="5.5" fill="url(#orbGrad)"/>
+    <ellipse cx="28.3" cy="9.2" rx="1.6" ry="1.1" transform="rotate(-30 28.3 9.2)" fill="#ffffff" opacity="0.85"/>
+    <path d="M 27.6 16.0 Q 30.2 17.0 32.8 16.0" fill="none" stroke="#9e5600" stroke-width="0.9" stroke-linecap="round"/>
+    <circle cx="68.8" cy="11.2" r="5.5" fill="url(#orbGrad)"/>
+    <ellipse cx="66.9" cy="9.2" rx="1.6" ry="1.1" transform="rotate(-30 66.9 9.2)" fill="#ffffff" opacity="0.85"/>
+    <path d="M 66.2 16.0 Q 68.8 17.0 71.4 16.0" fill="none" stroke="#9e5600" stroke-width="0.9" stroke-linecap="round"/>
+  </g>
+
+  <!-- Front crown body and three front spires -->
+  <g id="crown-front">
+    <path d="M 9.2 23.2 C 12.8 39.5 17.5 52.5 29.0 52.5 C 38.5 52.5 44.2 40.5 47.2 26.8 L 51.8 26.8 C 54.8 40.5 60.5 52.5 70.0 52.5 C 81.5 52.5 86.2 39.5 89.8 23.2 L 88.2 23.2 C 84.5 38.5 80.2 51.0 70.0 51.0 C 61.2 51.0 55.6 39.5 52.6 26.8 L 46.4 26.8 C 43.4 39.5 37.8 51.0 29.0 51.0 C 18.8 51.0 14.5 38.5 10.8 23.2 Z" fill="#fff082" opacity="0.85"/>
+    <path d="M 8.5 23.0 L 12.6 23.0 C 15.8 39.2 20.2 52.0 29.2 52.0 C 38.5 52.0 43.8 39.8 47.0 26.5 L 52.0 26.5 C 55.2 39.8 60.5 52.0 69.8 52.0 C 78.8 52.0 83.2 39.2 86.4 23.0 L 90.5 23.0 L 81.8 75.5 C 74.5 81.8 62.5 84.5 49.5 84.5 C 36.5 84.5 24.5 81.8 17.2 75.5 Z" fill="url(#goldFront)"/>
+    <path d="M 12.4 23.2 C 15.6 39.4 20.1 52.2 29.2 52.2 C 38.6 52.2 43.9 40.0 47.1 26.7 M 51.9 26.7 C 55.1 40.0 60.4 52.2 69.8 52.2 C 78.9 52.2 83.4 39.4 86.6 23.2" fill="none" stroke="#fff69c" stroke-width="0.9" stroke-linecap="round"/>
+    <ellipse cx="10.2" cy="17.2" rx="4.6" ry="6.2" transform="rotate(-10 10.2 17.2)" fill="url(#orbGrad)"/>
+    <ellipse cx="8.6" cy="14.6" rx="1.2" ry="1.8" transform="rotate(-15 8.6 14.6)" fill="#ffffff" opacity="0.85"/>
+    <path d="M 8.3 22.8 Q 10.6 23.8 12.8 22.6" fill="none" stroke="#9e5600" stroke-width="0.9" stroke-linecap="round"/>
+    <circle cx="49.5" cy="20.4" r="6.1" fill="url(#orbGrad)"/>
+    <ellipse cx="47.3" cy="18.1" rx="1.8" ry="1.2" transform="rotate(-32 47.3 18.1)" fill="#ffffff" opacity="0.9"/>
+    <path d="M 46.6 26.0 Q 49.5 27.1 52.4 26.0" fill="none" stroke="#9e5600" stroke-width="1.0" stroke-linecap="round"/>
+    <ellipse cx="88.8" cy="17.2" rx="4.6" ry="6.2" transform="rotate(10 88.8 17.2)" fill="url(#orbGrad)"/>
+    <ellipse cx="87.2" cy="14.6" rx="1.2" ry="1.8" transform="rotate(-10 87.2 14.6)" fill="#ffffff" opacity="0.85"/>
+    <path d="M 86.2 22.6 Q 88.4 23.8 90.7 22.8" fill="none" stroke="#9e5600" stroke-width="0.9" stroke-linecap="round"/>
+  </g>
+
+  <!-- Lower base ring / molded band -->
+  <g id="base-band">
+    <path d="M 16.5 74.2 C 25.0 81.2 37.5 83.8 49.5 83.8 C 61.5 83.8 74.0 81.2 82.5 74.2" fill="none" stroke="#9c5500" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M 15.8 74.8 C 24.5 81.8 37.2 84.4 49.5 84.4 C 61.8 84.4 74.5 81.8 83.2 74.8 L 83.2 83.2 C 74.5 90.2 61.8 93.2 49.5 93.2 C 37.2 93.2 24.5 90.2 15.8 83.2 Z" fill="url(#goldBand)"/>
+    <path d="M 16.2 75.4 C 24.8 82.2 37.3 84.8 49.5 84.8 C 61.7 84.8 74.2 82.2 82.8 75.4" fill="none" stroke="#fff380" stroke-width="0.85" stroke-linecap="round" opacity="0.85"/>
+    <path d="M 16.2 83.2 C 24.8 90.2 37.3 93.2 49.5 93.2 C 61.7 93.2 74.2 90.2 82.8 83.2" fill="none" stroke="#ffd84d" stroke-width="0.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Five cabochon jewels (3 emeralds, 2 rubies) -->
+  <g id="jewels">
+    <g transform="rotate(-12 14.2 60.2)">
+      <ellipse cx="14.5" cy="60.4" rx="3.8" ry="8.5" fill="#7c4200" opacity="0.5"/>
+      <ellipse cx="14.2" cy="60.2" rx="3.6" ry="8.3" fill="url(#emeraldGrad)" stroke="url(#bezelRim)" stroke-width="0.45"/>
+      <ellipse cx="12.9" cy="56.8" rx="1.0" ry="2.6" fill="#a8ffde" opacity="0.75"/>
+    </g>
+    <g transform="rotate(-4 28.0 64.8)">
+      <ellipse cx="28.2" cy="65.0" rx="3.4" ry="5.5" fill="#7c4200" opacity="0.45"/>
+      <ellipse cx="28.0" cy="64.8" rx="3.2" ry="5.3" fill="url(#rubyGrad)" stroke="url(#bezelRim)" stroke-width="0.45"/>
+      <ellipse cx="26.8" cy="62.7" rx="0.95" ry="1.7" fill="#ffd6d6" opacity="0.8"/>
+    </g>
+    <g>
+      <ellipse cx="49.5" cy="67.8" rx="6.7" ry="8.8" fill="#7c4200" opacity="0.42"/>
+      <ellipse cx="49.5" cy="67.5" rx="6.5" ry="8.6" fill="url(#emeraldGrad)" stroke="url(#bezelRim)" stroke-width="0.5"/>
+      <ellipse cx="47.0" cy="63.8" rx="1.6" ry="2.7" transform="rotate(-18 47.0 63.8)" fill="#b5ffe4" opacity="0.7"/>
+    </g>
+    <g transform="rotate(4 71.0 64.8)">
+      <ellipse cx="70.8" cy="65.0" rx="3.4" ry="5.5" fill="#7c4200" opacity="0.45"/>
+      <ellipse cx="71.0" cy="64.8" rx="3.2" ry="5.3" fill="url(#rubyGrad)" stroke="url(#bezelRim)" stroke-width="0.45"/>
+      <ellipse cx="69.8" cy="62.7" rx="0.95" ry="1.7" fill="#ffd6d6" opacity="0.8"/>
+    </g>
+    <g transform="rotate(12 84.8 60.2)">
+      <ellipse cx="84.5" cy="60.4" rx="3.8" ry="8.5" fill="#7c4200" opacity="0.5"/>
+      <ellipse cx="84.8" cy="60.2" rx="3.6" ry="8.3" fill="url(#emeraldGrad)" stroke="url(#bezelRim)" stroke-width="0.45"/>
+      <ellipse cx="83.6" cy="56.8" rx="1.0" ry="2.6" fill="#a8ffde" opacity="0.75"/>
+    </g>
+  </g>
+</svg>
