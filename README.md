@@ -5,7 +5,9 @@ Age of (genre here)
 
 **Not yet authorized.** Needs "go ahead and build it". Target version column is required for every entry.
 
-Nothing queued right now.
+| # | Item | Target version | Spec |
+|---|------|----------------|------|
+| 20 | **Compress the centre as cards leave** | v0.23 | Whenever the remaining centre cards fit in one row fewer (14 cards = 5 rows; after 2 are taken, 12 = 4 rows), the table drops its bottom row. Only the tiles from the dropped (last) row move: each goes into a gap in an earlier row, chosen so the table height never grows (the two 4-line cards 6 and 14 keep sharing a row). Done inside `nextLayout()` with the seeded RNG, so Resume rebuilds the same table. Busted centre cards still relocate into a gap without growing the height (`relocate`). Goal: the whole table plus dice stays on one screen while picking. This trades the v0.11 "tiles never move" rule for at most 2 tiles jumping once per row drop. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Planner
 
