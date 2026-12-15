@@ -7,6 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
+| 21 | **Opened-card cleanup: check-only lines, fixed points, full-card crest** | v0.24 | In the opened card (`drawCardView`): (a) a completed line shows only the ✓ (left of the line), no dice icons, so a 7-Sprite line isn't a pile of dice; (b) the big points number never moves when a ✓ appears; (c) the clan crest becomes a faint watermark across the whole card (centred, behind the lines), fixed in place, not just behind the points; stays `pointer-events:none`. Lines are not resized by (a), so nothing shifts. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Planner
 
