@@ -311,7 +311,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.22';
+const APP_VERSION = '0.23';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2279,6 +2279,12 @@ function tableHeight(layout, centre) {
   for (let i = 0; i < layout.length; i += COLS) sum += Math.max(0, ...layout.slice(i, i + COLS).filter((id) => centre.has(id)).map((id) => CARD_BY_ID[id].lines.length));
   return sum;
 }
+// The two 4-line cards (6 and 14) must share a row for as long as both are in the centre.
+const PAIR = fae.CARDS.filter((c) => c.lines.length === 4).map((c) => c.id);
+function pairOk(layout, centre) {
+  if (PAIR.length !== 2 || !PAIR.every((id) => centre.has(id))) return true;
+  return Math.floor(layout.indexOf(PAIR[0]) / COLS) === Math.floor(layout.indexOf(PAIR[1]) / COLS);
+}
 function relocate(layout, card, centre, seed) {
   const i = layout.indexOf(card);
   const base = tableHeight(layout, centre);
@@ -2287,14 +2293,51 @@ function relocate(layout, card, centre, seed) {
     if (j === i) continue;
     const next = layout.slice();
     [next[i], next[j]] = [next[j], next[i]]; // swapping with a gap is a move into the gap
-    if (tableHeight(next, centre) <= base) moves.push(next);
+    if (tableHeight(next, centre) <= base && pairOk(next, centre)) moves.push(next);
   }
   return moves.length ? moves[Math.floor(mulberry(seed)() * moves.length)] : layout;
 }
-// After a dispatched action: a bust on a centre card sends that card to a new slot. `target` and `centre` are what stood before the action.
+const rowsUsed = (layout, centre) => { const r = new Set(); layout.forEach((id, i) => { if (centre.has(id)) r.add(Math.floor(i / COLS)); }); return r; };
+// Squeeze the table: while the cards left would fit in fewer rows, empty the thinnest row by moving its cards into gaps elsewhere
+// (the combination that leaves the table shortest, pair rule kept; seeded pick among ties). Rendering skips an emptied row.
+function compact(layout, centre, seed) {
+  const rnd = mulberry(seed);
+  for (;;) {
+    const used = rowsUsed(layout, centre);
+    if (used.size <= Math.ceil(centre.size / COLS)) return layout;
+    const rows = [...used].map((r) => ({ r, ids: layout.slice(r * COLS, r * COLS + COLS).filter((id) => centre.has(id)) })).sort((a, b) => a.ids.length - b.ids.length || b.r - a.r);
+    let best = null, ties = 0;
+    for (const { r, ids } of rows) {
+      const gaps = [];
+      layout.forEach((id, j) => { if (Math.floor(j / COLS) !== r && !centre.has(id)) gaps.push(j); });
+      const walk = (k, cur, taken) => {
+        if (k === ids.length) {
+          if (!pairOk(cur, centre)) return;
+          const h = tableHeight(cur, centre);
+          if (!best || h < best.h) { best = { h, layout: cur }; ties = 1; } else if (h === best.h && rnd() < 1 / ++ties) best = { h, layout: cur };
+          return;
+        }
+        for (const g of gaps) {
+          if (taken.has(g)) continue;
+          const next = cur.slice(); const from = next.indexOf(ids[k]);
+          [next[from], next[g]] = [next[g], next[from]];
+          walk(k + 1, next, new Set(taken).add(g));
+        }
+      };
+      walk(0, layout, new Set());
+      if (best) break; // thinnest workable row wins
+    }
+    if (!best) return layout;
+    layout = best.layout;
+  }
+}
+// After a dispatched action: a bust on a centre card sends that card to a new slot; a capture may let the table drop a row.
+// `target` and `centre` are what stood before the action.
 function nextLayout(layout, sess, target, centre, events) {
-  if (target && target.from === -1 && events.some((e) => e.type === 'BUST')) return relocate(layout, target.card, centre, seedMix(seedBase(sess), sess.log.length));
-  return layout;
+  const seed = seedMix(seedBase(sess), sess.log.length);
+  if (target && target.from === -1 && events.some((e) => e.type === 'BUST')) return relocate(layout, target.card, centre, seed);
+  const now = new Set(sess.state.center);
+  return now.size < centre.size ? compact(layout, now, seed) : layout;
 }
 // The table for a game in progress (new or resumed): replay its log on a fresh session and apply every bust.
 function buildLayout(sess) {
@@ -2623,7 +2666,8 @@ function drawGame() {
 
   ui.centerHead.textContent = `Centre · ${st.center.length} left`;
   ui.center.innerHTML = '';
-  layout.forEach((id) => ui.center.appendChild(st.center.includes(id) ? tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked) : el('div', 'cgap'))); // a gap keeps its slot, so nothing shifts
+  const live = rowsUsed(layout, new Set(st.center)); // a row with no cards left is skipped, so the table shrinks
+  layout.forEach((id, i) => { if (live.has(Math.floor(i / COLS))) ui.center.appendChild(st.center.includes(id) ? tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked) : el('div', 'cgap')); }); // a gap keeps its slot within a live row
 
   if (keep) { const e = app.querySelector(`[data-key="${keep}"]`); if (e && !e.disabled) e.focus(); }
 }
