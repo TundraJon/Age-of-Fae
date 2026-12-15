@@ -7,7 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
-| 23 | **Steal crown icon size** | v0.25 | The steal badge (top-left of the opened card) sits outside `.cvlines`, so it misses the `.cvlines svg.sym` size (1.5rem) and renders smaller than every other icon. Give `.stealbadge svg.sym` the line-icon size or slightly larger (1.7rem). CSS only. *(Added by Claude. Change before authorizing if wanted.)* |
+| 23 | **Steal crown icon size** | v0.25 | The steal badge (top-left of the opened card) sits outside `.cvlines`, so it misses the `.cvlines svg.sym` size (1.5rem) and renders smaller than every other icon. Give `.stealbadge svg.sym` the line-icon size or slightly larger (1.7rem). The badge box is square (equal width and height, e.g. 48px, which hides its ✓ slot) with the crown centred in it. CSS only. *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Planner
 
