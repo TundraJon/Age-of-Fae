@@ -14,3 +14,5 @@
 24. **Give up, fixed card size, steady dock** — `src/games/fae.js` (`cannotFinish`, `GIVEUP` action) + inlined copy and card/dock view in `index.html`: Give up replaces the Roll/Sacrifice slot only when free dice can't finish the card (bots never use it); every opened card is the 4-line size with big white centred points over a faint crest; dock row 1 always shows a button, dice row fixed height; version 0.12. Worked? Yes, 0 JS errors; GIVEUP legal exactly when unfinishable (300 random games), bots unchanged, Solo and Pass & Play full games pass.
 
 25. **Fixed-height turn panel** — `index.html`: `.ingame .turnpanel` gets `min-height: 128px` so the note, status and sacrificed lines appearing never move the table; version 0.13. Worked? Yes, 0 JS errors; panel stayed 128px through full Cautious and Bold Solo games, Centre grid only shifts at Game over.
+
+26. **Delete saved game** — `index.html`: trash button right of Resume (`confirmDeleteSave`, `.resumerow`) opens an in-app Cancel/Delete sheet; Delete clears only the `fae:` save; version 0.14. Worked? Yes, 0 JS errors; trash only with a save, Cancel keeps it, Delete removes it and the menu redraws.

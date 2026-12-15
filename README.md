@@ -44,7 +44,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-26. **Delete saved game** — `index.html`: trash button right of Resume (`confirmDeleteSave`, `.resumerow`) opens an in-app Cancel/Delete sheet; Delete clears only the `fae:` save; version 0.14. Worked? Yes, 0 JS errors; trash only with a save, Cancel keeps it, Delete removes it and the menu redraws.
 
 27. **Players only at the top** — `index.html`: each score chip now holds the player's captured cards (compact crest + points, locked sets with a lock; `.chip .pile`), the bottom player panels are gone; version 0.15. Worked? Yes, 0 JS errors; full Solo (Cautious, Bold, Balanced) and Pass & Play games pass. Chip pile reserves two rows; a third row (many cards) grows the chip by one row.
 
@@ -53,3 +52,5 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 29. **Fairy title icon** — `index.html`: the fairy from `reference/fairy-small.svg` (full figure) replaces the 🧚 on the menu and now sits in the in-game header; one shared `<symbol id="fairy">` drawn with `fairyIcon()`; wing paths at 60% opacity with the solid silhouette masked out behind them; version 0.17. Worked? Yes, 0 JS errors; both icons rendered (screenshots), full Solo game passes.
 
 30. **Fairy icon: blue wings, white patch removed** — `index.html`: wing paths recoloured to pale-to-sky blue shades by lightness at 55% opacity (including the brown lower-left lobe, now masked too); the white sliver between her legs deleted; version 0.18. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).
+
+31. **Fairy icon: legs gap cleared, wings 30%** — `index.html`: the gap between her legs is cut out of the solid silhouette (it was showing as a blue strip once the white path went), wing opacity 55% to 30%; version 0.19. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).
