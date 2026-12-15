@@ -43,7 +43,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-25. **Fixed-height turn panel** — `index.html`: `.ingame .turnpanel` gets `min-height: 128px` so the note, status and sacrificed lines appearing never move the table; version 0.13. Worked? Yes, 0 JS errors; panel stayed 128px through full Cautious and Bold Solo games, Centre grid only shifts at Game over.
 
 26. **Delete saved game** — `index.html`: trash button right of Resume (`confirmDeleteSave`, `.resumerow`) opens an in-app Cancel/Delete sheet; Delete clears only the `fae:` save; version 0.14. Worked? Yes, 0 JS errors; trash only with a save, Cancel keeps it, Delete removes it and the menu redraws.
 
@@ -52,3 +51,5 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 28. **No turn panel, toast notes, AI status in the dock** — `index.html`: the turn panel only shows at game over; notes float as a toast (`showToast`, `#toast`); AI status reads "X is thinking..." in the dock's top slot; Sacrifice button shows "(n out)"; chip card area no longer reserves space; the decorative card crest got `pointer-events: none` (it covered wide lines and swallowed taps since v0.12); version 0.16. Worked? Yes, 0 JS errors; Solo (Cautious, Bold) and Pass & Play full games pass.
 
 29. **Fairy title icon** — `index.html`: the fairy from `reference/fairy-small.svg` (full figure) replaces the 🧚 on the menu and now sits in the in-game header; one shared `<symbol id="fairy">` drawn with `fairyIcon()`; wing paths at 60% opacity with the solid silhouette masked out behind them; version 0.17. Worked? Yes, 0 JS errors; both icons rendered (screenshots), full Solo game passes.
+
+30. **Fairy icon: blue wings, white patch removed** — `index.html`: wing paths recoloured to pale-to-sky blue shades by lightness at 55% opacity (including the brown lower-left lobe, now masked too); the white sliver between her legs deleted; version 0.18. Worked? Yes, 0 JS errors; checked at 300px and icon size (screenshots).
