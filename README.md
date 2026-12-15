@@ -42,7 +42,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 ## Build Log
 
 
-24. **Give up, fixed card size, steady dock** — `src/games/fae.js` (`cannotFinish`, `GIVEUP` action) + inlined copy and card/dock view in `index.html`: Give up replaces the Roll/Sacrifice slot only when free dice can't finish the card (bots never use it); every opened card is the 4-line size with big white centred points over a faint crest; dock row 1 always shows a button, dice row fixed height; version 0.12. Worked? Yes, 0 JS errors; GIVEUP legal exactly when unfinishable (300 random games), bots unchanged, Solo and Pass & Play full games pass.
 
 25. **Fixed-height turn panel** — `index.html`: `.ingame .turnpanel` gets `min-height: 128px` so the note, status and sacrificed lines appearing never move the table; version 0.13. Worked? Yes, 0 JS errors; panel stayed 128px through full Cautious and Bold Solo games, Centre grid only shifts at Game over.
 
@@ -51,3 +50,5 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 27. **Players only at the top** — `index.html`: each score chip now holds the player's captured cards (compact crest + points, locked sets with a lock; `.chip .pile`), the bottom player panels are gone; version 0.15. Worked? Yes, 0 JS errors; full Solo (Cautious, Bold, Balanced) and Pass & Play games pass. Chip pile reserves two rows; a third row (many cards) grows the chip by one row.
 
 28. **No turn panel, toast notes, AI status in the dock** — `index.html`: the turn panel only shows at game over; notes float as a toast (`showToast`, `#toast`); AI status reads "X is thinking..." in the dock's top slot; Sacrifice button shows "(n out)"; chip card area no longer reserves space; the decorative card crest got `pointer-events: none` (it covered wide lines and swallowed taps since v0.12); version 0.16. Worked? Yes, 0 JS errors; Solo (Cautious, Bold) and Pass & Play full games pass.
+
+29. **Fairy title icon** — `index.html`: the fairy from `reference/fairy-small.svg` (full figure) replaces the 🧚 on the menu and now sits in the in-game header; one shared `<symbol id="fairy">` drawn with `fairyIcon()`; wing paths at 60% opacity with the solid silhouette masked out behind them; version 0.17. Worked? Yes, 0 JS errors; both icons rendered (screenshots), full Solo game passes.
