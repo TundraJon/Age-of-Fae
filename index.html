@@ -317,7 +317,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.25';
+const APP_VERSION = '0.26';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2670,7 +2670,7 @@ function drawGame() {
     const pile = el('div', 'pile');
     s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
     s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
-    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} cards${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`), pile);
+    chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} ${s.captured.length === 1 ? 'card' : 'cards'}${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`), pile);
     ui.scores.appendChild(chip);
   });
   ui.status.textContent = fae.isOver(st) ? 'Game over' : '';
@@ -2790,7 +2790,7 @@ function showGameOver() {
     res.standings.forEach((r) => {
       const row = el('div', 'r' + (res.winners.includes(r.seat) ? ' win' : ''));
       row.append(el('span', null, `${opts[r.seat].avatar} ${r.name}`), el('b', null, `${r.total} pts`));
-      const sub = el('div', 'rsub', `${r.cards} cards · ${r.clans} ${r.clans === 1 ? 'clan' : 'clans'} · ${breakdown(st, r.seat)}`);
+      const sub = el('div', 'rsub', `${r.cards} ${r.cards === 1 ? 'card' : 'cards'} · ${r.clans} ${r.clans === 1 ? 'clan' : 'clans'} · ${breakdown(st, r.seat)}`);
       list.append(row, sub);
     });
     sheet.appendChild(list);
