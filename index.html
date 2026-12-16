@@ -318,7 +318,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.27';
+const APP_VERSION = '0.28';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1982,6 +1982,7 @@ function cleanSettings(s = {}) {
     name: cleanName(s.name),
     avatar: cleanAvatar(s.avatar),
     youPlay: s.youPlay !== false, // Pass & Play: is "you" one of the players
+    sound: s.sound !== false, // dice sounds on unless switched off
     roster, // stored Pass & Play players
     order: cleanOrder(s.order, roster), // seating order, first starts
   };
@@ -2435,6 +2436,18 @@ const fastMode = () => document.body.classList.contains('fast'); // ?-less test 
 const settleMs = () => (fastMode() ? 0 : reduced() ? REVEAL_MS : SETTLE_MS);
 const announce = (text) => { const live = document.getElementById('live'); if (live) { live.textContent = ''; setTimeout(() => (live.textContent = text), 20); } };
 
+// Dice sounds (files in sounds/, saved for offline use by sw.js). Silent when switched off in Settings and in the test fast mode;
+// a blocked or failed play (autoplay rules, file not saved yet) is swallowed, since nothing useful can be done about it.
+function playSound(file) {
+  if (!settings.sound || fastMode()) return;
+  try {
+    const p = new Audio(`sounds/${file}`).play();
+    if (p && p.catch) p.catch(() => {});
+  } catch { /* no audio available */ }
+}
+const sfxShake = () => playSound('dice_shake.mp3');
+const sfxRoll = (n) => playSound(`dice_roll${Math.min(Math.max(n, 1), 6)}.mp3`); // one file per dice count, 7 dice use the 6 file
+
 // What the finished turn became, from the events (a capture, a clan lock, a bust).
 function describe(events) {
   const name = (i) => session.state.seats[i].name;
@@ -2474,6 +2487,9 @@ function run(action) {
     const now = performance.now();
     throwFrom = now;
     startThrow(now, throwDirection());
+    sfxShake(); // on the roll, before the dice change; the roll sound follows as they land (one sound per roll, the AI's included)
+    const rolled = session.state.turn.dice.filter((d) => d.state === 'free').length;
+    sched.after(fastMode() ? 0 : ROLL_MS, () => sfxRoll(rolled));
     busy = true;
     drawGame();
     sched.after(settleMs(), () => { busy = false; afterEvents(); }); // the choices a roll leads to appear only after the dice settle
@@ -3305,9 +3321,35 @@ function openSettings() {
     const done = el('button', 'secondary', 'Done');
     done.type = 'button';
     done.addEventListener('click', close);
-    sheet.append(block.node, done);
+    // Sound on/off, saved with the other settings.
+    const soundRow = el('div', 'setrow');
+    const drawSound = () => {
+      soundRow.innerHTML = '';
+      soundRow.append(el('label', null, 'Sound:'), segment([[true, 'On'], [false, 'Off']], settings.sound, (v) => { settings.sound = v; persistSettings(); drawSound(); }));
+    };
+    drawSound();
+    sheet.append(block.node, soundRow, done);
   }, () => renderMenu());
 }
+
+// Offline: sw.js saves this page and the sounds. Skipped where there is no service worker (a file opened from disk, old browsers); a failure changes nothing.
+try {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      const wasControlled = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then((reg) => {
+          // First visit: this page loaded before the worker was active, so hand it the list of what loaded to save now.
+          if (!wasControlled && reg.active) {
+            const urls = [location.origin + location.pathname].concat(performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.indexOf(location.origin) === 0));
+            reg.active.postMessage({ type: 'cache-urls', urls });
+          }
+        })
+        .catch(() => {});
+    });
+  }
+} catch { /* nothing to do */ }
 
 renderMenu();
 </script>

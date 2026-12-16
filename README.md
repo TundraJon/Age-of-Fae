@@ -15,7 +15,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | # | Idea | Notes |
 |---|------|-------|
 | 3 | **Art pass C: table** | Dice faces polish, background texture, pile areas. After B. |
-| 4 | **Dice roll sound** | Short roll sound, with a mute toggle in Settings. **Source found (HeroDice repo, `TundraJon/HeroDice`, `sounds/`):** `dice_roll1..6.mp3` (one per dice count, 6 reused above 6; roll1 22 KB, roll2-6 24 KB each), `dice_shake.mp3` (24 KB, plays on pressing ROLL before the dice change), `dice_reset.mp3` (9 KB). HeroDice plays them with `new Audio()` per call (so sounds overlap), swallows autoplay/offline failures with a `.catch`, and keeps a master `sound` flag saved with the settings. **Jon's correction:** HeroDice is offline too, via its service worker (`sw.js`, network-first with a saved copy), which saves the sound files at install time and re-saves them when the version changes; the same can be done here, so the mp3s stay as separate files in `sounds/` (no base64 in `index.html`). Age of Fae has no `sw.js` or manifest yet, so this adds `sw.js` (adapted from HeroDice: cache name `ageoffae-cache-v1`, sounds pre-cached, never given a `?v=`), a registration call in `index.html`, and the `sounds/` folder. Sounds: shake on pressing ROLL, `dice_roll` by dice count (1-6, 7 uses the 6 file) when the dice land. Open: AI rolls sound too (my pick: yes), whether to use `dice_reset` anywhere (my pick: no), mute toggle in the menu settings (my pick: yes, saved with the other settings). Not authorized. *(Added by Claude.)* |
 | 5 | **Tap-and-hold icon tooltip** | Names each symbol (Monarch, Moonbeam, Dragonfly, Sprite) for new players. |
 | 6 | **High-contrast icon mode** | Settings toggle for thicker outlines and stronger fills. |
 | 8 | **Text size option in Settings** | The CSS already scales with `html[data-text]`; only the setting is missing. |
@@ -35,8 +34,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-35. **Centre compresses as cards leave (Queue #20)** — `index.html`: `compact()`, `pairOk()`, `rowsUsed()`; `relocate` keeps 6 and 14 together; empty rows are skipped when drawing. v0.23. Worked? Yes, 0 JS errors (6 Solo games, 2094 table checks: pair always together, rows never above ceil(cards/3)).
-
 36. **AI gives up when doomed; opened-card cleanup (Queue #20, #21)** — `src/games/fae.js` (`candidatePlans` returns GIVEUP when `cannotFinish`), `index.html` (`drawCardView`: check-only lines with a reserved slot, dimmed done lines, full-card `.cvmark` crest watermark, steal crown as `.stealbadge` in the top-left corner). v0.24. Worked? Yes, 0 JS errors (3 Solo games: points number and watermark never moved, badge never touched line one).
 
 37. **Custom symbol icons + steal crown size (Planner #24, Queue #23)** — `index.html`: `ART` (Monarch, Moonbeam, Dragonfly, Sprite from `reference/dice-*-simple.svg`), `SPRITE_LOOKS` (Sprite 1 black/blue/tan, 2 pink/purple/medium-brown, 3 blonde/green/light), `artUri`, `.symimg` (lines, tiles, card, dice faces); steal badge crown 1.7rem. v0.25. Worked? Yes, 0 JS errors (Solo game, steal flow, table and dice screenshots).
@@ -44,5 +41,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 38. **"1 card" grammar (Planner #11)** — `index.html`: the score chip and the results line say "1 card", not "1 cards". v0.26. Worked? Yes, 0 JS errors (2 Solo games; "1 card" shown 25 times, "1 cards" never).
 
 39. **Clan size boxes fill (Planner #15)** — `index.html` (`drawCardView`, `.cvsize i.on`): the boxes under the clan tab fill for the clan's cards the player to move already holds; empty ones are outlined. v0.27. Worked? Yes, 0 JS errors (Solo game, up to N boxes always, same 16px size, screenshot checked).
+
+40. **Dice sounds, offline via service worker (Planner #4)** — `sounds/` (shake + roll1-6 from HeroDice), `sw.js` (adapted from HeroDice, cache `ageoffae-cache-v1`), `index.html` (`playSound`, `sfxShake`/`sfxRoll` in `run()`, Sound On/Off in Settings saved as `settings.sound`, service-worker registration). v0.28. Worked? Yes, 0 JS errors (served over http: sounds and page cached, shake then roll6 one second later for 7 dice, silent when off, setting saved; Solo game).
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule.*
