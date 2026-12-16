@@ -15,7 +15,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | # | Idea | Notes |
 |---|------|-------|
 | 3 | **Art pass C: table** | Dice faces polish, background texture, pile areas. After B. |
-| 4 | **Dice roll sound** | Short roll sound, with a mute toggle in Settings. |
+| 4 | **Dice roll sound** | Short roll sound, with a mute toggle in Settings. **Source found (HeroDice repo, `TundraJon/HeroDice`, `sounds/`):** `dice_roll1..6.mp3` (one per dice count, 6 reused above 6; roll1 22 KB, roll2-6 24 KB each), `dice_shake.mp3` (24 KB, plays on pressing ROLL before the dice change), `dice_reset.mp3` (9 KB). HeroDice plays them with `new Audio()` per call (so sounds overlap), swallows autoplay/offline failures with a `.catch`, and keeps a master `sound` flag saved with the settings. Age of Fae must stay one offline file, so the mp3s would be inlined as base64 (about 33% bigger). Open: which files, and mute setting wording. Not authorized. *(Added by Claude.)* |
 | 5 | **Tap-and-hold icon tooltip** | Names each symbol (Monarch, Moonbeam, Dragonfly, Sprite) for new players. |
 | 6 | **High-contrast icon mode** | Settings toggle for thicker outlines and stronger fills. |
 | 8 | **Text size option in Settings** | The CSS already scales with `html[data-text]`; only the setting is missing. |
