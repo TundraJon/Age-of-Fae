@@ -7,7 +7,6 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
-| 15 | **Fill the clan size boxes** | v0.27 | On the opened card the small boxes under the clan tab (one per card in the clan) fill in for the clan's cards the current player already holds (e.g. 2 of 4 filled), so the set progress shows at a glance. Easy: `drawCardView` already builds the boxes in `.cvsize`; add a count of `st.seats[current].captured` in that clan and give that many boxes a filled style. Boxes stay the same size, so nothing shifts. Jon: yes if easy (it is). *(Added by Claude. Change before authorizing if wanted.)* |
 
 ## Build Planner
 
@@ -36,8 +35,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-34. **Random AI style (🎲) and Solo max 4 players (Queue #17, #18)** — `index.html`: fourth AI-level button 🎲 (aria-label Random; `RANDOM_STYLE`, `segment()` takes an optional aria label) gives each AI its own random style at game start, stored in the seat so Resume replays it, hidden until play; `MAX_SOLO = 4` caps the Solo stepper and an older 5-player setting loads as 4 (Pass & Play and saved 5-seat games untouched); version 0.22. Worked? Yes, 0 JS errors; all three styles appeared over 8 starts, Resume kept the styles, fixed Bold still gives Bold AIs, plus disabled at 4, full Solo game passes.
-
 35. **Centre compresses as cards leave (Queue #20)** — `index.html`: `compact()`, `pairOk()`, `rowsUsed()`; `relocate` keeps 6 and 14 together; empty rows are skipped when drawing. v0.23. Worked? Yes, 0 JS errors (6 Solo games, 2094 table checks: pair always together, rows never above ceil(cards/3)).
 
 36. **AI gives up when doomed; opened-card cleanup (Queue #20, #21)** — `src/games/fae.js` (`candidatePlans` returns GIVEUP when `cannotFinish`), `index.html` (`drawCardView`: check-only lines with a reserved slot, dimmed done lines, full-card `.cvmark` crest watermark, steal crown as `.stealbadge` in the top-left corner). v0.24. Worked? Yes, 0 JS errors (3 Solo games: points number and watermark never moved, badge never touched line one).
@@ -45,5 +42,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 37. **Custom symbol icons + steal crown size (Planner #24, Queue #23)** — `index.html`: `ART` (Monarch, Moonbeam, Dragonfly, Sprite from `reference/dice-*-simple.svg`), `SPRITE_LOOKS` (Sprite 1 black/blue/tan, 2 pink/purple/medium-brown, 3 blonde/green/light), `artUri`, `.symimg` (lines, tiles, card, dice faces); steal badge crown 1.7rem. v0.25. Worked? Yes, 0 JS errors (Solo game, steal flow, table and dice screenshots).
 
 38. **"1 card" grammar (Planner #11)** — `index.html`: the score chip and the results line say "1 card", not "1 cards". v0.26. Worked? Yes, 0 JS errors (2 Solo games; "1 card" shown 25 times, "1 cards" never).
+
+39. **Clan size boxes fill (Planner #15)** — `index.html` (`drawCardView`, `.cvsize i.on`): the boxes under the clan tab fill for the clan's cards the player to move already holds; empty ones are outlined. v0.27. Worked? Yes, 0 JS errors (Solo game, up to N boxes always, same 16px size, screenshot checked).
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule.*

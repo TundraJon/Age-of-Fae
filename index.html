@@ -236,7 +236,8 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 .cvclan { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--cc); color: #111; font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; border-bottom-right-radius: 12px; align-self: flex-start; margin-top: 0; }
 .cvclan .crest { width: 1rem; height: 1rem; }
 .cvsize { display: flex; gap: 5px; padding: 6px 10px 0; }
-.cvsize i { width: 16px; height: 16px; border-radius: 3px; background: var(--cc); border: 2px solid #0f172a; }
+.cvsize i { width: 16px; height: 16px; border-radius: 3px; background: transparent; border: 2px solid var(--cc); } /* empty box: the clan colour as an outline */
+.cvsize i.on { background: var(--cc); border-color: #0f172a; } /* filled: a card of this clan already held */
 .cvbody { position: relative; display: flex; align-items: center; gap: 6px; padding: 8px 10px 12px; min-height: calc(4 * 48px + 3 * 8px + 20px); } /* tall enough for the 4-line card: every card is the same size */
 .cvart { position: relative; flex: 1; align-self: stretch; min-width: 0; display: grid; place-items: center; pointer-events: none; } /* decorative: the crest is positioned, so without this it sat over wide lines and swallowed their taps */
 .cvmark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 0; }
@@ -317,7 +318,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.26';
+const APP_VERSION = '0.27';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2533,7 +2534,9 @@ function drawCardView(st) {
   const tab = el('div', 'cvclan');
   tab.innerHTML = `${crestSvg(card.clan)}<span>${clan.name}</span>`;
   const size = el('div', 'cvsize');
-  for (let i = 0; i < clan.cards; i++) size.appendChild(el('i'));
+  // One box per card in the clan; the first `held` are filled for the cards the player to move already holds in it (set progress).
+  const held = st.seats[st.current].captured.filter((cid) => CARD_BY_ID[cid].clan === card.clan).length;
+  for (let i = 0; i < clan.cards; i++) size.appendChild(el('i', i < held ? 'on' : null));
   size.setAttribute('aria-label', `${clan.cards} ${clan.cards === 1 ? 'card' : 'cards'} in the set`);
   const mark = el('div', 'cvmark'); // the clan crest as a watermark behind the whole card; absolutely placed, so nothing moves it
   mark.innerHTML = crestSvg(card.clan);
