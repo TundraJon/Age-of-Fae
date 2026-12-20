@@ -35,8 +35,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-38. **"1 card" grammar (Planner #11)** — `index.html`: the score chip and the results line say "1 card", not "1 cards". v0.26. Worked? Yes, 0 JS errors (2 Solo games; "1 card" shown 25 times, "1 cards" never).
-
 39. **Clan size boxes fill (Planner #15)** — `index.html` (`drawCardView`, `.cvsize i.on`): the boxes under the clan tab fill for the clan's cards the player to move already holds; empty ones are outlined. v0.27. Worked? Yes, 0 JS errors (Solo game, up to N boxes always, same 16px size, screenshot checked).
 
 40. **Dice sounds, offline via service worker (Planner #4)** — `sounds/` (shake + roll1-6 from HeroDice), `sw.js` (adapted from HeroDice, cache `ageoffae-cache-v1`), `index.html` (`playSound`, `sfxShake`/`sfxRoll` in `run()`, Sound On/Off in Settings saved as `settings.sound`, service-worker registration). v0.28. Worked? Yes, 0 JS errors (served over http: sounds and page cached, shake then roll6 one second later for 7 dice, silent when off, setting saved; Solo game).
@@ -44,5 +42,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 41. **Base-set balance fixes (Planner #19)** — `src/games/fae-data.js` and its inlined copy in `index.html`: card 3 to 2 pts, Sunlit set 11; card 14 to 4 pts, Throne set 4; card 8 lines M, 5, 5. v0.29. Worked? Yes, 0 JS errors (validateCards clean, 2 Solo games).
 
 42. **Card set setting (Planner #19)** — `index.html`: `CARD_SET` (read from settings at load), inlined `CLANS_A`/`CARDS_A` from `src/games/fae-data-a.js` next to `CLANS_ORIGINAL`/`CARDS_ORIGINAL`, Settings row "Card set: Original / New (A)" (saves and reloads), saves carry `cardSet`, Resume is disabled when the saved game used the other set. v0.30. Worked? Yes, 0 JS errors (Solo Cautious and Bold games on set A; switch, reload, Resume label and table checked).
+
+43. **Line order on set A cards (Planner #19)** — `src/games/fae-data-a.js` and its inlined copy `CARDS_A`: lines sorted Monarch, Moonbeam, Dragonfly, then Sprite totals last (bigger first), like the original set. Data only, odds unchanged. v0.31. Worked? Yes, 0 JS errors (table screenshot: Monarch lines on top, Sprites at the bottom; set A odds re-checked).
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule.*
