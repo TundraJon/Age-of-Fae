@@ -318,7 +318,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.31';
+const APP_VERSION = '0.32';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1490,29 +1490,29 @@ const CARDS_ORIGINAL = [
 
 // ---- Alternate card set "A" (src/games/fae-data-a.js, Planner #19 set E) ----
 const CLANS_A = {
-  sunlit:      { name: 'Clan A', set: 11, cards: 3 },
-  frost:       { name: 'Clan B', set: 8,  cards: 3 },
-  thistle:     { name: 'Clan C', set: 10, cards: 3 },
-  starlight:   { name: 'Clan D', set: 4,  cards: 2 },
-  shadowbriar: { name: 'Clan E', set: 6,  cards: 2 },
-  throne:      { name: 'Clan F', set: 3,  cards: 1 }, // one-card clan: locks on capture, no bonus over its 3 pts
+  sunlit:      { name: 'Sunlit Court', set: 11, cards: 3 },
+  frost:       { name: 'Frost Court', set: 8,  cards: 3 },
+  thistle:     { name: 'Thistle Court', set: 10, cards: 3 },
+  starlight:   { name: 'Starlight Court', set: 4,  cards: 2 },
+  shadowbriar: { name: 'Shadowbriar Court', set: 6,  cards: 2 },
+  throne:      { name: 'High Fae Throne', set: 3,  cards: 1 }, // one-card clan: locks on capture, no bonus over its 3 pts
 };
 
 const CARDS_A = [
-  { id: 1,  name: 'A1', clan: 'sunlit',      pts: 3, steal: true,  lines: [['B', 'B'], ['B', 'D']] },                 // 37%
-  { id: 2,  name: 'A2', clan: 'sunlit',      pts: 4, steal: true,  lines: [['M'], ['B'], 9] },                        // 24%
-  { id: 3,  name: 'A3', clan: 'sunlit',      pts: 2, steal: true,  lines: [['M', 'M'], 5] },                          // 50%
-  { id: 4,  name: 'B1', clan: 'frost',       pts: 1, steal: true,  lines: [['B', 'B'], ['D'], 3] },                   // 62%
-  { id: 5,  name: 'B2', clan: 'frost',       pts: 3, steal: true,  lines: [['B', 'D'], ['D', 'D']] },                 // 37%
-  { id: 6,  name: 'B3', clan: 'frost',       pts: 2, steal: true,  lines: [['B'], 9] },                               // 40%
-  { id: 7,  name: 'C1', clan: 'thistle',     pts: 4, steal: true,  lines: [['D', 'D'], 7] },                          // 24%
-  { id: 8,  name: 'C2', clan: 'thistle',     pts: 3, steal: true,  lines: [['M'], ['B', 'D'], 4, 3] },                // 33%, 4 lines
-  { id: 9,  name: 'C3', clan: 'thistle',     pts: 1, steal: true,  lines: [['M'], ['B', 'B'], 3] },                   // 62%
-  { id: 10, name: 'D1', clan: 'starlight',   pts: 1, steal: true,  lines: [['M'], ['D', 'D']] },                      // 66%, partial gift
-  { id: 11, name: 'D2', clan: 'starlight',   pts: 2, steal: true,  lines: [['B', 'B'], 5] },                          // 50%
-  { id: 12, name: 'E1', clan: 'shadowbriar', pts: 4, steal: true,  lines: [['D', 'D'], 6, 3] },                       // 27%
-  { id: 13, name: 'E2', clan: 'shadowbriar', pts: 1, steal: true,  lines: [['M'], ['B'], ['D'], 2] },                 // 92%, gift, 4 lines
-  { id: 14, name: 'F1', clan: 'throne',      pts: 3, steal: false, lines: [['M', 'M'], ['B', 'D']] },                 // 39%
+  { id: 1,  name: 'Gossamer Meadow', clan: 'sunlit',      pts: 3, steal: true,  lines: [['B', 'B'], ['B', 'D']] },                 // 37%
+  { id: 2,  name: 'Amber Spire', clan: 'sunlit',      pts: 4, steal: true,  lines: [['M'], ['B'], 9] },                        // 24%
+  { id: 3,  name: 'Dewdrop Glade', clan: 'sunlit',      pts: 2, steal: true,  lines: [['M', 'M'], 5] },                          // 50%
+  { id: 4,  name: 'Snowdrift Spire', clan: 'frost',       pts: 1, steal: true,  lines: [['B', 'B'], ['D'], 3] },                   // 62%
+  { id: 5,  name: 'Icicle Crag', clan: 'frost',       pts: 3, steal: true,  lines: [['B', 'D'], ['D', 'D']] },                 // 37%
+  { id: 6,  name: 'Rimewatch', clan: 'frost',       pts: 2, steal: true,  lines: [['B'], 9] },                               // 40%
+  { id: 7,  name: 'Bramble Fort', clan: 'thistle',     pts: 4, steal: true,  lines: [['D', 'D'], 7] },                          // 24%
+  { id: 8,  name: 'Thornwick Keep', clan: 'thistle',     pts: 3, steal: true,  lines: [['M'], ['B', 'D'], 4, 3] },                // 33%, 4 lines
+  { id: 9,  name: 'Nettlewatch', clan: 'thistle',     pts: 1, steal: true,  lines: [['M'], ['B', 'B'], 3] },                   // 62%
+  { id: 10, name: 'Aurora Reach', clan: 'starlight',   pts: 1, steal: true,  lines: [['M'], ['D', 'D']] },                      // 66%, partial gift
+  { id: 11, name: 'Moonwell Bastion', clan: 'starlight',   pts: 2, steal: true,  lines: [['B', 'B'], 5] },                          // 50%
+  { id: 12, name: 'Gloomthorn Mire', clan: 'shadowbriar', pts: 4, steal: true,  lines: [['D', 'D'], 6, 3] },                       // 27%
+  { id: 13, name: 'Nightshade Fen', clan: 'shadowbriar', pts: 1, steal: true,  lines: [['M'], ['B'], ['D'], 2] },                 // 92%, gift, 4 lines
+  { id: 14, name: 'The Eternal Glade', clan: 'throne',      pts: 3, steal: false, lines: [['M', 'M'], ['B', 'D']] },                 // 39%
 ];
 
 // Which set this page runs on is chosen once at load (Settings > Card set reloads the page), so the rules code below never changes.
