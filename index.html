@@ -78,6 +78,7 @@ header.bar h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; color: va
 
 /* ---- 6a2: sheets, Settings, Avatar Builder, Pass & Play players screen (from Jon's avatar-builder.css and theme.css) ---- */
 .gear { position: absolute; top: 12px; right: 16px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); font-size: 1.3rem; }
+.sheet:focus { outline: none; } /* the dialog takes focus on open (Settings); no ring on the panel itself */
 .resumerow { display: flex; gap: 8px; }
 .resumerow > button:first-child { flex: 1; }
 .resumerow > .trashbtn { flex: 0 0 48px; width: 48px; padding: 0; display: grid; place-items: center; }
@@ -318,7 +319,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.32';
+const APP_VERSION = '0.33';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2896,7 +2897,7 @@ const persistSettings = () => writeSettings(settings);
 const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 // A modal sheet: builds its content with build(sheet, close); `full` makes it a full-screen sheet; onClose runs once when it closes (Escape closes too).
-function openSheet(build, onClose, full) {
+function openSheet(build, onClose, full, focusSheet) {
   const back = el('div', 'sheet-back' + (full ? ' full' : ''));
   const sheet = el('div', 'sheet');
   sheet.setAttribute('role', 'dialog');
@@ -2912,8 +2913,11 @@ function openSheet(build, onClose, full) {
   back.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   document.body.appendChild(back);
   build(sheet, close);
-  const first = sheet.querySelector('button, input');
-  if (first) first.focus();
+  // focusSheet (Settings): focus the dialog itself, not the first control, so no text box takes focus and the phone keyboard stays down.
+  if (focusSheet) { sheet.tabIndex = -1; sheet.focus(); } else {
+    const first = sheet.querySelector('button, input');
+    if (first) first.focus();
+  }
   return close;
 }
 
@@ -3372,7 +3376,7 @@ function openSettings() {
       settings.cardSet = v; persistSettings(); location.reload();
     }));
     sheet.append(block.node, soundRow, setRow, done);
-  }, () => renderMenu());
+  }, () => renderMenu(), false, true);
 }
 
 // Offline: sw.js saves this page and the sounds. Skipped where there is no service worker (a file opened from disk, old browsers); a failure changes nothing.

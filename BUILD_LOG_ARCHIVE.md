@@ -42,3 +42,5 @@
 38. **"1 card" grammar (Planner #11)** — `index.html`: the score chip and the results line say "1 card", not "1 cards". v0.26. Worked? Yes, 0 JS errors (2 Solo games; "1 card" shown 25 times, "1 cards" never).
 
 39. **Clan size boxes fill (Planner #15)** — `index.html` (`drawCardView`, `.cvsize i.on`): the boxes under the clan tab fill for the clan's cards the player to move already holds; empty ones are outlined. v0.27. Worked? Yes, 0 JS errors (Solo game, up to N boxes always, same 16px size, screenshot checked).
+
+40. **Dice sounds, offline via service worker (Planner #4)** — `sounds/` (shake + roll1-6 from HeroDice), `sw.js` (adapted from HeroDice, cache `ageoffae-cache-v1`), `index.html` (`playSound`, `sfxShake`/`sfxRoll` in `run()`, Sound On/Off in Settings saved as `settings.sound`, service-worker registration). v0.28. Worked? Yes, 0 JS errors (served over http: sounds and page cached, shake then roll6 one second later for 7 dice, silent when off, setting saved; Solo game).
