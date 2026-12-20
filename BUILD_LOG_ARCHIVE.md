@@ -36,3 +36,5 @@
 35. **Centre compresses as cards leave (Queue #20)** — `index.html`: `compact()`, `pairOk()`, `rowsUsed()`; `relocate` keeps 6 and 14 together; empty rows are skipped when drawing. v0.23. Worked? Yes, 0 JS errors (6 Solo games, 2094 table checks: pair always together, rows never above ceil(cards/3)).
 
 36. **AI gives up when doomed; opened-card cleanup (Queue #20, #21)** — `src/games/fae.js` (`candidatePlans` returns GIVEUP when `cannotFinish`), `index.html` (`drawCardView`: check-only lines with a reserved slot, dimmed done lines, full-card `.cvmark` crest watermark, steal crown as `.stealbadge` in the top-left corner). v0.24. Worked? Yes, 0 JS errors (3 Solo games: points number and watermark never moved, badge never touched line one).
+
+37. **Custom symbol icons + steal crown size (Planner #24, Queue #23)** — `index.html`: `ART` (Monarch, Moonbeam, Dragonfly, Sprite from `reference/dice-*-simple.svg`), `SPRITE_LOOKS` (Sprite 1 black/blue/tan, 2 pink/purple/medium-brown, 3 blonde/green/light), `artUri`, `.symimg` (lines, tiles, card, dice faces); steal badge crown 1.7rem. v0.25. Worked? Yes, 0 JS errors (Solo game, steal flow, table and dice screenshots).

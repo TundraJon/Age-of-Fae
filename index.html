@@ -318,7 +318,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.29';
+const APP_VERSION = '0.30';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1450,6 +1450,8 @@ function renderDie(value, { tumble = false, danger = true, cls = '', sides = 6, 
   return el;
 }
 
+// Card set in use ('original' or 'a'), read straight from the saved settings because the rules below load before the settings code runs.
+const CARD_SET = (() => { try { return JSON.parse(read(SETTINGS_KEY) || '{}').cardSet === 'a' ? 'a' : 'original'; } catch { return 'original'; } })();
 // ==== Age of Fae rules: src/games/fae-data.js + src/games/fae.js, wrapped in one namespace (the src files stay the tested source) ====
 const fae = (() => {
 // Fae Courts card data (Age of War 1:1 clone, Fae-themed). Pure data + one startup check.
@@ -1460,7 +1462,7 @@ const fae = (() => {
 
 // Clan set values live in ONE table so they can be edited without touching rules code.
 // set = score for a completed (locked) clan, REPLACING its cards' printed points.
-const CLANS = {
+const CLANS_ORIGINAL = {
   sunlit:      { name: 'Sunlit Court',      set: 11, cards: 4 },
   frost:       { name: 'Frost Court',       set: 8,  cards: 3 },
   thistle:     { name: 'Thistle Court',     set: 4,  cards: 2 },
@@ -1469,7 +1471,7 @@ const CLANS = {
   throne:      { name: 'High Fae Throne',   set: 4,  cards: 1 }, // locks on capture, no bonus over its 4 pts
 };
 
-const CARDS = [
+const CARDS_ORIGINAL = [
   { id: 1,  name: 'Dewdrop Glade',     clan: 'sunlit',      pts: 1, steal: true,  lines: [['M'], ['B'], ['D']] },
   { id: 2,  name: 'Amber Spire',       clan: 'sunlit',      pts: 2, steal: true,  lines: [['B'], ['B'], 7] },
   { id: 3,  name: 'Gossamer Meadow',   clan: 'sunlit',      pts: 2, steal: true,  lines: [10] },
@@ -1485,6 +1487,37 @@ const CARDS = [
   { id: 13, name: 'Mothwing Hold',     clan: 'shadowbriar', pts: 2, steal: true,  lines: [['D', 'D'], 5, 2] },
   { id: 14, name: 'The Eternal Glade', clan: 'throne',      pts: 4, steal: false, lines: [['M', 'M'], ['B'], ['D'], 4] },
 ];
+
+// ---- Alternate card set "A" (src/games/fae-data-a.js, Planner #19 set E) ----
+const CLANS_A = {
+  sunlit:      { name: 'Clan A', set: 11, cards: 3 },
+  frost:       { name: 'Clan B', set: 8,  cards: 3 },
+  thistle:     { name: 'Clan C', set: 10, cards: 3 },
+  starlight:   { name: 'Clan D', set: 4,  cards: 2 },
+  shadowbriar: { name: 'Clan E', set: 6,  cards: 2 },
+  throne:      { name: 'Clan F', set: 3,  cards: 1 }, // one-card clan: locks on capture, no bonus over its 3 pts
+};
+
+const CARDS_A = [
+  { id: 1,  name: 'A1', clan: 'sunlit',      pts: 3, steal: true,  lines: [['B', 'D'], ['B', 'B']] },                 // 37%
+  { id: 2,  name: 'A2', clan: 'sunlit',      pts: 4, steal: true,  lines: [['B'], 9, ['M']] },                        // 24%
+  { id: 3,  name: 'A3', clan: 'sunlit',      pts: 2, steal: true,  lines: [['M', 'M'], 5] },                          // 50%
+  { id: 4,  name: 'B1', clan: 'frost',       pts: 1, steal: true,  lines: [3, ['D'], ['B', 'B']] },                   // 62%
+  { id: 5,  name: 'B2', clan: 'frost',       pts: 3, steal: true,  lines: [['B', 'D'], ['D', 'D']] },                 // 37%
+  { id: 6,  name: 'B3', clan: 'frost',       pts: 2, steal: true,  lines: [9, ['B']] },                               // 40%
+  { id: 7,  name: 'C1', clan: 'thistle',     pts: 4, steal: true,  lines: [['D', 'D'], 7] },                          // 24%
+  { id: 8,  name: 'C2', clan: 'thistle',     pts: 3, steal: true,  lines: [['B', 'D'], 4, ['M'], 3] },                // 33%, 4 lines
+  { id: 9,  name: 'C3', clan: 'thistle',     pts: 1, steal: true,  lines: [3, ['M'], ['B', 'B']] },                   // 62%
+  { id: 10, name: 'D1', clan: 'starlight',   pts: 1, steal: true,  lines: [['D', 'D'], ['M']] },                      // 66%, partial gift
+  { id: 11, name: 'D2', clan: 'starlight',   pts: 2, steal: true,  lines: [5, ['B', 'B']] },                          // 50%
+  { id: 12, name: 'E1', clan: 'shadowbriar', pts: 4, steal: true,  lines: [['D', 'D'], 3, 6] },                       // 27%
+  { id: 13, name: 'E2', clan: 'shadowbriar', pts: 1, steal: true,  lines: [2, ['B'], ['D'], ['M']] },                 // 92%, gift, 4 lines
+  { id: 14, name: 'F1', clan: 'throne',      pts: 3, steal: false, lines: [['B', 'D'], ['M', 'M']] },                 // 39%
+];
+
+// Which set this page runs on is chosen once at load (Settings > Card set reloads the page), so the rules code below never changes.
+const CLANS = CARD_SET === 'a' ? CLANS_A : CLANS_ORIGINAL;
+const CARDS = CARD_SET === 'a' ? CARDS_A : CARDS_ORIGINAL;
 
 // Startup sanity check: catches a typo'd clan key or a card-count mismatch before any rules code trusts the data.
 // Returns a list of problems (empty = good) instead of throwing, so the UI can decide what to do.
@@ -1983,6 +2016,7 @@ function cleanSettings(s = {}) {
     avatar: cleanAvatar(s.avatar),
     youPlay: s.youPlay !== false, // Pass & Play: is "you" one of the players
     sound: s.sound !== false, // dice sounds on unless switched off
+    cardSet: s.cardSet === 'a' ? 'a' : 'original', // which card data file the game loads (takes effect after a reload)
     roster, // stored Pass & Play players
     order: cleanOrder(s.order, roster), // seating order, first starts
   };
@@ -2015,7 +2049,7 @@ function buildOptions() {
 function persistSession() {
   if (!session) return;
   if (session.isOver()) { clearSave(GAME_ID); return; }
-  if (!writeSave(GAME_ID, session.save())) showSaveWarning();
+  if (!writeSave(GAME_ID, { ...session.save(), cardSet: CARD_SET })) showSaveWarning(); // cardSet: a game only resumes on the set it started with
 }
 
 function showSaveWarning() {
@@ -2164,9 +2198,12 @@ function renderMenu() {
   start.disabled = settings.mode === 'pass' && playingCount(settings) < MIN_PLAYERS; // Pass & Play needs at least two people
   start.addEventListener('click', startNew);
   screen.appendChild(start);
-  if (loadSave(GAME_ID)) {
-    const resume = el('button', 'secondary', 'Resume game');
+  const saved = loadSave(GAME_ID);
+  if (saved) {
+    const sameSet = (saved.cardSet === 'a' ? 'a' : 'original') === CARD_SET; // older saves have no cardSet: they are the original
+    const resume = el('button', 'secondary', sameSet ? 'Resume game' : 'Saved game uses the other card set');
     resume.type = 'button';
+    resume.disabled = !sameSet;
     resume.addEventListener('click', resumeGame);
     // Trash button on the right of Resume; it opens a confirm sheet first so a stray tap cannot wipe a game.
     const trash = el('button', 'secondary trashbtn');
@@ -3328,7 +3365,13 @@ function openSettings() {
       soundRow.append(el('label', null, 'Sound:'), segment([[true, 'On'], [false, 'Off']], settings.sound, (v) => { settings.sound = v; persistSettings(); drawSound(); }));
     };
     drawSound();
-    sheet.append(block.node, soundRow, done);
+    // Card set: the data is read once at load, so a change is saved and the page reloads (an unfinished game is already autosaved).
+    const setRow = el('div', 'setrow');
+    setRow.append(el('label', null, 'Card set:'), segment([['original', 'Original'], ['a', 'New (A)']], settings.cardSet, (v) => {
+      if (v === settings.cardSet) return;
+      settings.cardSet = v; persistSettings(); location.reload();
+    }));
+    sheet.append(block.node, soundRow, setRow, done);
   }, () => renderMenu());
 }
 
