@@ -48,3 +48,5 @@
 41. **Base-set balance fixes (Planner #19)** — `src/games/fae-data.js` and its inlined copy in `index.html`: card 3 to 2 pts, Sunlit set 11; card 14 to 4 pts, Throne set 4; card 8 lines M, 5, 5. v0.29. Worked? Yes, 0 JS errors (validateCards clean, 2 Solo games).
 
 42. **Card set setting (Planner #19)** — `index.html`: `CARD_SET` (read from settings at load), inlined `CLANS_A`/`CARDS_A` from `src/games/fae-data-a.js` next to `CLANS_ORIGINAL`/`CARDS_ORIGINAL`, Settings row "Card set: Original / New (A)" (saves and reloads), saves carry `cardSet`, Resume is disabled when the saved game used the other set. v0.30. Worked? Yes, 0 JS errors (Solo Cautious and Bold games on set A; switch, reload, Resume label and table checked).
+
+43. **Line order on set A cards (Planner #19)** — `src/games/fae-data-a.js` and its inlined copy `CARDS_A`: lines sorted Monarch, Moonbeam, Dragonfly, then Sprite totals last (bigger first), like the original set. Data only, odds unchanged. v0.31. Worked? Yes, 0 JS errors (table screenshot: Monarch lines on top, Sprites at the bottom; set A odds re-checked).

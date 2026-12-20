@@ -321,7 +321,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.35';
+const APP_VERSION = '0.36';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -1546,23 +1546,23 @@ const SPRITE_MAX = 3;
 const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 
 // ---- Tactic cards (Planner #26, Stage 1) ----
-// Six cards in the finished game, one of each. Only the three reroll cards work so far (ready); the other three arrive in Stage 2.
+// Six cards, one of each (Stage 2 completes the set).
 const TACTICS = [
   { id: 'wild', name: 'Wild Magic', text: 'Reroll all your free dice.', ready: true },
   { id: 'queen', name: "Queen's Hand", text: 'Reroll 2 free dice.', ready: true },
   { id: 'pixie', name: "Pixie's Luck", text: 'Reroll 1 free die.', ready: true },
-  { id: 'sidestep', name: 'Sidestep', text: 'Fill a 2nd line this roll.', ready: false },
-  { id: 'rekindle', name: 'Rekindle', text: 'Return one lost die and roll it with the rest.', ready: false },
-  { id: 'hollow', name: 'Hollow Guardian', text: 'Play when a steal is declared on you: the attacker must fill one extra 1-Sprite line.', ready: false },
+  { id: 'sidestep', name: 'Sidestep', text: 'Fill a 2nd line this roll.', ready: true },
+  { id: 'rekindle', name: 'Rekindle', text: 'Return one lost die and roll it with the rest.', ready: true },
+  { id: 'hollow', name: 'Hollow Guardian', text: 'Play when a steal is declared on you: the attacker must fill one extra 1-Sprite line.', ready: true },
 ];
 const TACTIC = Object.fromEntries(TACTICS.map((t) => [t.id, t]));
 const TACTIC_POOL = TACTICS.filter((t) => t.ready).map((t) => t.id);
-// Stage 1 has only 3 working cards, so duplicates may be dealt. Stage 2 completes the six and sets this true (one of each: a held card is out of the pool).
-const TACTIC_UNIQUE = false;
+// One of each: a card somebody holds (or has waiting as a choice) is out of the pool.
+const TACTIC_UNIQUE = true;
 
 // Draw one card from the pool (cards nobody holds when unique, else any working card). Null = nothing to draw.
 function drawTactic(s, rng, index = 0) {
-  const held = s.seats.map((x) => x.tactic);
+  const held = s.seats.flatMap((x) => [x.tactic, x.choice]);
   const pool = TACTIC_UNIQUE ? TACTIC_POOL.filter((id) => !held.includes(id)) : TACTIC_POOL;
   if (!pool.length) return null;
   return pool[rng ? rng.die(pool.length) - 1 : index % pool.length]; // no rng (tests, view copies): a fixed rotation
@@ -1592,8 +1592,9 @@ const meta = {
   houseRules: [],
 };
 
+// sidestep/side2: Sidestep played (second line allowed after the first is placed); lastLost: the die just sacrificed (Rekindle can return it);
 // first: no die has been placed or lost yet (the true first roll); earned: a roll already earned a card this attack; feints: voluntary sacrifices used (one allowed).
-const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0 });
+const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0, sidestep: false, side2: false, lastLost: null });
 
 function setup(options, rng) {
   const opts = { ...options };
@@ -1690,14 +1691,19 @@ function cannotFinish(state) {
   const free = t.dice.filter((d) => d.state === 'free').length;
   if (free < need) return true;
   // After a roll where nothing fits, the only move is to sacrifice a die; if that would leave too few dice, the card is already lost.
-  return t.phase === 'act' && placeOptions(t).length === 0 && free - 1 < need;
+  return t.phase === 'act' && !t.side2 && placeOptions(t).length === 0 && free - 1 < need;
 }
 
 // Tactic plays for the card in hand: a reroll of some free dice, once a roll is on the table (choosing a card or placing dice).
 function tacticActions(state, seat) {
   const me = state.seats[seat];
-  if (!me.tactic || !TACTIC[me.tactic].ready) return [];
-  const free = state.turn.dice.filter((d) => d.state === 'free');
+  const t = state.turn;
+  if (!me.tactic) return [];
+  const free = t.dice.filter((d) => d.state === 'free');
+  // Rekindle: right after a die is lost (before the reroll), return that die to the pool. Hollow Guardian plays itself when a steal is declared on its holder.
+  if (me.tactic === 'rekindle') return t.phase === 'roll' && t.lastLost !== null ? [{ type: 'TACTIC', ids: [t.lastLost] }] : [];
+  if (t.phase === 'roll') return [];
+  if (me.tactic === 'sidestep') return t.phase === 'act' && !t.sidestep && !t.side2 && t.filled.filter((f) => !f).length >= 2 ? [{ type: 'TACTIC' }] : [];
   if (me.tactic === 'wild') return free.length ? [{ type: 'TACTIC' }] : [];
   if (me.tactic === 'pixie') return free.map((d) => ({ type: 'TACTIC', ids: [d.id] }));
   const out = [];
@@ -1713,13 +1719,15 @@ function legalActions(state, seat) {
   if (me.choice !== null) return [{ type: 'KEEP', card: me.tactic }, { type: 'KEEP', card: me.choice }];
   // GIVEUP ends the turn as a bust; it is only offered when the card can no longer be finished, so nobody has to sacrifice every die by hand.
   const giveUp = cannotFinish(state) ? [{ type: 'GIVEUP' }] : [];
-  if (t.phase === 'roll') return [{ type: 'ROLL' }, ...giveUp];
+  // A last stand (Rekindle held, last die just lost) leaves a roll phase with no free dice: only Rekindle or giving up.
+  if (t.phase === 'roll') return [...(t.dice.some((d) => d.state === 'free') ? [{ type: 'ROLL' }] : []), ...tacticActions(state, seat), ...giveUp];
   if (t.phase === 'choose') return [...targets(state, seat).map((c) => ({ type: 'CHOOSE', card: c.id })), ...tacticActions(state, seat)];
   // 'act': fill one line, or sacrifice one free die (forced when nothing fits, allowed by choice otherwise).
   // Misdirection: a voluntary sacrifice (while something still fits) is allowed once per attack; a forced one (nothing fits) is always allowed.
   const places = placeOptions(t);
   const sacrifices = places.length === 0 || t.feints < 1 ? t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] })) : [];
-  return [...places, ...sacrifices, ...tacticActions(state, seat), ...giveUp];
+  // After Sidestep's first line, the second is optional: rolling on instead is allowed.
+  return [...places, ...sacrifices, ...(t.side2 ? [{ type: 'ROLL' }] : []), ...tacticActions(state, seat), ...giveUp];
 }
 
 const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
@@ -1767,6 +1775,8 @@ function apply(state, action, rng) {
   const t = s.turn;
   const me = s.seats[s.current];
   if (action.type === 'ROLL') {
+    t.side2 = false;
+    t.lastLost = null;
     t.dice = rollPool(t.dice, rng); // first roll = all 7 dice; later rolls = only the dice still free
     t.phase = t.target ? 'act' : 'choose';
     events.push({ type: 'ROLLED', seat: s.current, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
@@ -1777,21 +1787,31 @@ function apply(state, action, rng) {
     me.choice = null;
     events.push({ type: 'TACTIC_KEPT', seat: s.current, tactic: action.card });
   } else if (action.type === 'TACTIC') {
-    // A reroll card: no ids = every free die (Wild Magic), else just the listed dice. The card goes back to the pool.
     const id = me.tactic;
-    me.tactic = null;
+    me.tactic = null; // the card goes back to the pool
     const ids = action.ids ? action.ids.slice().sort((a, b) => a - b) : null;
-    t.dice = rollPool(t.dice, rng, ids);
     events.push({ type: 'TACTIC_PLAYED', seat: s.current, tactic: id, ids });
-    events.push({ type: 'ROLLED', seat: s.current, only: ids, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
-    // Only Wild Magic's recast of the first roll can earn a card (Pixie's Luck and Queen's Hand cannot).
-    if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+    if (id === 'sidestep') t.sidestep = true; // the next line placed does not force the reroll: a second line may follow
+    else if (id === 'rekindle') { t.dice.find((d) => d.id === ids[0]).state = 'free'; t.lastLost = null; } // the die is rolled with the rest on the ROLL that follows
+    else {
+      // A reroll card: no ids = every free die (Wild Magic), else just the listed dice.
+      t.dice = rollPool(t.dice, rng, ids);
+      events.push({ type: 'ROLLED', seat: s.current, only: ids, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
+      // Only Wild Magic's recast of the first roll can earn a card (Pixie's Luck and Queen's Hand cannot).
+      if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+    }
   } else if (action.type === 'CHOOSE') {
     const from = s.center.includes(action.card) ? -1 : s.seats.findIndex((x) => x.captured.includes(action.card));
     const c = CARD[action.card];
     // Stealing adds the card's extra standalone Monarch line (if it has one) on top of the printed lines.
     t.target = { card: c.id, from };
     t.lines = [...clone(c.lines), ...(from !== -1 && c.steal ? [['M']] : [])];
+    // Hollow Guardian: a steal declared on its holder plays it (spent win or lose); the attacker must also fill one extra 1-Sprite line.
+    if (from !== -1 && s.seats[from].tactic === 'hollow') {
+      s.seats[from].tactic = null;
+      t.lines.push(1);
+      events.push({ type: 'TACTIC_PLAYED', seat: from, tactic: 'hollow', ids: null });
+    }
     t.filled = t.lines.map(() => false);
     t.phase = 'act';
     events.push({ type: 'TARGETED', seat: s.current, card: c.id, from });
@@ -1807,7 +1827,8 @@ function apply(state, action, rng) {
     events.push({ type: 'PLACED', seat: s.current, line: action.line, ids: action.ids });
     if (t.filled.every(Boolean)) capture(s, events, rng);
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
-    else t.phase = 'roll';
+    else if (t.sidestep) { t.sidestep = false; t.side2 = true; } // Sidestep: stay on this roll for a second line
+    else { t.side2 = false; t.phase = 'roll'; }
   } else if (action.type === 'GIVEUP') {
     events.push({ type: 'GAVE_UP', seat: s.current });
     bust(s, events);
@@ -1818,7 +1839,11 @@ function apply(state, action, rng) {
     t.first = false;
     t.dice.find((d) => d.id === action.ids[0]).state = 'out';
     events.push({ type: 'SACRIFICED', seat: s.current, id: action.ids[0], feint });
-    if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
+    t.sidestep = false;
+    t.side2 = false;
+    t.lastLost = action.ids[0];
+    // Last stand: a human holding Rekindle gets to play it before the empty pool busts the turn (Give up declines).
+    if (!t.dice.some((d) => d.state === 'free')) { if (!me.isBot && me.tactic === 'rekindle') t.phase = 'roll'; else bust(s, events); }
     else t.phase = 'roll';
   }
   return { state: s, events };
@@ -2671,7 +2696,7 @@ function drawCardView(st) {
   const card = CARD_BY_ID[id];
   const clan = fae.CLANS[card.clan];
   const from = committed ? t.target.from : (st.center.includes(id) ? -1 : st.seats.findIndex((s) => s.captured.includes(id)));
-  const lines = committed ? t.lines : [...card.lines, ...(from !== -1 && card.steal ? [['M']] : [])]; // the steal's extra Monarch line, as apply() adds it
+  const lines = committed ? t.lines : [...card.lines, ...(from !== -1 && card.steal ? [['M']] : []), ...(from !== -1 && st.seats[from].tactic === 'hollow' ? [1] : [])]; // the steal's extra Monarch line and a held Hollow Guardian's extra 1-Sprite line, as apply() adds them
   const filled = committed ? t.filled : lines.map(() => false);
   const playable = human && !busy && (committed ? t.phase === 'act' : t.phase === 'choose');
   const view = el('div', 'cardview');
@@ -2770,6 +2795,7 @@ function drawDock(st) {
   let main = null; // the Roll or Sacrifice button, set below
   if (!human) bar.appendChild(slot('secondary statusbtn', `${st.seats[st.current].name} is thinking...`));
   else if (busy) bar.appendChild(slot('secondary statusbtn', 'Rolling...'));
+  else if (t.phase === 'roll' && free.length === 0) main = slot('secondary statusbtn', 'No dice left'); // a last stand: Rekindle or Give up
   else if (t.phase === 'roll') main = slot('primary rollbtn', `Roll ${free.length === 7 ? 'all 7 dice' : `${free.length} ${free.length === 1 ? 'die' : 'dice'}`}`, () => act({ type: 'ROLL' }), 'roll');
   else {
     // Sacrificing on a card that is only opened picks that card too (the choice is made with the first die lost or line filled).
@@ -2780,7 +2806,7 @@ function drawDock(st) {
       act({ type: 'SACRIFICE', ids });
       // Nothing happens between a sacrifice and the next roll, so roll at once (only if the sacrifice went through and dice remain).
       const ns = session.state;
-      if (ns.turn.phase === 'roll' && !ns.seats[ns.current].isBot && !session.isOver()) act({ type: 'ROLL' });
+      if (ns.turn.phase === 'roll' && ns.seats[ns.current].tactic !== 'rekindle' && !ns.seats[ns.current].isBot && !session.isOver()) act({ type: 'ROLL' }); // holding Rekindle keeps the pause so it can be played before the reroll
     }, 'sac');
     sac.disabled = sel.size !== 1 || (!t.target && inspectId == null);
     main = sac;
@@ -2795,13 +2821,17 @@ function drawDock(st) {
   }
   // Tactic card in hand: a Play button for the human whose turn it is (queen needs 2 dice picked, pixie 1, wild none).
   const mine = st.seats[st.current].tactic;
-  if (human && !busy && mine && t.phase !== 'roll') {
-    const need = { wild: 0, queen: 2, pixie: 1 }[mine];
-    const ok = need !== undefined && free.length > 0 && (need === 0 || sel.size === need);
-    const label = need === undefined ? `${TACTIC_NAME(mine)} (not ready)` : `Play ${TACTIC_NAME(mine)}${need ? ` (pick ${need})` : ''}`;
-    const pb = slot('secondary tacbtn', label, ok ? () => act({ type: 'TACTIC', ...(need ? { ids: [...sel].sort((a, b) => a - b) } : {}) }) : null, 'tactic');
-    bar.appendChild(pb);
+  const legalNow = human && !busy ? fae.legalActions(st, st.current) : [];
+  if (human && !busy && mine && (t.phase !== 'roll' || mine === 'rekindle')) {
+    const need = { wild: 0, queen: 2, pixie: 1, sidestep: 0, rekindle: 0 }[mine]; // Hollow Guardian has no button: it plays itself when a steal is declared on its holder
+    const ids = mine === 'rekindle' ? (t.lastLost !== null ? [t.lastLost] : null) : need ? [...sel].sort((a, b) => a - b) : null;
+    const action = { type: 'TACTIC', ...(ids ? { ids } : {}) };
+    const ok = need !== undefined && legalNow.some((a) => a.type === 'TACTIC' && JSON.stringify(a.ids || null) === JSON.stringify(ids));
+    const label = need === undefined ? `${TACTIC_NAME(mine)} (plays itself)` : `Play ${TACTIC_NAME(mine)}${need ? ` (pick ${need})` : ''}`;
+    bar.appendChild(slot('secondary tacbtn', label, ok ? () => act(action) : null, 'tactic'));
   }
+  // After Sidestep's first line the second is optional: roll on instead.
+  if (human && !busy && t.phase === 'act' && t.side2) bar.appendChild(slot('secondary tacbtn', `Skip 2nd line, roll ${free.length}`, () => act({ type: 'ROLL' }), 'skip2'));
   const tumble = performance.now() - throwFrom < ROLL_MS && !fastMode() && !reduced();
   beginDice();
   const tray = el('div', 'dice fae');
