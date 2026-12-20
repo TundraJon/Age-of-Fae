@@ -10,6 +10,45 @@ const FACE = { B: 4, D: 5, M: 6 };
 const SPRITE_MAX = 3;
 const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 
+// ---- Tactic cards (Planner #26, Stage 1) ----
+// Six cards in the finished game, one of each. Only the three reroll cards work so far (ready); the other three arrive in Stage 2.
+export const TACTICS = [
+  { id: 'wild', name: 'Wild Magic', text: 'Reroll all your free dice.', ready: true },
+  { id: 'queen', name: "Queen's Hand", text: 'Reroll 2 free dice.', ready: true },
+  { id: 'pixie', name: "Pixie's Luck", text: 'Reroll 1 free die.', ready: true },
+  { id: 'sidestep', name: 'Sidestep', text: 'Fill a 2nd line this roll.', ready: false },
+  { id: 'rekindle', name: 'Rekindle', text: 'Return one lost die and roll it with the rest.', ready: false },
+  { id: 'hollow', name: 'Hollow Guardian', text: 'Play when a steal is declared on you: the attacker must fill one extra 1-Sprite line.', ready: false },
+];
+const TACTIC = Object.fromEntries(TACTICS.map((t) => [t.id, t]));
+const TACTIC_POOL = TACTICS.filter((t) => t.ready).map((t) => t.id);
+// Stage 1 has only 3 working cards, so duplicates may be dealt. Stage 2 completes the six and sets this true (one of each: a held card is out of the pool).
+const TACTIC_UNIQUE = false;
+
+// Draw one card from the pool (cards nobody holds when unique, else any working card). Null = nothing to draw.
+function drawTactic(s, rng, index = 0) {
+  const held = s.seats.map((x) => x.tactic);
+  const pool = TACTIC_UNIQUE ? TACTIC_POOL.filter((id) => !held.includes(id)) : TACTIC_POOL;
+  if (!pool.length) return null;
+  return pool[rng ? rng.die(pool.length) - 1 : index % pool.length]; // no rng (tests, view copies): a fixed rotation
+}
+
+// A card earned or compensated for. Holding one already: the new one is a choice (KEEP) the owner makes before their next roll.
+function earnTactic(s, seat, rng, events, why) {
+  const me = s.seats[seat];
+  const id = drawTactic(s, rng);
+  if (id === null || me.choice !== null) { events.push({ type: 'TACTIC_FAILED', seat, why }); return; }
+  if (me.tactic === null) { me.tactic = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why }); } else if (me.tactic === id) events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, same: true }); // a duplicate changes nothing
+  else { me.choice = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, choose: true }); }
+}
+
+// Six or more dice of one kind on a roll (Sprites count as one kind, or six of one symbol): 6.29% of first rolls.
+function sixOfAKind(dice) {
+  const n = { s: 0, [FACE.B]: 0, [FACE.D]: 0, [FACE.M]: 0 };
+  dice.forEach((d) => { if (d.value <= SPRITE_MAX) n.s++; else n[d.value]++; });
+  return Math.max(...Object.values(n)) >= 6;
+}
+
 export const meta = {
   id: 'fae',
   name: 'Fae Courts',
@@ -18,9 +57,10 @@ export const meta = {
   houseRules: [],
 };
 
-const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [] });
+// first: no die has been placed or lost yet (the true first roll); earned: a roll already earned a card this attack; feints: voluntary sacrifices used (one allowed).
+const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0 });
 
-export function setup(options) {
+export function setup(options, rng) {
   const opts = { ...options };
   const seats = (opts.seats || [{ name: 'You', isBot: false }, { name: 'Bot', isBot: true }]).map((s) => ({
     name: s.name,
@@ -29,8 +69,10 @@ export function setup(options) {
     captured: [], // card ids, face-up or locked
     locked: [], // clan keys that are complete (face-down, cannot be stolen)
     turns: 0, // finished turns; the bot's rollout stops when this goes up
+    tactic: null, // the one face-up tactic card held (id), or null
+    choice: null, // a drawn card waiting for the keep-or-swap choice, or null
   }));
-  return {
+  const state = {
     options: { ...opts, seats: seats.map(({ name, isBot, preset }) => ({ name, isBot, preset })) },
     seats,
     current: 0,
@@ -38,6 +80,8 @@ export function setup(options) {
     turn: freshTurn(),
     over: false,
   };
+  state.seats.forEach((x, i) => { x.tactic = drawTactic(state, rng, i); }); // everyone starts with one card
+  return state;
 }
 
 export function observe(state) {
@@ -114,16 +158,33 @@ export function cannotFinish(state) {
   return t.phase === 'act' && placeOptions(t).length === 0 && free - 1 < need;
 }
 
+// Tactic plays for the card in hand: a reroll of some free dice, once a roll is on the table (choosing a card or placing dice).
+function tacticActions(state, seat) {
+  const me = state.seats[seat];
+  if (!me.tactic || !TACTIC[me.tactic].ready) return [];
+  const free = state.turn.dice.filter((d) => d.state === 'free');
+  if (me.tactic === 'wild') return free.length ? [{ type: 'TACTIC' }] : [];
+  if (me.tactic === 'pixie') return free.map((d) => ({ type: 'TACTIC', ids: [d.id] }));
+  const out = [];
+  if (me.tactic === 'queen') free.forEach((a, i) => free.slice(i + 1).forEach((b) => out.push({ type: 'TACTIC', ids: [a.id, b.id] })));
+  return out;
+}
+
 export function legalActions(state, seat) {
   if (state.over || seat !== state.current) return [];
   const t = state.turn;
+  const me = state.seats[seat];
+  // A drawn card waiting for the owner's keep-or-swap choice comes before anything else.
+  if (me.choice !== null) return [{ type: 'KEEP', card: me.tactic }, { type: 'KEEP', card: me.choice }];
   // GIVEUP ends the turn as a bust; it is only offered when the card can no longer be finished, so nobody has to sacrifice every die by hand.
   const giveUp = cannotFinish(state) ? [{ type: 'GIVEUP' }] : [];
   if (t.phase === 'roll') return [{ type: 'ROLL' }, ...giveUp];
-  if (t.phase === 'choose') return targets(state, seat).map((c) => ({ type: 'CHOOSE', card: c.id }));
+  if (t.phase === 'choose') return [...targets(state, seat).map((c) => ({ type: 'CHOOSE', card: c.id })), ...tacticActions(state, seat)];
   // 'act': fill one line, or sacrifice one free die (forced when nothing fits, allowed by choice otherwise).
-  const sacrifices = t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] }));
-  return [...placeOptions(t), ...sacrifices, ...giveUp];
+  // Misdirection: a voluntary sacrifice (while something still fits) is allowed once per attack; a forced one (nothing fits) is always allowed.
+  const places = placeOptions(t);
+  const sacrifices = places.length === 0 || t.feints < 1 ? t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] })) : [];
+  return [...places, ...sacrifices, ...tacticActions(state, seat), ...giveUp];
 }
 
 const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
@@ -138,13 +199,14 @@ function nextTurn(s, events) {
   events.push({ type: 'TURN_STARTED', seat: s.current });
 }
 
-function capture(s, events) {
+function capture(s, events, rng) {
   const me = s.seats[s.current];
   const { card, from } = s.turn.target;
   if (from === -1) s.center = s.center.filter((id) => id !== card);
   else s.seats[from].captured = s.seats[from].captured.filter((id) => id !== card);
   me.captured.push(card);
   events.push({ type: 'CAPTURED', seat: s.current, card, from });
+  if (from !== -1) earnTactic(s, from, rng, events, 'stolen'); // steal compensation: the victim draws a tactic card
   // Clan complete: lock it. A 1-card clan therefore locks the instant it is captured.
   const clan = CARD[card].clan;
   if (me.captured.filter((id) => CARD[id].clan === clan).length === CLANS[clan].cards) {
@@ -168,10 +230,27 @@ export function apply(state, action, rng) {
   if (s.over) throw new Error('Game is over');
   if (!legalActions(s, s.current).some((a) => same(a, action))) throw new Error(`Illegal action ${action.type}`);
   const t = s.turn;
+  const me = s.seats[s.current];
   if (action.type === 'ROLL') {
     t.dice = rollPool(t.dice, rng); // first roll = all 7 dice; later rolls = only the dice still free
     t.phase = t.target ? 'act' : 'choose';
     events.push({ type: 'ROLLED', seat: s.current, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
+    // The true first roll earns a card when six or more dice show one kind (at most one earned card per attack).
+    if (t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+  } else if (action.type === 'KEEP') {
+    me.tactic = action.card;
+    me.choice = null;
+    events.push({ type: 'TACTIC_KEPT', seat: s.current, tactic: action.card });
+  } else if (action.type === 'TACTIC') {
+    // A reroll card: no ids = every free die (Wild Magic), else just the listed dice. The card goes back to the pool.
+    const id = me.tactic;
+    me.tactic = null;
+    const ids = action.ids ? action.ids.slice().sort((a, b) => a - b) : null;
+    t.dice = rollPool(t.dice, rng, ids);
+    events.push({ type: 'TACTIC_PLAYED', seat: s.current, tactic: id, ids });
+    events.push({ type: 'ROLLED', seat: s.current, only: ids, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
+    // Only Wild Magic's recast of the first roll can earn a card (Pixie's Luck and Queen's Hand cannot).
+    if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
   } else if (action.type === 'CHOOSE') {
     const from = s.center.includes(action.card) ? -1 : s.seats.findIndex((x) => x.captured.includes(action.card));
     const c = CARD[action.card];
@@ -189,17 +268,21 @@ export function apply(state, action, rng) {
       }
     });
     t.filled[action.line] = true;
+    t.first = false;
     events.push({ type: 'PLACED', seat: s.current, line: action.line, ids: action.ids });
-    if (t.filled.every(Boolean)) capture(s, events);
+    if (t.filled.every(Boolean)) capture(s, events, rng);
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else t.phase = 'roll';
   } else if (action.type === 'GIVEUP') {
     events.push({ type: 'GAVE_UP', seat: s.current });
     bust(s, events);
   } else {
-    // SACRIFICE
+    // SACRIFICE (a feint when something still fitted: one per attack)
+    const feint = placeOptions(t).length > 0;
+    if (feint) t.feints += 1;
+    t.first = false;
     t.dice.find((d) => d.id === action.ids[0]).state = 'out';
-    events.push({ type: 'SACRIFICED', seat: s.current, id: action.ids[0] });
+    events.push({ type: 'SACRIFICED', seat: s.current, id: action.ids[0], feint });
     if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else t.phase = 'roll';
   }
@@ -389,6 +472,8 @@ function ruleTarget(obs, seat) {
 // One plan per distinct action. Dice with the same face are interchangeable, so equivalent PLACE / SACRIFICE
 // choices are merged by face values; this keeps the number of simulated plans small.
 export function candidatePlans(obs, seat) {
+  // A drawn card waiting for the keep-or-swap choice: the bot keeps what it holds (bots do not play tactic cards until Stage 5).
+  if (obs.seats[seat].choice !== null) return [[{ type: 'KEEP', card: obs.seats[seat].tactic }]];
   if (obs.turn.phase === 'choose') {
     const id = pickTarget(obs, seat);
     if (id !== null) return [[{ type: 'CHOOSE', card: id }]]; // a single plan: brain.decide skips the search
@@ -398,7 +483,7 @@ export function candidatePlans(obs, seat) {
   // A lost card: give up at once (same bust as sacrificing to the end, minus the dead time). One plan, so no search runs.
   if (cannotFinish(obs)) return [[{ type: 'GIVEUP' }]];
   return legalActions(obs, seat)
-    .filter((a) => a.type !== 'GIVEUP') // the search itself keeps its old action set
+    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC') // the search itself keeps its old action set (no tactic plays yet)
     .filter((a) => {
       const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
@@ -418,7 +503,7 @@ function keepValue(d, turn) {
 // Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
 // Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
 function botAction(state) {
-  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP');
+  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC');
   const t = state.turn;
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');

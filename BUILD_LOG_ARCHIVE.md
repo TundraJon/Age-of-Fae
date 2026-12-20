@@ -44,3 +44,5 @@
 39. **Clan size boxes fill (Planner #15)** — `index.html` (`drawCardView`, `.cvsize i.on`): the boxes under the clan tab fill for the clan's cards the player to move already holds; empty ones are outlined. v0.27. Worked? Yes, 0 JS errors (Solo game, up to N boxes always, same 16px size, screenshot checked).
 
 40. **Dice sounds, offline via service worker (Planner #4)** — `sounds/` (shake + roll1-6 from HeroDice), `sw.js` (adapted from HeroDice, cache `ageoffae-cache-v1`), `index.html` (`playSound`, `sfxShake`/`sfxRoll` in `run()`, Sound On/Off in Settings saved as `settings.sound`, service-worker registration). v0.28. Worked? Yes, 0 JS errors (served over http: sounds and page cached, shake then roll6 one second later for 7 dice, silent when off, setting saved; Solo game).
+
+41. **Base-set balance fixes (Planner #19)** — `src/games/fae-data.js` and its inlined copy in `index.html`: card 3 to 2 pts, Sunlit set 11; card 14 to 4 pts, Throne set 4; card 8 lines M, 5, 5. v0.29. Worked? Yes, 0 JS errors (validateCards clean, 2 Solo games).
