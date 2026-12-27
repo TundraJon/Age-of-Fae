@@ -312,6 +312,108 @@ button.ctile { cursor: pointer; }
 .sheet .winner { color: var(--gold); font-size: 1.3rem; font-weight: 800; }
 
 .ver { margin-left: 2px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+
+/* ---- Diceverse avatar picker (reference/avatar-modules/avatar-picker.css) and the tiles ---- */
+/* Diceverse avatar picker — Stage 8. Override --dv-* to theme per game. */
+.dv-picker{
+  --dv-card:#1c1f2e; --dv-card2:#23273b; --dv-pill:#343950; --dv-pill-hover:#3e4462;
+  --dv-ink:#f2f3f8; --dv-muted:#a7abc0; --dv-line:#343950;
+  --dv-blue:#4a7dff; --dv-orange:#ff9f2e; --dv-selected:#f4f5f9; --dv-selected-ink:#171a28;
+  color:var(--dv-ink); min-width:0;
+  font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.dv-picker [hidden]{display:none!important}
+.dv-picker button:focus-visible,.dv-picker input:focus-visible,
+.dv-picker textarea:focus-visible{outline:3px solid var(--dv-blue);outline-offset:2px}
+.dv-field-label{display:block;font-weight:700;margin-bottom:.45rem}
+.dv-name{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;color:var(--dv-ink);
+  background:var(--dv-card2);border:1px solid var(--dv-line);border-radius:.8rem;
+  padding:.65rem .8rem;min-height:2.9rem}
+.dv-preview-stage{display:flex;justify-content:center;background:var(--dv-card2);
+  border:1px solid var(--dv-line);border-radius:.9rem;padding:.6rem .6rem 0;margin-top:.85rem}
+.dv-preview-stage svg{width:min(15.5rem,72vw);height:auto;display:block}
+.dv-age-style{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.85rem}
+.dv-group-label{font-weight:700;font-size:.92rem;margin-bottom:.4rem;display:block}
+.dv-segmented{display:flex;width:100%;background:var(--dv-card2);border:1px solid var(--dv-line);
+  border-radius:999px;padding:.22rem;gap:.15rem;box-sizing:border-box}
+.dv-segmented button{flex:1;border:0;background:transparent;color:var(--dv-muted);
+  font-weight:700;font-size:.9rem;padding:.4rem .3rem;min-height:2.75rem;
+  border-radius:999px;white-space:nowrap}
+.dv-segmented button[aria-pressed="true"]{background:var(--dv-selected);color:var(--dv-selected-ink)}
+.dv-tab-bar{display:flex;gap:.55rem;max-width:100%;overflow-x:auto;overflow-y:hidden;
+  padding:.15rem .15rem .7rem;margin:.85rem -.15rem 0;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.dv-tab-bar::-webkit-scrollbar{display:none}
+.dv-part-tab{display:flex;align-items:center;flex:0 0 auto;min-height:3.35rem;
+  background:var(--dv-pill);border:1px solid transparent;border-radius:999px;
+  padding:.22rem .28rem .22rem .95rem;transition:background .15s ease}
+.dv-part-tab:hover{background:var(--dv-pill-hover)}
+.dv-part-tab.selected{background:var(--dv-selected)}
+.dv-tab-select{border:0;background:transparent;color:var(--dv-muted);font-weight:700;
+  font-size:1rem;padding:.45rem .2rem .45rem 0;min-height:2.75rem;white-space:nowrap;
+  border-radius:999px}
+.dv-part-tab.selected .dv-tab-select{color:var(--dv-selected-ink)}
+.dv-tab-lock{width:2.55rem;height:2.55rem;min-height:2.55rem;flex:none;padding:0;
+  display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8b90a7}
+.dv-tab-lock:hover{background:rgba(255,255,255,.09)}
+.dv-part-tab.selected .dv-tab-lock{color:#6d7285}
+.dv-part-tab.selected .dv-tab-lock:hover{background:rgba(0,0,0,.07)}
+.dv-tab-lock svg{width:1.28rem;height:1.28rem;flex:none}
+.dv-tab-lock .dv-shackle-open{display:block}
+.dv-tab-lock .dv-shackle-closed{display:none}
+.dv-tab-lock[aria-pressed="true"],
+.dv-part-tab.selected .dv-tab-lock[aria-pressed="true"]{color:var(--dv-orange)}
+.dv-tab-lock[aria-pressed="true"] .dv-shackle-open{display:none}
+.dv-tab-lock[aria-pressed="true"] .dv-shackle-closed{display:block}
+.dv-part-panel{padding-top:.2rem}
+.dv-options{display:flex;flex-wrap:wrap;gap:.35rem}
+.dv-color-options{flex-wrap:nowrap;gap:.35rem}
+.dv-opt{display:inline-flex;align-items:center;gap:.3rem;border:1px solid transparent;
+  background:var(--dv-pill);color:var(--dv-ink);font-weight:600;font-size:.8rem;
+  line-height:1.15;border-radius:999px;padding:.25rem .5rem;min-height:max(36px,1.9rem)}
+.dv-opt:hover{background:var(--dv-pill-hover)}
+.dv-opt[aria-pressed="true"]{background:var(--dv-selected);color:var(--dv-selected-ink)}
+.dv-color-opt{flex:1 1 0;min-width:0;position:relative;overflow:hidden;
+  height:max(44px,2.75rem);min-height:max(44px,2.75rem);padding:0;
+  border:2px solid rgba(255,255,255,.28);border-radius:.8rem;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.dv-color-opt[aria-pressed="true"]{border-color:rgba(255,255,255,.85);
+  box-shadow:0 0 0 2px var(--dv-card),0 0 0 5px var(--dv-blue),inset 0 0 0 1px rgba(0,0,0,.18)}
+.dv-color-opt.taken::after{content:"";position:absolute;left:-25%;right:-25%;top:50%;
+  height:3px;margin-top:-1.5px;transform:rotate(-38deg);
+  background:rgba(16,18,28,.92);box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.dv-opt:disabled{opacity:.48;cursor:not-allowed}
+.dv-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-top:.85rem}
+@media (max-width:20rem){.dv-actions{grid-template-columns:1fr}}
+.dv-action-btn{border:0;border-radius:1rem;background:var(--dv-pill);color:var(--dv-ink);
+  font-weight:800;font-size:1rem;padding:.75rem .6rem;min-height:3.6rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem}
+.dv-action-btn.dv-primary{background:var(--dv-blue)}
+.dv-action-btn small{font-size:.76rem;font-weight:700;color:rgba(255,255,255,.72)}
+.dv-action-status{margin:.75rem 0 0;padding:.65rem .8rem;border-radius:.8rem;
+  background:var(--dv-card2);border:1px solid var(--dv-line);font-size:.92rem;
+  line-height:1.45;overflow-wrap:anywhere}
+.dv-action-status.success{border-color:#2f7d55;background:#173327}
+.dv-action-status.error{border-color:#a34444;background:#3a1d24}
+.dv-code-box,.dv-paste-box{margin-top:.75rem}
+.dv-code-box label,.dv-paste-box label{display:block;font-weight:700;margin-bottom:.45rem}
+.dv-code,.dv-paste{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;
+  color:var(--dv-ink);background:var(--dv-card2);border:1px solid var(--dv-line);
+  border-radius:.8rem;padding:.65rem .8rem;min-height:2.9rem;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dv-paste{min-height:3.4rem;resize:vertical}
+.dv-paste::placeholder{color:#767c96}
+.dv-paste-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}
+.dv-paste-actions button{border:0;border-radius:999px;background:var(--dv-pill);
+  color:var(--dv-ink);font-weight:700;padding:.5rem 1rem;min-height:2.75rem}
+.dv-paste-actions button.dv-primary{background:var(--dv-blue)}
+@media (prefers-reduced-motion:reduce){.dv-part-tab{transition:none}}
+.dv-none-note{margin:.1rem 0 .55rem;color:var(--dv-muted);font-size:.88rem;line-height:1.4}
+
+.avtile { display: inline-block; vertical-align: middle; line-height: 0; flex: none; }
+.avtile svg { display: block; width: 100%; height: 100%; }
+.passcover .pcface svg { display: block; margin: 0 auto; }
+.avhost { min-width: 0; }
 </style>
 </head>
 <body>
@@ -321,7 +423,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.37';
+const APP_VERSION = '0.38';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -956,68 +1058,1302 @@ function dealLine(decks, botId, mood, rand) {
   return d.last;
 }
 
-// ==== from Diceverse ui/avatars.js (commit 5f5e525) ====
-// Player avatars: an age (child or adult), a style (male or female) that decides which faces are listed, one face from that list (`look`) and one of six
-// skin tones. The helpers below decide which face a seat shows.
+// ==== Diceverse avatar modules (reference/avatar-modules, inlined unchanged; each is wrapped so its names stay private) ====
+const AVCore = (() => {
+// Diceverse avatar core — Stage 8 slim extraction (2026-12-26).
+// Parameterized renderer + validation + DV1 codec. No DOM, no ids, no PNG.
+// Art extracted verbatim from lab space emoji-svg-avatar-stage-1; do not redraw here.
+const SKIN_TONES=["#f7d56a","#f6d3b9","#e4b58f","#c4885a","#8f5a3a","#5b3a29"];
+const HAIR_COLORS={black:"#26221f",brown:"#6b4423",blond:"#e8c872",red:"#b5522a",grey:"#9aa0a6",white:"#f5f5f2"};
+const FAVORITES={blue:"#3b82f6",green:"#22a55b",red:"#e5484d",amber:"#f59e0b",purple:"#a855f7",cyan:"#06b6d4",pink:"#ec4899",white:"#e5e7eb"};
+const HAIR_LABELS={bald:"Bald",crew:"Crew",short:"Short",wavy:"Wavy",long:"Long","curl-s":"Curl (S)","curl-m":"Curl (M)","curl-l":"Curl (L)",curl:"Curl",tuft:"Tuft",bun:"Bun","space-buns":"Space Buns"};
+const BEARD_ORDER=["none","full","long","walrus","handlebar","goatee"];
+const BEARD_LABELS={none:"None",full:"Full",long:"Long",walrus:"Walrus",handlebar:"Handlebar",goatee:"Goatee"};
+const HAIR_METRICS={top:31,hw:55};
+function hairOptions(age,style){
+  if(age==="adult"){const l=["bald","crew","short","wavy","long","curl-s","curl-m","curl-l"];
+    l.push(...(style==="male"?["tuft"]:["bun","space-buns"]));return l;}
+  const l=["bald","crew","short","wavy","long","curl"];
+  if(style==="female")l.push("space-buns");return l;
+}
+function hairForAge(hair,age,style){
+  if(hairOptions(age,style).includes(hair))return hair;
+  if(age==="child"&&["curl-s","curl-m","curl-l"].includes(hair))return "curl";
+  if(age==="adult"&&hair==="curl")return "curl-m";
+  return "crew";
+}
+// Normalize any input into a storable player/avatar object. Invalid age/style
+// -> unchosen (none/none, all-blue person). Legacy beard "moustache" -> "walrus".
+// takenFavorites: iterable of Favorite values taken by other players ("none"
+// and invalid entries are ignored -- unchosen seats consume no Favorite).
+// Unchosen always has favorite "none". An explicit "none" is also preserved
+// on a chosen-age/style draft (picker editing before a Favorite is picked;
+// displays black, consumes nothing). Any other invalid or taken favorite
+// on a chosen avatar falls back to the first untaken Favorite.
+function cleanAvatar(input={},takenFavorites=[]){
+  const taken=new Set([...(takenFavorites||[])].filter(f=>FAVORITES[f]));
+  let age=["adult","child"].includes(input.age)?input.age:"none";
+  let style=["male","female"].includes(input.style)?input.style:
+    (["male","female"].includes(input.gender)?input.gender:"none");
+  if(age==="none"||style==="none"){age="none";style="none";}
+  const tone=Number.isInteger(input.tone)&&input.tone>=0&&input.tone<=5?input.tone:0;
+  let hair=age==="none"?"bald":(hairOptions(age,style).includes(input.hair)?input.hair:"bald");
+  const hairColor=HAIR_COLORS[input.hairColor]?input.hairColor:"brown";
+  let beard=input.beard==="moustache"?"walrus":input.beard;
+  if(!(age==="adult"&&style==="male")||!BEARD_ORDER.includes(beard))beard="none";
+  let favorite=age==="none"||input.favorite==="none"?"none":
+    (FAVORITES[input.favorite]?input.favorite:null);
+  if(favorite!=="none"&&(!favorite||taken.has(favorite)))
+    favorite=Object.keys(FAVORITES).find(f=>!taken.has(f))||"none";
+  const name=typeof input.name==="string"?Array.from(input.name.trim()).slice(0,12).join(""):"";
+  return {name,age,style,tone,hair,hairColor,beard,favorite};
+}
+// Age switch keeps what it can (Curl maps, Crew fallback, beard drops).
+function withAge(player,age,takenFavorites){
+  const p=cleanAvatar(player,takenFavorites);
+  if(!["adult","child"].includes(age)||p.age==="none")return cleanAvatar({...p,age},takenFavorites);
+  return cleanAvatar({...p,age,hair:hairForAge(p.hair,age,p.style),beard:"none"},takenFavorites);
+}
+// Gender switch keeps what it can; Tuft/Bun/Space Buns/beard drop when invalid.
+function withGender(player,style,takenFavorites){
+  const p=cleanAvatar(player,takenFavorites);
+  if(!["male","female"].includes(style))return p;
+  const hair=hairOptions(p.age==="none"?"adult":p.age,style).includes(p.hair)?p.hair:"bald";
+  return cleanAvatar({...p,style,age:p.age==="none"?"adult":p.age,hair,
+    beard:style==="female"?"none":p.beard},takenFavorites);
+}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const t=amt<0?0:255,p=Math.abs(amt);
+  r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function lum(hex){const n=parseInt(hex.slice(1),16);
+  return (0.299*((n>>16)&255)+0.587*((n>>8)&255)+0.114*(n&255))/255;}
+function num(v){return Math.round(v*10)/10;}
+function smoothClosed(pts){let d="M"+num(pts[0][0])+" "+num(pts[0][1]);
+  for(let i=0;i<pts.length;i++){const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],
+    p2=pts[(i+1)%pts.length],p3=pts[(i+2)%pts.length];
+    d+="C"+num(p1[0]+(p2[0]-p0[0])/6)+" "+num(p1[1]+(p2[1]-p0[1])/6)+
+       " "+num(p2[0]-(p3[0]-p1[0])/6)+" "+num(p2[1]-(p3[1]-p1[1])/6)+
+       " "+num(p2[0])+" "+num(p2[1]);}
+  return d+"Z";}
+const BASES={"adult-male": "<path class=\"shirt-fill\" d=\"M4 240 C6 216 16 202 40 193 C64 184 88 179 102 178 L138 178 C152 179 176 184 200 193 C224 202 234 216 236 240 Z\" fill=\"#e5484d\"/>\n          <path class=\"dv-neck skin-shadow\" d=\"M99 132 L99 176 C99 189 141 189 141 176 L141 132 C133 146 107 146 99 132 Z\" fill=\"#d9b84f\"/>\n          <path class=\"shirt-shadow\" d=\"M91 178 C103 194 137 194 149 178 L149 189 C137 203 103 203 91 189 Z\" fill=\"#c23a3f\"/>\n          <g transform=\"translate(120 84) scale(1.06) translate(-120 -84)\">\n          <ellipse class=\"skin-fill\" cx=\"68\" cy=\"112\" rx=\"10\" ry=\"14\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-fill\" cx=\"172\" cy=\"112\" rx=\"10\" ry=\"14\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-shadow\" cx=\"69\" cy=\"113\" rx=\"4.5\" ry=\"7.5\" fill=\"#d9b84f\"/>\n          <ellipse class=\"skin-shadow\" cx=\"171\" cy=\"113\" rx=\"4.5\" ry=\"7.5\" fill=\"#d9b84f\"/>\n          <path class=\"skin-fill\" d=\"M120 30 C145 30 163 43 168 63 C170 82 170 104 169 122 Q168 130 164 136 L147 163 Q143 170 135 172 L105 172 Q97 170 93 163 L76 136 Q72 130 71 122 C70 104 70 82 72 63 C77 43 95 30 120 30 Z\" fill=\"#f7d56a\"/>\n          <ellipse class=\"bald-shine\" cx=\"93\" cy=\"57\" rx=\"19\" ry=\"10\" fill=\"#ffffff\" opacity=\"0.20\" transform=\"rotate(-24 93 57)\"/>\n          </g>", "adult-female": "<path class=\"shirt-fill\" d=\"M30 240 C32 212 52 194 86 185 C92 183.5 96 182.6 100 182 L120 205 L140 182 C144 182.6 148 183.5 154 185 C188 194 208 212 210 240 Z\" fill=\"#e5484d\"/>\n          <path class=\"dv-neck skin-shadow\" d=\"M104 134 L104 180 L100 182 L120 205 L140 182 L136 180 L136 134 C129 147 111 147 104 134 Z\" fill=\"#d9b84f\"/>\n          <path class=\"shirt-shadow\" d=\"M100 182 L120 205 L140 182 L143 190 L120 214 L97 190 Z\" fill=\"#c23a3f\"/>\n          <g transform=\"translate(120 90) scale(1.08) translate(-120 -90)\">\n          <ellipse class=\"skin-fill\" cx=\"69\" cy=\"112\" rx=\"10\" ry=\"14\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-fill\" cx=\"171\" cy=\"112\" rx=\"10\" ry=\"14\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-shadow\" cx=\"70\" cy=\"113\" rx=\"4.5\" ry=\"7.5\" fill=\"#d9b84f\"/>\n          <ellipse class=\"skin-shadow\" cx=\"170\" cy=\"113\" rx=\"4.5\" ry=\"7.5\" fill=\"#d9b84f\"/>\n          <path class=\"skin-fill\" d=\"M120 32 C148 32 169 52 172 82 C173 92 172 102 170 112 C167 126 161 140 153 151 C145 160 137 167 128 171.5 Q120 175 112 171.5 C103 167 95 160 87 151 C79 140 73 126 70 112 C68 102 67 92 68 82 C71 52 92 32 120 32 Z\" fill=\"#f7d56a\"/>\n          <ellipse class=\"bald-shine\" cx=\"95\" cy=\"58\" rx=\"18\" ry=\"10\" fill=\"#ffffff\" opacity=\"0.20\" transform=\"rotate(-24 95 58)\"/>\n          </g>", "child-male": "<path class=\"shirt-fill\" d=\"M44 240 C46 212 64 196 94 188 C108 185 132 185 146 188 C176 196 194 212 196 240 Z\" fill=\"#e5484d\"/>\n          <path class=\"dv-neck skin-shadow\" d=\"M103 140 L103 186 C103 196 137 196 137 186 L137 140 C129 154 111 154 103 140 Z\" fill=\"#d9b84f\"/>\n          <path class=\"shirt-shadow\" d=\"M96 186 C107 200 133 200 144 186 L144 195 C133 207 107 207 96 195 Z\" fill=\"#c23a3f\"/>\n          <g transform=\"translate(120 104) scale(0.8333) translate(-120 -104)\">\n          <ellipse class=\"skin-fill\" cx=\"52\" cy=\"112\" rx=\"12\" ry=\"16\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-fill\" cx=\"188\" cy=\"112\" rx=\"12\" ry=\"16\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-shadow\" cx=\"53\" cy=\"113\" rx=\"6\" ry=\"9\" fill=\"#d9b84f\"/>\n          <ellipse class=\"skin-shadow\" cx=\"187\" cy=\"113\" rx=\"6\" ry=\"9\" fill=\"#d9b84f\"/>\n          <path class=\"skin-fill\" d=\"M120 22 C155 22 182 48 185 84 C187 107 183 128 175 146 Q172 151 168 154 C159 161 151 167 143 171.5 Q137 177 130 177 L110 177 Q103 177 97 171.5 C89 167 81 161 72 154 Q68 151 65 146 C57 128 53 107 55 84 C58 48 85 22 120 22 Z\" fill=\"#f7d56a\"/>\n          <ellipse class=\"bald-shine\" cx=\"88\" cy=\"48\" rx=\"22\" ry=\"11\" fill=\"#ffffff\" opacity=\"0.20\" transform=\"rotate(-24 88 48)\"/>\n          </g>", "child-female": "<path class=\"shirt-fill\" d=\"M50 240 C52 210 68 195 96 188 C98 187.6 100 187.3 102 187 L120 206 L138 187 C140 187.3 142 187.6 144 188 C172 195 188 210 190 240 Z\" fill=\"#e5484d\"/>\n          <path class=\"dv-neck skin-shadow\" d=\"M105 140 L105 185 L102 187 L120 206 L138 187 L135 185 L135 140 C128 153 112 153 105 140 Z\" fill=\"#d9b84f\"/>\n          <path class=\"shirt-shadow\" d=\"M102 187 L120 206 L138 187 L141 195 L120 214 L99 195 Z\" fill=\"#c23a3f\"/>\n          <g transform=\"translate(120 104) scale(0.8871) translate(-120 -104)\">\n          <ellipse class=\"skin-fill\" cx=\"56\" cy=\"112\" rx=\"11\" ry=\"15\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-fill\" cx=\"184\" cy=\"112\" rx=\"11\" ry=\"15\" fill=\"#f7d56a\"/>\n          <ellipse class=\"skin-shadow\" cx=\"57\" cy=\"113\" rx=\"5.5\" ry=\"8.5\" fill=\"#d9b84f\"/>\n          <ellipse class=\"skin-shadow\" cx=\"183\" cy=\"113\" rx=\"5.5\" ry=\"8.5\" fill=\"#d9b84f\"/>\n          <path class=\"skin-fill\" d=\"M120 24 C152 24 178 50 181 85 C183 107 178 127 165 145 C155 160 142 170 129 173.5 Q120 177 111 173.5 C98 170 85 160 75 145 C62 127 57 107 59 85 C62 50 88 24 120 24 Z\" fill=\"#f7d56a\"/>\n          <ellipse class=\"bald-shine\" cx=\"90\" cy=\"50\" rx=\"21\" ry=\"11\" fill=\"#ffffff\" opacity=\"0.20\" transform=\"rotate(-24 90 50)\"/>\n          </g>"};
+const FACE="<g class=\"dv-brows\" fill=\"none\" stroke=\"#2a1a10\" stroke-width=\"5\" stroke-linecap=\"round\">\n          <path class=\"dv-brow-l\" d=\"M85 87 Q97 80 109 86\"/>\n          <path class=\"dv-brow-r\" d=\"M131 86 Q143 80 155 87\"/>\n        </g>\n        <path class=\"dv-nose\" d=\"M121 111 Q127 120 119 125\" fill=\"none\" stroke=\"#b98a2e\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n        <g class=\"dv-glance\">\n          <g class=\"dv-eyelids-l\" opacity=\"0\" stroke=\"#2a1a10\" stroke-width=\"4.5\" stroke-linecap=\"round\">\n            <line x1=\"99.25\" y1=\"99\" x2=\"109.25\" y2=\"99\"/>\n            <line x1=\"145.25\" y1=\"99\" x2=\"155.25\" y2=\"99\"/>\n          </g>\n          <g class=\"dv-eyelids-r\" opacity=\"0\" stroke=\"#2a1a10\" stroke-width=\"4.5\" stroke-linecap=\"round\">\n            <line x1=\"84.75\" y1=\"99\" x2=\"94.75\" y2=\"99\"/>\n            <line x1=\"130.75\" y1=\"99\" x2=\"140.75\" y2=\"99\"/>\n          </g>\n          <g class=\"dv-blink\" style=\"transform-box:fill-box;transform-origin:center\" fill=\"#2a1a10\">\n            <circle cx=\"97\" cy=\"104\" r=\"6.5\"/>\n            <circle cx=\"143\" cy=\"104\" r=\"6.5\"/>\n          </g>\n        </g>\n        <g class=\"dv-liner\" fill=\"none\" stroke=\"#2a1a10\" stroke-linecap=\"round\" style=\"visibility:hidden\">\n          <path d=\"M103.8 98.6 C101.0 97.7 93.0 97.7 90.4 98.5 C88.8 97.2 87.0 96.3 85.3 96.0\" stroke-width=\"2.2\"/>\n          <path d=\"M136.2 98.6 C139.0 97.7 147.0 97.7 149.6 98.5 C151.2 97.2 153.0 96.3 154.7 96.0\" stroke-width=\"2.2\"/>\n          <g stroke-width=\"1.9\">\n            <path d=\"M86.2 97.8 L82.6 99.7\"/>\n            <path d=\"M84.4 96.9 L81.0 97.7\"/>\n            <path d=\"M153.8 97.8 L157.4 99.7\"/>\n            <path d=\"M155.6 96.9 L159.0 97.7\"/>\n          </g>\n        </g>\n        <g fill=\"none\" stroke=\"#2a1a10\" stroke-width=\"5.5\" stroke-linecap=\"round\">\n          <path class=\"dv-mouth-l\" d=\"M100 136 Q110 144 120 144\"/>\n          <path class=\"dv-mouth-r\" d=\"M120 144 Q130 144 140 136\"/>\n        </g>";
+function hairLayers(state){
+    var m = HAIR_METRICS;
+    var cx = 120, L = cx - m.hw, R = cx + m.hw, top = m.top;
+    var color = HAIR_COLORS[state.hairColor];
+    var edge = lum(color) < 0.16 ? shade(color, 0.30) : shade(color, -0.26);
+    var detail = lum(color) < 0.16 ? shade(color, 0.38) : shade(color, -0.30);
+    var fill = 'fill="' + color + '" stroke="' + edge + '" stroke-width="2.5" stroke-linejoin="round"';
+    var line = 'fill="none" stroke="' + detail + '" stroke-linecap="round"';
+    function cap(o, topOff, sideY, hairCenterY, hairSideY, flat){
+      var ty = top - topOff;
+      var d = "M" + num(L - o) + " " + sideY +
+        "C" + num(L - o) + " " + num(top + 32) + " " + num(cx - m.hw * (flat ? 0.86 : 0.72)) + " " + num(ty + (flat ? 3 : 0)) + " " + cx + " " + num(ty) +
+        "C" + num(cx + m.hw * (flat ? 0.86 : 0.72)) + " " + num(ty + (flat ? 3 : 0)) + " " + num(R + o) + " " + num(top + 32) + " " + num(R + o) + " " + sideY +
+        "C" + num(R - 6) + " " + num(hairSideY) + " " + num(cx + m.hw * 0.5) + " " + num(hairCenterY + 4) + " " + cx + " " + num(hairCenterY) +
+        "C" + num(cx - m.hw * 0.5) + " " + num(hairCenterY + 4) + " " + num(L + 6) + " " + num(hairSideY) + " " + num(L - o) + " " + sideY + "Z";
+      return '<path d="' + d + '" ' + fill + '/>';
+    }
+    var back = "", front = "";
+    var skin = SKIN_TONES[state.tone];
+    function partLine(x, y, len){
+      var d = "M" + num(x) + " " + num(y + 4) +
+        "C" + num(x - 1.5) + " " + num(y - len * 0.4) + " " +
+              num(x - 3) + " " + num(y - len * 0.75) + " " +
+              num(x - 4) + " " + num(y - len);
+      return '<path d="' + d + '" fill="none" stroke="' + detail + '" stroke-width="7.5" stroke-linecap="round" opacity="0.22"/>' +
+             '<path d="' + d + '" fill="none" stroke="' + skin + '" stroke-width="5" stroke-linecap="round"/>';
+    }
+    function shortHair(){
+      var hy = top + 32;          
+      var sideY = 105;             
+      var px = cx - m.hw * 0.46;                 
+      var o = 4;
+      var d = "M" + num(L + 1) + " " + sideY +
+        "C" + num(L - o) + " " + num(sideY - 24) + " " + num(L - o + 2) + " " + num(top + 32) + " " + num(cx - m.hw * 0.68) + " " + num(top + 5) +
+        "C" + num(cx - m.hw * 0.36) + " " + num(top - 6) + " " + num(cx + m.hw * 0.32) + " " + num(top - 7) + " " + num(cx + m.hw * 0.7) + " " + num(top + 4) +
+        "C" + num(R + o - 2) + " " + num(top + 28) + " " + num(R + o) + " " + num(sideY - 26) + " " + num(R - 1) + " " + sideY +
+        "C" + num(R - 7) + " " + num(sideY - 12) + " " + num(R - 11) + " " + num(hy + 15) + " " + num(R - 16) + " " + num(hy + 10) +
+        "C" + num(cx + m.hw * 0.44) + " " + num(hy + 1) + " " + num(cx + m.hw * 0.06) + " " + num(hy - 3) + " " + num(px + 8) + " " + num(hy - 4) +
+        "Q" + num(px) + " " + num(hy - 10) + " " + num(px - 5) + " " + num(hy - 1) +
+        "C" + num(px - 13) + " " + num(hy + 5) + " " + num(L + 22) + " " + num(hy + 9) + " " + num(L + 15) + " " + num(hy + 11) +
+        "C" + num(L + 8) + " " + num(hy + 19) + " " + num(L + 4) + " " + num(sideY - 13) + " " + num(L + 1) + " " + sideY + "Z";
+      var strands =
+        '<path d="M' + num(px + 10) + ' ' + num(hy - 13) + 'C' + num(cx + 2) + ' ' + num(hy - 17) + ' ' + num(cx + m.hw * 0.42) + ' ' + num(hy - 11) + ' ' + num(R - 24) + ' ' + num(hy - 1) + '" ' + line + ' stroke-width="3" opacity="0.32"/>' +
+        '<path d="M' + num(px + 16) + ' ' + num(hy - 23) + 'C' + num(cx + 8) + ' ' + num(hy - 27) + ' ' + num(cx + m.hw * 0.44) + ' ' + num(hy - 21) + ' ' + num(R - 30) + ' ' + num(hy - 12) + '" ' + line + ' stroke-width="3" opacity="0.26"/>' +
+        '<path d="M' + num(px - 6) + ' ' + num(hy - 6) + 'C' + num(px - 16) + ' ' + num(hy - 1) + ' ' + num(L + 20) + ' ' + num(hy + 4) + ' ' + num(L + 13) + ' ' + num(hy + 7) + '" ' + line + ' stroke-width="3" opacity="0.3"/>';
+      return '<path d="' + d + '" ' + fill + '/>' + strands + partLine(px + 1, hy - 13, 10);
+    }
+    function wavyHair(){
+      var crown = top - 22;       
+      var flickY = 165;            
+      function panel(side){
+        var ex = side < 0 ? L : R;
+        var outer = ex + side * 18;
+        var tipX = ex + side * 26;
+        var innerX = ex - side * 12;
+        var d = "M" + num(ex + side * 6) + " 62" +
+          "C" + num(outer + side * 3) + " 90 " + num(outer) + " 120 " + num(outer - side * 2) + " 142" +
+          "C" + num(outer - side) + " 152 " + num(tipX - side * 5) + " 158 " + num(tipX) + " " + flickY +
+          "Q" + num(ex + side * 5) + " " + num(flickY + 2) + " " + num(ex - side * 7) + " " + num(flickY - 13) +
+          "C" + num(innerX) + " 136 " + num(innerX) + " 108 " + num(ex - side * 8) + " 80" +
+          "Q" + num(ex - side * 2) + " 62 " + num(ex + side * 6) + " 62Z";
+        return '<path d="' + d + '" ' + fill + '/>';
+      }
+      var d = "M" + num(L - 15) + " 101" +
+        "C" + num(L - 23) + " 78 " + num(L - 21) + " 48 " + num(L - 7) + " 31" +
+        "C" + num(L + 1) + " 22 " + num(cx - 46) + " " + num(crown + 15) + " " + num(cx - 38) + " " + num(crown + 14) +
+        "C" + num(cx - 46) + " " + num(crown + 11) + " " + num(cx - 49) + " " + num(crown + 5) + " " + num(cx - 46) + " " + num(crown) +
+        "C" + num(cx - 39) + " " + num(crown + 2) + " " + num(cx - 31) + " " + num(crown + 4) + " " + num(cx - 23) + " " + num(crown + 4) +
+        "C" + num(cx - 2) + " " + num(crown - 5) + " " + num(cx + 28) + " " + num(crown - 3) + " " + num(cx + m.hw * 0.8) + " " + num(crown + 15) +
+        "C" + num(R + 14) + " " + num(crown + 36) + " " + num(R + 15) + " 78 " + num(R + 9) + " 104" +
+        "C" + num(R + 3) + " 90 " + num(R - 4) + " 74 " + num(R - 11) + " 66" +
+        "C" + num(cx + 24) + " 52 " + num(cx + 2) + " 53 " + num(cx - 18) + " 60" +
+        "C" + num(cx - 38) + " 68 " + num(L + 16) + " 80 " + num(L + 6) + " 92" +
+        "C" + num(L - 5) + " 100 " + num(L - 11) + " 102 " + num(L - 15) + " 101Z";
+      function groove(path){
+        return '<path d="' + path + '" ' + line + ' stroke-width="7" opacity="0.15"/>' +
+               '<path d="' + path + '" ' + line + ' stroke-width="3.2" opacity="0.34"/>';
+      }
+      var grooves =
+        groove("M" + num(L + 5) + " 77C" + num(cx - 34) + " 63 " + num(cx - 4) + " 44 " + num(cx + 38) + " 39") +
+        groove("M" + num(cx - 26) + " " + num(crown + 19) +
+               "C" + num(cx + 2) + " " + num(crown + 9) + " " + num(cx + 36) + " " + num(crown + 13) + " " + num(R - 20) + " 40");
+      return {
+        back: panel(-1) + panel(1),
+        front: '<path d="' + d + '" ' + fill + '/>' + grooves
+      };
+    }
+    function longHair(){
+      var bottom = 186;
+      var partX = cx + m.hw * 0.52, partY = top + 27;
+      function panel(side){
+        var ix = function(half){ return cx + side * half; };
+        var d = "M" + num(ix(m.hw - 14)) + " 58" +
+          "C" + num(ix(m.hw + 8)) + " 56 " + num(ix(m.hw + 14)) + " 66 " + num(ix(m.hw + 15)) + " 92" +
+          "L" + num(ix(m.hw + 16)) + " " + num(bottom - 7) +
+          "Q" + num(ix(m.hw + 16)) + " " + bottom + " " + num(ix(m.hw + 9)) + " " + bottom +
+          "L" + num(ix(25)) + " " + bottom +
+          "Q" + num(ix(21)) + " " + bottom + " " + num(ix(21)) + " " + num(bottom - 9) +
+          "C" + num(ix(22)) + " 168 " + num(ix(27)) + " 158 " + num(ix(m.hw - 20)) + " 148" +
+          "C" + num(ix(m.hw - 13)) + " 132 " + num(ix(m.hw - 13)) + " 104 " + num(ix(m.hw - 14)) + " 58Z";
+        var shadeBand = "M" + num(ix(m.hw - 14)) + " 70" +
+          "C" + num(ix(m.hw - 13)) + " 104 " + num(ix(m.hw - 13)) + " 132 " + num(ix(m.hw - 20)) + " 148" +
+          "C" + num(ix(27)) + " 158 " + num(ix(22)) + " 168 " + num(ix(21)) + " " + num(bottom - 9) +
+          "L" + num(ix(21)) + " " + bottom + "L" + num(ix(34)) + " " + bottom +
+          "C" + num(ix(36)) + " 162 " + num(ix(m.hw - 4)) + " 148 " + num(ix(m.hw + 1)) + " 128" +
+          "C" + num(ix(m.hw + 2)) + " 104 " + num(ix(m.hw + 1)) + " 84 " + num(ix(m.hw - 2)) + " 70Z";
+        var strand = '<path d="M' + num(ix(m.hw + 8)) + ' 102L' + num(ix(m.hw + 9)) + ' ' + num(bottom - 14) + '" ' + line + ' stroke-width="3" opacity="0.22"/>';
+        return '<path d="' + d + '" ' + fill + '/>' +
+          '<path d="' + shadeBand + '" fill="' + detail + '" opacity="0.15"/>' + strand;
+      }
+      var dome = "M" + num(L - 15) + " 92" +
+        "C" + num(L - 16) + " 60 " + num(cx - m.hw * 0.8) + " " + num(top - 3) + " " + num(cx - m.hw * 0.3) + " " + num(top - 9) +
+        "C" + num(cx + m.hw * 0.25) + " " + num(top - 11) + " " + num(cx + m.hw * 0.85) + " " + num(top + 2) + " " + num(R + 13) + " " + num(top + 34) +
+        "C" + num(R + 15) + " 74 " + num(R + 14) + " 84 " + num(R + 14) + " 92" +
+        "C" + num(R + 4) + " 88 " + num(R - 4) + " 80 " + num(partX + 9) + " " + num(partY + 7) +
+        "Q" + num(partX) + " " + num(partY + 9) + " " + num(partX - 4) + " " + num(partY + 2) +
+        "C" + num(cx + 14) + " " + num(top + 33) + " " + num(cx - m.hw * 0.3) + " " + num(top + 44) + " " + num(L + 14) + " " + num(top + 52) +
+        "C" + num(L + 4) + " " + num(top + 58) + " " + num(L - 10) + " 88 " + num(L - 15) + " 92Z";
+      var grooves =
+        '<path d="M' + num(partX - 12) + ' ' + num(partY - 6) + 'C' + num(cx) + ' ' + num(top + 16) + ' ' + num(cx - m.hw * 0.5) + ' ' + num(top + 26) + ' ' + num(L + 16) + ' ' + num(top + 42) + '" ' + line + ' stroke-width="3" opacity="0.30"/>' +
+        '<path d="M' + num(partX - 4) + ' ' + num(partY - 16) + 'C' + num(cx + 8) + ' ' + num(top + 4) + ' ' + num(cx - m.hw * 0.42) + ' ' + num(top + 12) + ' ' + num(L + 22) + ' ' + num(top + 28) + '" ' + line + ' stroke-width="3" opacity="0.24"/>';
+      var partD = "M" + num(partX - 1) + " " + num(partY + 4) +
+        "C" + num(partX + 1) + " " + num(partY - 2) + " " + num(partX + 4) + " " + num(top + 22) + " " + num(partX + 6) + " " + num(top + 19);
+      var part = '<path d="' + partD + '" fill="none" stroke="' + detail + '" stroke-width="5" stroke-linecap="round" opacity="0.30"/>' +
+        '<path d="' + partD + '" fill="none" stroke="' + skin + '" stroke-width="2.6" stroke-linecap="round"/>';
+      return {
+        back: panel(-1) + panel(1),
+        front: '<path d="' + dome + '" ' + fill + '/>' + grooves + part
+      };
+    }
+    function curlLargeHair(){
+      var cy = 92, R = m.hw + 29, hairY = 61, iwL = m.hw - 9, tipY = 176;
+      var prof = [[89, iwL], [105, iwL], [121, iwL - 2], [135, iwL - 6],
+                  [146, iwL - 14], [156, 26], [166, 22], [176, 21]];
+      function innerHalfL(y){
+        if (y <= prof[0][0]) return prof[0][1];
+        for (var i = 1; i < prof.length; i++){
+          if (y <= prof[i][0]){
+            var t = (y - prof[i - 1][0]) / (prof[i][0] - prof[i - 1][0]);
+            return prof[i - 1][1] + (prof[i][1] - prof[i - 1][1]) * t;
+          }
+        }
+        return 21;
+      }
+      var pts = [[cx - 21, tipY]];
+      var aL = 112 * Math.PI / 180;
+      var oL = [cx + Math.cos(aL) * R, cy + Math.sin(aL) * R];
+      var oR = [cx - Math.cos(aL) * R, oL[1]];
+      pts.push([(cx - 21 + oL[0]) / 2, Math.max(tipY, oL[1]) + 2]);
+      for (var deg = 112; deg <= 428; deg += 9){
+        var rad = deg * Math.PI / 180, off = (pts.length % 2 ? 1 : -1) * 2.9;
+        pts.push([cx + Math.cos(rad) * (R + off), cy + Math.sin(rad) * (R + off)]);
+      }
+      pts.push([(cx + 21 + oR[0]) / 2, Math.max(tipY, oR[1]) + 2]);
+      pts.push([cx + 21, tipY]);
+      [166, 156, 146, 135, 121, 105, 89].forEach(function(yy, i){
+        pts.push([cx + innerHalfL(yy) + (i % 2 ? 1 : -1) * (yy > 150 ? 0.6 : 1.5), yy]);
+      });
+      for (var i2 = 0; i2 <= 8; i2++){
+        var hx = cx + iwL - i2 * (2 * iwL / 8);
+        pts.push([hx, hairY + 7 * Math.pow(Math.abs(hx - cx) / iwL, 2) + (i2 % 2 ? 1.7 : -1.7)]);
+      }
+      [89, 105, 121, 135, 146, 156, 166].forEach(function(yy, i){
+        pts.push([cx - innerHalfL(yy) + (i % 2 ? -1 : 1) * (yy > 150 ? 0.6 : 1.5), yy]);
+      });
+      var texFront = "", texBack = "", row = 0, x, y;
+      for (y = cy - R + 16; y < 166; y += 14, row++){
+        var dy = y - cy;
+        if (Math.abs(dy) >= R - 8) continue;
+        var half = Math.sqrt(R * R - dy * dy) - 12;
+        for (x = cx - half + (row % 2 ? 8 : 0); x <= cx + half; x += 16){
+          if (y > hairY - 4 && Math.abs(x - cx) < innerHalfL(Math.max(89, y)) + 9) continue;
+          var a0 = ((row * 137 + Math.round(x) * 53) % 360) * Math.PI / 180;
+          var a1 = a0 + Math.PI * 1.5;
+          var arc = '<path d="M' + num(x + Math.cos(a0) * 8) + ' ' + num(y + Math.sin(a0) * 8) +
+            'A8 8 0 1 1 ' + num(x + Math.cos(a1) * 8) + ' ' + num(y + Math.sin(a1) * 8) +
+            '" ' + line + ' stroke-width="3" opacity="0.34"/>';
+          if (y <= 108) texFront += arc; else texBack += arc;
+        }
+      }
+      var capProf = [[89, iwL], [105, iwL], [115, iwL], [121, iwL + 1],
+                     [126, iwL + 4], [130, iwL + 7]];
+      var capPts = [];
+      capProf.slice().reverse().forEach(function(p, i){
+        capPts.push([cx - p[1] + (i % 2 ? -1 : 1) * 1.2, p[0]]);
+      });
+      for (var i3 = 0; i3 <= 8; i3++){
+        var hx2 = cx - iwL + i3 * (2 * iwL / 8);
+        capPts.push([hx2, hairY + 7 * Math.pow(Math.abs(hx2 - cx) / iwL, 2) + (i3 % 2 ? -1.7 : 1.7)]);
+      }
+      capProf.forEach(function(p, i){
+        capPts.push([cx + p[1] + (i % 2 ? 1 : -1) * 1.2, p[0]]);
+      });
+      function outerPt(deg){
+        var k = Math.round((deg - 112) / 9);
+        var rad2 = deg * Math.PI / 180, off2 = (k % 2 ? 1 : -1) * 2.9;
+        return [cx + Math.cos(rad2) * (R + off2), cy + Math.sin(rad2) * (R + off2)];
+      }
+      var oEndR = outerPt(391), oEndL = outerPt(148);
+      [0.33, 0.66].forEach(function(t, i){
+        capPts.push([cx + (iwL + 7) + (oEndR[0] - (cx + iwL + 7)) * t,
+                     130 + (oEndR[1] - 130) * t + (i % 2 ? -1.6 : 2.2)]);
+      });
+      for (var deg2 = 391; deg2 >= 148; deg2 -= 9) capPts.push(outerPt(deg2));
+      [0.34, 0.67].forEach(function(t, i){
+        capPts.push([oEndL[0] + ((cx - iwL - 7) - oEndL[0]) * t,
+                     oEndL[1] + (130 - oEndL[1]) * t + (i % 2 ? -1.6 : 2.2)]);
+      });
+      function neckLobe(side){
+        var lp = [[cx + side * 12, 138], [cx + side * 30, 143], [cx + side * 39, 154],
+                  [cx + side * 38, 165], [cx + side * 30, 173], [cx + side * 19, 177],
+                  [cx + side * 13, 168]];
+        return '<path d="' + smoothClosed(lp) + '" ' + fill + '/>';
+      }
+      return {
+        back: '<path d="' + smoothClosed(pts) + '" ' + fill + '/>' + texBack +
+              neckLobe(-1) + neckLobe(1),
+        front: '<path d="' + smoothClosed(capPts) + '" ' + fill + '/>' + texFront
+      };
+    }
+    function curlHair(size){
+      if (size === "l") return curlLargeHair();
+      var P = {
+        s: { out:5,            topOff:8,            bottom:100, iw:m.hw - 9,  hairY:62, amp:3,   arcR:6 },
+        m: { out:13, topOff:16, bottom:126, iw:m.hw - 11, hairY:59, amp:3.8, arcR:7 }
+      }[size];
+      var rx = m.hw + P.out, topY = top - P.topOff, hairY = P.hairY;
+      var shoulderY = top + 34, arcRy = shoulderY - topY;
+      var pts = [], x, y, a;
+      function sc(scale){ return (pts.length % 2 ? 1 : -1) * P.amp * scale; }
+      function taper(yy){
+        var d = P.bottom - yy;
+        return d < 16 ? (16 - d) * 0.32 : 0;
+      }
+      function innerHalf(yy){ return P.iw; }
+      for (y = P.bottom; y > shoulderY + 6; y -= 11)
+        pts.push([cx - rx + taper(y) + sc(0.55), y]);
+      for (a = 180; a >= 0; a -= 10){
+        var rad = a * Math.PI / 180, off = sc(0.55);
+        pts.push([cx + Math.cos(rad) * (rx + off), shoulderY - Math.sin(rad) * (arcRy + off * 0.7)]);
+      }
+      for (y = shoulderY + 11; y < P.bottom; y += 11)
+        pts.push([cx + rx - taper(y) + sc(0.55), y]);
+      pts.push([cx + rx - taper(P.bottom), P.bottom]);
+      var ibY = size === "s" ? hairY + 24 : P.bottom - 14;
+      var ibX = cx + innerHalf(ibY) + (size === "s" ? 0 : 3);
+      var steps = Math.max(2, Math.round((cx + rx - taper(P.bottom) - ibX) / 13));
+      for (var i = 1; i <= steps; i++)
+        pts.push([cx + rx - taper(P.bottom) + (ibX - (cx + rx - taper(P.bottom))) * i / steps,
+                  P.bottom + (ibY - P.bottom) * i / steps + (i < steps ? sc(0.4) : 0)]);
+      for (y = ibY - 12; y > hairY + 16; y -= 12)
+        pts.push([cx + innerHalf(y) + sc(0.45), y]);
+      for (x = cx + P.iw; x >= cx - P.iw; x -= 12)
+        pts.push([x, hairY + 7 * Math.pow(Math.abs(x - cx) / P.iw, 2) + sc(0.55)]);
+      for (y = hairY + 24; y < ibY; y += 12)
+        pts.push([cx - innerHalf(y) + sc(0.45), y]);
+      for (i = 1; i < steps; i++)
+        pts.push([cx - innerHalf(ibY) - (size === "s" ? 0 : 3) + ((cx - rx + taper(P.bottom)) - (cx - innerHalf(ibY) - (size === "s" ? 0 : 3))) * i / steps,
+                  ibY + (P.bottom - ibY) * i / steps + sc(0.4)]);
+      var tex = "", row = 0;
+      for (y = topY + 16; y < P.bottom - 9; y += 15, row++){
+        var half = y < shoulderY
+          ? rx * Math.sqrt(Math.max(0, 1 - Math.pow((shoulderY - y) / arcRy, 2)))
+          : rx;
+        half -= 11 + taper(y) * 0.8;
+        for (x = cx - half + (row % 2 ? 8 : 0); x <= cx + half; x += 17){
+          if (y > hairY - 4 && Math.abs(x - cx) < P.iw + 8) continue;
+          if (y > P.bottom - 24 && Math.abs(x - cx) > rx - 26) continue;
+          var a0 = ((row * 137 + Math.round(x) * 53) % 360) * Math.PI / 180;
+          var a1 = a0 + Math.PI * 1.5;
+          tex += '<path d="M' + num(x + Math.cos(a0) * P.arcR) + ' ' + num(y + Math.sin(a0) * P.arcR) +
+            'A' + P.arcR + ' ' + P.arcR + ' 0 1 1 ' +
+            num(x + Math.cos(a1) * P.arcR) + ' ' + num(y + Math.sin(a1) * P.arcR) +
+            '" ' + line + ' stroke-width="3" opacity="0.34"/>';
+        }
+      }
+      return { back:"", front:'<path d="' + smoothClosed(pts) + '" ' + fill + '/>' + tex };
+    }
+    function crewHair(){
+      var tipY = 114;                  
+      var d = "M" + num(L + 4) + " " + tipY +
+        "C" + num(L - 1) + " 96 " + num(L - 2) + " 72 " + num(L + 3) + " " + num(top + 26) +
+        "C" + num(cx - m.hw * 0.8) + " " + num(top + 7) + " " + num(cx - m.hw * 0.55) + " " + num(top - 3) + " " + cx + " " + num(top - 3) +
+        "C" + num(cx + m.hw * 0.55) + " " + num(top - 3) + " " + num(cx + m.hw * 0.8) + " " + num(top + 7) + " " + num(R - 3) + " " + num(top + 26) +
+        "C" + num(R + 2) + " 72 " + num(R + 1) + " 96 " + num(R - 4) + " " + tipY +
+        "C" + num(R - 7) + " 96 " + num(R - 8) + " 76 " + num(R - 10) + " 64" +
+        "C" + num(cx + m.hw * 0.45) + " 59 " + num(cx + 17) + " 62 " + cx + " 67" +
+        "C" + num(cx - 17) + " 62 " + num(cx - m.hw * 0.45) + " 59 " + num(L + 10) + " 64" +
+        "C" + num(L + 8) + " 76 " + num(L + 7) + " 96 " + num(L + 4) + " " + tipY + "Z";
+      var shadeLine = '<path d="M' + num(L + 12) + ' 60' +
+        'C' + num(cx - m.hw * 0.45) + ' 55 ' + num(cx - 16) + ' 58 ' + cx + ' 62.5' +
+        'C' + num(cx + 16) + ' 58 ' + num(cx + m.hw * 0.45) + ' 55 ' + num(R - 12) + ' 60" ' +
+        line + ' stroke-width="3.5" opacity="0.7"/>';
+      return '<path d="' + d + '" ' + fill + '/>' + shadeLine;
+    }
+    switch (state.hair){
+      case "bald":
+        break;
+      case "crew":
+        front = crewHair();
+        break;
+      case "short":
+        front = shortHair();
+        break;
+      case "wavy": {
+        var wavy = wavyHair();
+        back = wavy.back;
+        front = wavy.front;
+        break;
+      }
+      case "long": {
+        var long = longHair();
+        back = long.back;
+        front = long.front;
+        break;
+      }
+      case "curl-s":
+      case "curl-m":
+      case "curl-l":
+      case "curl":
+        var curl = curlHair(state.hair === "curl-s" ? "s" :
+                            state.hair === "curl-l" ? "l" : "m");
+        back = curl.back;
+        front = curl.front;
+        break;
+      case "tuft": {
+        function tuftRight(){
+          var tcx = R + 1, pts = [];
+          for (var a = 0; a < 360; a += 24){
+            var rad = a * Math.PI / 180, bump = Math.sin(a * 5 * Math.PI / 180) * 3;
+            var inner = Math.max(0, -Math.cos(rad));
+            pts.push([tcx + Math.cos(rad) * (12.5 + bump - 3 * inner), 85 + Math.sin(rad) * (27 + bump)]);
+          }
+          return '<path d="' + smoothClosed(pts) + '" ' + fill + '/>' +
+            '<path d="M' + num(tcx - 4) + ' 70q5 15 0 32" ' + line + ' stroke-width="3" opacity="0.32"/>';
+        }
+        var tuftBase = tuftRight();
+        front = '<g transform="translate(240 0) scale(-1 1)">' + tuftBase + '</g>' + tuftBase;
+        break;
+      }
+      case "bun": {
+        var bunCy = top - 8;
+        front = '<circle cx="' + cx + '" cy="' + num(bunCy) + '" r="19" ' + fill + '/>' +
+          '<path d="M' + num(cx - 12) + ' ' + num(bunCy + 4) + 'q12 -13 24 0" ' + line + ' stroke-width="3" opacity="0.4"/>' +
+          cap(4, 5, 102, top + 23, top + 38, false) +
+          '<path d="M' + num(L + 14) + ' ' + num(top + 30) + 'Q' + cx + ' ' + num(top + 10) + ' ' + num(R - 14) + ' ' + num(top + 30) + '" ' + line + ' stroke-width="3" opacity="0.3"/>';
+        break;
+      }
+      case "space-buns": {
+        var brx = 20, bry = 49, bx = m.hw + 13, bcy = 98;
+        function bunSide(side){
+          var bcx = cx + side * bx;
+          return '<ellipse cx="' + num(bcx) + '" cy="' + bcy + '" rx="' + brx + '" ry="' + bry + '" ' + fill + '/>' +
+            '<ellipse cx="' + num(bcx) + '" cy="' + bcy + '" rx="' + num(brx * 0.62) + '" ry="' + num(bry * 0.62) + '" ' + line + ' stroke-width="3" opacity="0.4"/>' +
+            '<ellipse cx="' + num(bcx) + '" cy="' + bcy + '" rx="' + num(brx * 0.3) + '" ry="' + num(bry * 0.3) + '" ' + line + ' stroke-width="3" opacity="0.4"/>';
+        }
+        var partCap = '<path d="M' + num(L - 4) + ' 98' +
+          'C' + num(L - 4) + ' ' + num(top + 30) + ' ' + num(cx - m.hw * 0.72) + ' ' + num(top - 5) + ' ' + cx + ' ' + num(top - 5) +
+          'C' + num(cx + m.hw * 0.72) + ' ' + num(top - 5) + ' ' + num(R + 4) + ' ' + num(top + 30) + ' ' + num(R + 4) + ' 98' +
+          'C' + num(R - 6) + ' ' + num(top + 42) + ' ' + num(cx + m.hw * 0.42) + ' ' + num(top + 34) + ' ' + num(cx + 9) + ' ' + num(top + 27) +
+          'Q' + cx + ' ' + num(top + 16) + ' ' + num(cx - 9) + ' ' + num(top + 27) +
+          'C' + num(cx - m.hw * 0.42) + ' ' + num(top + 34) + ' ' + num(L + 6) + ' ' + num(top + 42) + ' ' + num(L - 4) + ' 98Z" ' + fill + '/>';
+        var sweeps =
+          '<path d="M' + num(cx - 5) + ' 58C' + num(cx - 20) + ' 48 ' + num(cx - 42) + ' 51 ' + num(cx - 57) + ' 68" ' + line + ' stroke-width="3" opacity="0.32"/>' +
+          '<path d="M' + num(cx + 5) + ' 58C' + num(cx + 20) + ' 48 ' + num(cx + 42) + ' 51 ' + num(cx + 57) + ' 68" ' + line + ' stroke-width="3" opacity="0.32"/>';
+        var centrePart =
+          '<path d="M' + cx + ' 53L' + cx + ' 30" fill="none" stroke="' + detail + '" stroke-width="7" stroke-linecap="round" opacity="0.22"/>' +
+          '<path d="M' + cx + ' 53L' + cx + ' 30" fill="none" stroke="' + skin + '" stroke-width="4.5" stroke-linecap="round"/>';
+        front = partCap + sweeps + centrePart + bunSide(-1) + bunSide(1);
+        break;
+      }
+    }
+    return { back:back, front:front };
+  }
+function beardLayer(state){
+    if (state.age!=="adult"||state.style!=="male"||state.beard==="none") return "";
+    var color = HAIR_COLORS[state.hairColor];
+    var edge = lum(color) < 0.16 ? shade(color, 0.30) : shade(color, -0.26);
+    var detail = lum(color) < 0.16 ? shade(color, 0.38) : shade(color, -0.30);
+    var fill = 'fill="' + color + '" stroke="' + edge + '" stroke-width="2.5" stroke-linejoin="round"';
+    var line = 'fill="none" stroke="' + detail + '" stroke-linecap="round"';
+    function strands(list, width, opacity){
+      return list.map(function(d){
+        return '<path d="' + d + '" ' + line + ' stroke-width="' + width + '" opacity="' + opacity + '"/>';
+      }).join("");
+    }
+    function classicMoustache(){
+      var d = "M120 126.8" +
+        "C113 123.8 104 123.2 96 125.2C90 126.7 86.5 129.5 85 134" +
+        "C90 131.8 96 130.2 104 129.8C111 129.5 116 129.8 120 130.6" +
+        "C124 129.8 129 129.5 136 129.8C144 130.2 150 131.8 155 134" +
+        "C153.5 129.5 150 126.7 144 125.2C136 123.2 127 123.8 120 126.8Z";
+      return '<path d="' + d + '" ' + fill + '/>' +
+        strands(["M100 127.6Q108 126.4 115 128.2", "M140 127.6Q132 126.4 125 128.2"], 2.6, 0.3);
+    }
+    function walrusMoustache(){
+      var d = "M120 126.5" +
+        "C127 120.5 140 118.5 150 122C158.5 125 162.5 131 161 137.5" +
+        "L155 133L150 137.5L145 132.8L141 132.5L135 136L130.5 132.5" +
+        "L126 136.5L120 133" +
+        "L114 136.5L109.5 132.5L105 136L99 132.5L95 132.8L90 137.5" +
+        "L85 133L79 137.5" +
+        "C77.5 131 81.5 125 90 122" +
+        "C100 118.5 113 120.5 120 126.5Z";
+      return '<path d="' + d + '" ' + fill + '/>' +
+        strands(["M128 126Q140 123 150 129", "M112 126Q100 123 90 129",
+                 "M131 130.5Q141 129 149 134.5", "M109 130.5Q99 129 91 134.5"], 2.6, 0.3);
+    }
+    function handlebarMoustache(){
+      var d = "M120 125.6" +
+        "C123 122.8 125.5 121.2 128.5 120.9" +
+        "C133 120.5 138 121.4 142 122.4" +
+        "C147 123.6 151 124.2 154 124.2" +
+        "C157.5 123.4 159.2 121.4 159.2 118.8" +
+        "C159.2 116.9 158.2 115.8 156.9 115.9" +
+        "C155.8 116 155.4 116.6 155.9 117.4" +
+        "Q154.8 119.6 152.2 118.8Q150.2 118 150.5 116" +
+        "C151 113.5 153.5 111 156.5 110" +
+        "C160 108.9 163.5 110.8 165.2 114.5" +
+        "C166.8 118 166.5 122 164.8 125.2" +
+        "C162.8 128.8 159 131 154.9 131.5" +
+        "C151 132 148 132.1 145.8 132" +
+        "C142 131.8 139 131.4 136.5 131.2" +
+        "C133 131 128 130.9 124 131.1" +
+        "C122 131.2 120.8 131.3 120 130.7" +
+        "C119.2 131.3 118 131.2 116 131.1" +
+        "C112 130.9 107 131 103.5 131.2" +
+        "C101 131.4 98 131.8 94.2 132" +
+        "C92 132.1 89 132 85.1 131.5" +
+        "C81 131 77.2 128.8 75.2 125.2" +
+        "C73.5 122 73.2 118 74.8 114.5" +
+        "C76.5 110.8 80 108.9 83.5 110" +
+        "C86.5 111 89 113.5 89.5 116" +
+        "Q89.8 118 87.8 118.8Q85.2 119.6 84.1 117.4" +
+        "C84.6 116.6 84.2 116 83.1 115.9" +
+        "C81.8 115.8 80.8 116.9 80.8 118.8" +
+        "C80.8 121.4 82.5 123.4 86 124.2" +
+        "C89 124.2 93 123.6 98 122.4" +
+        "C102 121.4 107 120.5 111.5 120.9" +
+        "C114.5 121.2 117 122.8 120 125.6Z";
+      return '<path d="' + d + '" ' + fill + '/>' +
+        strands(["M127 125.8Q139 124.8 150 127.2",
+                 "M113 125.8Q101 124.8 90 127.2",
+                 "M157.5 125.5Q161.5 121.5 160.5 116.5",
+                 "M82.5 125.5Q78.5 121.5 79.5 116.5"], 2.6, 0.3);
+    }
+    if ((state.beard==="walrus"||state.beard==="moustache")) return walrusMoustache();
+    if (state.beard === "handlebar") return handlebarMoustache();
+    if (state.beard === "goatee"){
+      var patch = "M109 158Q109 154 115 153.5L125 153.5Q131 154 131 158" +
+        "C132 166 130 174 126 178Q120 180.5 114 178C110 174 108 166 109 158Z";
+      return classicMoustache() + '<path d="' + patch + '" ' + fill + '/>' +
+        strands(["M114 159C113.5 165 114 171 116 176",
+                 "M120 159L120 177",
+                 "M126 159C126.5 165 126 171 124 176"], 3, 0.28);
+    }
+    var cheekTop = "C169 111 162 117.5 154 120.5" +
+      "C146 122.5 136 121.8 128 123.2Q120 127.2 112 123.2" +
+      "C104 121.8 94 122.5 86 120.5C78 117.5 71 111 67 104Z";
+    var mouthWindow = "M92.5 140C92.5 132.5 99 129.3 108 129.8" +
+      "Q120 131.3 132 129.8C141 129.3 147.5 132.5 147.5 140" +
+      "C147.5 147 140 152.5 120 152.5C100 152.5 92.5 147 92.5 140Z";
+    var jawStrands = ["M74 138C74 152 80 164 90 172",
+                      "M166 138C166 152 160 164 150 172"];
+    if (state.beard === "full"){
+      var full = "M67 104C65.5 116 63.5 128 63.5 140" +
+        "C63.5 154 67 166 76 174C84 181 94 185 106 186L134 186" +
+        "C146 185 156 181 164 174C173 166 176.5 154 176.5 140" +
+        "C176.5 128 174.5 116 173 104" + cheekTop;
+      return '<path d="' + full + mouthWindow + '" fill-rule="evenodd" ' + fill + '/>' +
+        strands(jawStrands.concat([
+          "M104 160C103 168 104 176 107 182",
+          "M120 160C120 168 120 176 120 183",
+          "M136 160C137 168 136 176 133 182"]), 3, 0.28);
+    }
+    var long = "M67 104C65.5 116 63.5 128 63.5 140" +
+      "C63.5 156 66 170 72 182C78 196 86 210 97 219" +
+      "C105 225 113 228.5 120 229.5C127 228.5 135 225 143 219" +
+      "C154 210 162 196 168 182C174 170 176.5 156 176.5 140" +
+      "C176.5 128 174.5 116 173 104" + cheekTop;
+    return '<path d="' + long + mouthWindow + '" fill-rule="evenodd" ' + fill + '/>' +
+      strands(jawStrands.concat([
+        "M84 150C84 176 90 198 100 212",
+        "M104 160C103 182 106 202 112 216",
+        "M120 162C120 184 120 204 120 220",
+        "M136 160C137 182 134 202 128 216",
+        "M156 150C156 176 150 198 140 212"]), 3, 0.28);
+  }
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function avatarLabel(p){
+  if(p.age==="none")return "Unchosen avatar";
+  const who=(p.age==="adult"?"Adult ":"Child ")+p.style;
+  const hair=p.hair==="bald"?"bald":HAIR_LABELS[p.hair]+" "+p.hairColor+" hair";
+  const beard=p.beard!=="none"?", "+BEARD_LABELS[p.beard].toLowerCase():"";
+  const shirt=p.favorite==="none"?"no Favorite color yet":p.favorite+" shirt";
+  return `${who} avatar, ${hair}${beard}, tone ${p.tone} skin, ${shirt}`;
+}
+function renderParts(p){
+  const unchosen=p.age==="none";
+  const baseKey=unchosen?"adult-male":p.age+"-"+p.style;
+  const skin=unchosen?"#4a7dff":SKIN_TONES[p.tone];
+  const fav=unchosen?"#2f5fd0":(p.favorite==="none"?"#000":FAVORITES[p.favorite]);
+  let base=BASES[baseKey]
+    .replace(/(class="skin-fill"[^>]*?fill=")#[0-9a-f]+(")/g,`$1${skin}$2`)
+    .replace(/(class="(?:dv-neck )?skin-shadow"[^>]*?fill=")#[0-9a-f]+(")/g,`$1${shade(skin,-0.16)}$2`)
+    .replace('class="shirt-fill" d=',`class="shirt-fill"${(!unchosen&&p.favorite==="white")?' stroke="#aeb6c4" stroke-width="2.5"':""} d=`)
+    .replace(/(class="shirt-fill"[^>]*?fill=")#[0-9a-f]+(")/,`$1${fav}$2`)
+    .replace(/(class="shirt-shadow"[^>]*?fill=")#[0-9a-f]+(")/,
+      `$1${(!unchosen&&p.favorite==="white")?"#c9cfda":shade(fav,-0.18)}$2`);
+  if(!(p.hair==="bald"||p.hair==="tuft"))
+    base=base.replace(/<ellipse class="bald-shine"[^>]*\/>/,"");
+  const layers=unchosen?{back:"",front:""}:hairLayers(p);
+  const beard=unchosen?"":beardLayer(p);
+  const hc=HAIR_COLORS[p.hairColor];
+  const browShade=p.hairColor==="white"?-0.48:((p.hairColor==="blond"||p.hairColor==="grey")?-0.42:-0.28);
+  const female=p.style==="female";
+  let face=FACE
+    .replace('class="dv-brows" fill="none" stroke="#2a1a10" stroke-width="5"',
+      `class="dv-brows" fill="none" stroke="${shade(hc,browShade)}" stroke-width="${female?4:5}"`)
+    .replace('class="dv-brow-l" d="M85 87 Q97 80 109 86"',
+      `class="dv-brow-l" d="${female?"M86 87 Q97 80 108 86":"M85 87 Q97 80 109 86"}"`)
+    .replace('class="dv-brow-r" d="M131 86 Q143 80 155 87"',
+      `class="dv-brow-r" d="${female?"M132 86 Q143 80 154 87":"M131 86 Q143 80 155 87"}"`)
+    .replace('class="dv-nose" d="M121 111 Q127 120 119 125" fill="none" stroke="#b98a2e"',
+      `class="dv-nose" d="M121 111 Q127 120 119 125" fill="none" stroke="${shade(skin,p.tone===5?-0.72:-0.38)}"`);
+  const adultFemale=p.age==="adult"&&p.style==="female";
+  if(!adultFemale)face=face.replace(/<g class="dv-liner"[\s\S]*?<\/g>\s*(?=<!--|<g fill="none" stroke="#2a1a10" stroke-width="5.5")/,"");
+  else face=face.replace('style="visibility:hidden"','');
+  if(adultFemale)face=face.replaceAll('opacity="0"','opacity="0" style="visibility:hidden"');
+  return {base,back:layers.back,front:layers.front,beard,face,fav};
+}
+// Full bust (builder / pass-the-phone). Neutral expression; animation module
+// drives .dv-glance/.dv-blink/.dv-eyelids-*/.dv-mouth-* when attached.
+function avatarSVG(player,opts={}){
+  const p=cleanAvatar(player,opts.takenFavorites);
+  const r=renderParts(p);
+  const size=opts.size?` width="${opts.size}" height="${opts.size}"`:"";
+  const label=opts.label===null?' aria-hidden="true"':` role="img" aria-label="${esc(opts.label||avatarLabel(p))}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"${size}${label}>`+
+    `<g class="dv-hair-back">${r.back}</g>${r.base}`+
+    `<g class="dv-beard">${r.beard}</g><g class="dv-hair-front">${r.front}</g>${r.face}</svg>`;
+}
+// Tiny in-game tile: head/hair crop on Favorite background (black when
+// unchosen / favorite "none", so Blueman isn't blue-on-blue), outline
+// so white-on-white / blond-on-amber still read at ~15px.
+function avatarTinySVG(player,opts={}){
+  const p=cleanAvatar(player,opts.takenFavorites);
+  const r=renderParts(p);
+  const base=r.base
+    .replace(/<path class="shirt-(?:fill|shadow)"[^>]*\/>/g,"")
+    .replace(/<path class="dv-neck skin-shadow"[^>]*\/>/,"");
+  const halo=[r.back,r.beard,r.front].map(s=>
+    (s.match(/<(?:path|ellipse|circle)\b[^>]*\/>/g)||[])
+      .filter(t=>{const f=/fill="([^"]*)"/.exec(t);return f&&f[1]!=="none"&&!/\bopacity=/.test(t);})
+      .map(t=>t.replace(/fill="[^"]*"/,'fill="#2e2a26"')
+                .replace(/stroke="[^"]*"/,'stroke="#2e2a26"')
+                .replace(/stroke-width="[^"]*"/,'stroke-width="11"')
+                .replace(/\/?>$/,' stroke-linejoin="round" stroke-linecap="round"/>'))
+      .join("")).join("");
+  const size=opts.size||15;
+  const label=opts.label===null?' aria-hidden="true"':` role="img" aria-label="${esc(opts.label||avatarLabel(p))}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="27 3 186 186" width="${size}" height="${size}"${label}>`+
+    `<rect x="27" y="3" width="186" height="186" fill="${p.age==="none"||p.favorite==="none"?"#000":r.fav}"/>`+
+    `<g aria-hidden="true">${halo}</g><g class="dv-hair-back">${r.back}</g>${base}`+
+    `<g class="dv-beard">${r.beard}</g><g class="dv-hair-front">${r.front}</g>${r.face}</svg>`;
+}
+// DV1 codec: DV1|name|favorite|age|gender|tone|hair|hairColor|beard
+function encodeAvatar(player){
+  const p=cleanAvatar(player);
+  if(p.age==="none"||p.favorite==="none")
+    throw new Error("Cannot encode an avatar with no Favorite color chosen");
+  return ["DV1",encodeURIComponent(p.name),p.favorite,p.age,p.style,
+    String(p.tone),p.hair,p.hairColor,p.beard].join("|");
+}
+// Strict parse. Returns {ok:true,player,favoriteTaken} or {ok:false,error}.
+// Legacy beard "moustache" imports as "walrus".
+function parseAvatarCode(raw,takenFavorites=[]){
+  const fail=error=>({ok:false,error});
+  if(typeof raw!=="string"||!raw.trim())return fail("no code was found");
+  const code=raw.trim();
+  if(/\s/.test(code))return fail("the code contains spaces (the name must be URI-encoded, e.g. %20 for a space)");
+  const parts=code.split("|");
+  if(parts.length!==9)return fail("expected 9 |-separated parts, found "+parts.length);
+  if(parts[0]!=="DV1")return fail("the code must start with DV1");
+  let name;try{name=decodeURIComponent(parts[1]);}
+  catch{return fail("the name is not valid URI-encoded text");}
+  const canonical=parts[1].replace(/%[0-9a-fA-F]{2}/g,s=>s.toUpperCase());
+  if(encodeURIComponent(name)!==canonical)
+    return fail("the name must be URI-encoded (e.g. %20 for a space, %7C for a pipe)");
+  if(Array.from(name).length>12)return fail("the name is longer than 12 characters");
+  if(name!==name.trim()||/[\u0000-\u001f\u007f]/.test(name))
+    return fail("the name has leading/trailing spaces or control characters");
+  if(!FAVORITES[parts[2]])return fail('unknown Favorite color "'+parts[2].slice(0,24)+'"');
+  const age=parts[3],gender=parts[4];
+  if(age!=="adult"&&age!=="child")return fail("age must be adult or child");
+  if(gender!=="male"&&gender!=="female")return fail("gender must be male or female");
+  if(!/^[0-5]$/.test(parts[5]))return fail("tone must be a whole number from 0 to 5");
+  if(!HAIR_LABELS[parts[6]])return fail('unknown hair "'+parts[6].slice(0,24)+'"');
+  if(!hairOptions(age,gender).includes(parts[6]))
+    return fail(HAIR_LABELS[parts[6]]+" hair isn't available for a"+(age==="adult"?"n adult ":" child ")+gender);
+  if(!HAIR_COLORS[parts[7]])return fail('unknown hair color "'+parts[7].slice(0,24)+'"');
+  const beard=parts[8]==="moustache"?"walrus":parts[8];
+  if(!BEARD_ORDER.includes(beard))return fail('unknown beard "'+parts[8].slice(0,24)+'"');
+  if(beard!=="none"&&!(age==="adult"&&gender==="male"))return fail("a beard is adult male only");
+  const taken=new Set([...(takenFavorites||[])].filter(f=>FAVORITES[f]));
+  return {ok:true,favoriteTaken:taken.has(parts[2]),
+    player:{name,age,style:gender,tone:Number(parts[5]),hair:parts[6],
+      hairColor:parts[7],beard,favorite:parts[2]}};
+}
 
-const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}']; // default yellow, then light to dark
-const TONE_COLORS = ['#f7d56a', '#f6d3b9', '#e4b58f', '#c4885a', '#8f5a3a', '#5b3a29']; // the swatches in Settings, one per tone
-const AGES = [
-  { key: 'child', label: 'Child' },
-  { key: 'adult', label: 'Adult' },
-];
-const STYLES = [
-  { key: 'male', label: 'Male' },
-  { key: 'female', label: 'Female' },
-];
-// The faces to choose from (the user's lists, one bald face each). The first one of a list is its default. A child has the same three for either style.
-const CHILD = ['\u{1F466}', '\u{1F467}', '\u{1F9D1}\u200D\u{1F9B2}']; // boy, girl, bald person
-const ADULT = {
-  male: ['\u{1F468}', '\u{1F9D1}', '\u{1F471}\u200D\u2642\uFE0F', '\u{1F471}', '\u{1F9D4}', '\u{1F9D4}\u200D\u2642\uFE0F', '\u{1F9D4}\u200D\u2640\uFE0F',
-    '\u{1F468}\u200D\u{1F9B0}', '\u{1F9D1}\u200D\u{1F9B0}', '\u{1F468}\u200D\u{1F9B1}', '\u{1F9D1}\u200D\u{1F9B1}', '\u{1F468}\u200D\u{1F9B3}',
-    '\u{1F468}\u200D\u{1F9B2}', '\u{1F474}'],
-  female: ['\u{1F469}', '\u{1F9D1}', '\u{1F471}\u200D\u2640\uFE0F', '\u{1F471}', '\u{1F9D1}\u200D\u{1F9B0}', '\u{1F469}\u200D\u{1F9B0}', '\u{1F468}\u200D\u{1F9B0}',
-    '\u{1F469}\u200D\u{1F9B1}', '\u{1F9D1}\u200D\u{1F9B1}', '\u{1F469}\u200D\u{1F9B3}', '\u{1F9D1}\u200D\u{1F9B3}', '\u{1F468}\u200D\u{1F9B3}',
-    '\u{1F469}\u200D\u{1F9B2}', '\u{1F475}', '\u{1F9D3}'],
+return { SKIN_TONES, HAIR_COLORS, FAVORITES, HAIR_LABELS, BEARD_ORDER, BEARD_LABELS, hairOptions, cleanAvatar, withAge, withGender, avatarLabel, avatarSVG, avatarTinySVG, encodeAvatar, parseAvatarCode };
+})();
+const AVAnim = (() => {
+// Diceverse avatar animation — Stage 8. One shared scheduler for all seats.
+// Timing (Jon, 2026-12-26): centre 12-28s; 85% quick glance 0.7-1.2s,
+// 15% thinking glance 2.5-4s tilt up; smirk+eyelid locked to the one glance
+// amount; blink 2.5-5.5s, 12% double, deferred out of glances, 35% blink on
+// return; pauses while hidden; prefers-reduced-motion = neutral still face.
+// Adult female: eyelids stay hidden (stationary liner in core art), smirk locks.
+const FACE = {
+  centreMin: 12000, centreMax: 28000,
+  quickHoldMin: 700, quickHoldMax: 1200,
+  thinkingChance: 0.15, thinkingHoldMin: 2500, thinkingHoldMax: 4000,
+  shift: 8, tilt: 1, transitionMs: 200,
+  blinkMin: 2500, blinkMax: 5500,
+  doubleBlinkChance: 0.12, returnBlinkChance: 0.35,
+  blinkMs: 220, doubleBlinkGapMs: 80, blinkClosedScaleY: 0.12,
 };
-// The faces listed for an age and style (a child has the same list for both styles; 'none' counts as adult male).
-function looksFor(age, style) {
-  if (age === 'child') return CHILD;
-  return ADULT[style === 'female' ? 'female' : 'male'];
+const num3 = v => Math.round(v * 1000) / 1000;
+// cubic-bezier(0.25,0.1,0.25,1)
+function easeGlance(x) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const x1 = .25, y1 = .1, x2 = .25, y2 = 1;
+  const bx = t => { const u = 1 - t; return 3*u*u*t*x1 + 3*u*t*t*x2 + t*t*t; };
+  const by = t => { const u = 1 - t; return 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t; };
+  const dbx = t => { const u = 1 - t; return 3*u*u*x1 + 6*u*t*(x2-x1) + 3*t*t*(1-x2); };
+  let t = x;
+  for (let i = 0; i < 8; i++) {
+    const err = bx(t) - x; if (Math.abs(err) < 1e-6) break;
+    const slope = dbx(t); if (Math.abs(slope) < 1e-6) break;
+    t = Math.max(0, Math.min(1, t - err / slope));
+  }
+  if (Math.abs(bx(t) - x) > 1e-4) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (bx(t) < x) lo = t; else hi = t; }
+  }
+  return by(t);
 }
-// The face a style starts with: a boy or a girl for a child, a man or a woman for an adult.
-const defaultLook = (age, style) => (age === 'child' ? CHILD[style === 'female' ? 1 : 0] : looksFor(age, style)[0]);
-const PLAIN_FACE = '\u{1F464}'; // the plain 👤: the player's starting face, and Pass & Play players 2 to 4
-const DEFAULT_AVATAR = { age: 'none', style: 'none', look: '', tone: 0 }; // not chosen yet: shows the plain 👤
+function blinkScaleY(p) {
+  const closed = FACE.blinkClosedScaleY;
+  const smooth = t => t * t * (3 - 2 * t);
+  if (p < .36) return 1 - (1 - closed) * smooth(p / .36);
+  if (p > .64) return closed + (1 - closed) * smooth((p - .64) / .36);
+  return closed;
+}
+// env injectable for tests: {rng, now, setTimeout, clearTimeout, raf, caf,
+// document, matchMedia}. Defaults are the browser globals.
+function createAvatarAnimator(env = {}) {
+  const rng = env.rng || Math.random;
+  const now = env.now || (() => performance.now());
+  const setT = env.setTimeout || setTimeout, clearT = env.clearTimeout || clearTimeout;
+  const raf = env.raf || (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : null);
+  const caf = env.caf || (typeof cancelAnimationFrame !== "undefined" ? cancelAnimationFrame : null);
+  const doc = env.document !== undefined ? env.document :
+    (typeof document !== "undefined" ? document : null);
+  const mq = env.matchMedia ? env.matchMedia("(prefers-reduced-motion: reduce)") :
+    (typeof matchMedia !== "undefined" ? matchMedia("(prefers-reduced-motion: reduce)") : null);
+  const rand = (a, b) => a + rng() * (b - a);
+  const seats = new Set();
+  let running = false, paused = !!(doc && doc.hidden), rafId = null, lastFrame = null;
 
-// A face with a skin tone: the tone mark goes straight after the first symbol (👨‍🦲 becomes 👨🏽‍🦲).
-function withTone(look, tone) {
-  const t = Number.isInteger(tone) && tone >= 0 && tone < TONES.length ? tone : 0;
-  const cps = Array.from(look);
-  cps.splice(1, 0, TONES[t]);
-  return cps.join('');
+  function applyGlance(s) {
+    const a = s.glance.amount, dir = s.glance.dir;
+    if (s.els.glance) s.els.glance.style.transform =
+      `translate(${num3(dir * FACE.shift * a)}px,${num3(s.glance.tilt * FACE.tilt * a)}px)`;
+    if (s.els.eyelidsL) s.els.eyelidsL.style.opacity = dir < 0 ? String(num3(a)) : "0";
+    if (s.els.eyelidsR) s.els.eyelidsR.style.opacity = dir > 0 ? String(num3(a)) : "0";
+    const ly = dir > 0 ? 136 + 6 * a : 136, ry = dir < 0 ? 136 + 6 * a : 136;
+    if (s.els.mouthL) s.els.mouthL.setAttribute("d", `M100 ${num3(ly)} Q110 144 120 144`);
+    if (s.els.mouthR) s.els.mouthR.setAttribute("d", `M120 144 Q130 144 140 ${num3(ry)}`);
+  }
+  function applyBlink(s) {
+    if (s.els.blink) s.els.blink.style.transform = `scaleY(${num3(s.blink.scaleY)})`;
+  }
+  function arm(s, name, timer) {
+    timer.deadline = now() + timer.remaining;
+    timer.id = setT(() => { delete s.timers[name]; timer.fn(); }, timer.remaining);
+  }
+  function schedule(s, name, delay, fn) {
+    cancel(s, name);
+    const timer = { fn, remaining: delay, deadline: 0, id: null };
+    s.timers[name] = timer;
+    if (running && !paused) arm(s, name, timer);
+  }
+  function cancel(s, name) {
+    const t = s.timers[name];
+    if (t) { if (t.id !== null) clearT(t.id); delete s.timers[name]; }
+  }
+  function ensureLoop() {
+    if (raf && rafId === null && running && !paused &&
+        [...seats].some(s => s.animations.length)) {
+      lastFrame = null; rafId = raf(tick);
+    }
+  }
+  function animate(s, duration, onUpdate, onComplete) {
+    s.animations.push({ duration, elapsed: 0, onUpdate, onComplete, done: false });
+    ensureLoop();
+  }
+  function tick(t) {
+    rafId = null;
+    if (!running || paused) return;
+    const delta = lastFrame === null ? 0 : t - lastFrame;
+    lastFrame = t;
+    for (const s of [...seats]) {
+      for (const anim of s.animations.slice()) {
+        if (anim.done) continue;
+        anim.elapsed += delta;
+        const p = Math.min(1, anim.elapsed / anim.duration);
+        anim.onUpdate(p);
+        if (p >= 1) { anim.done = true; if (anim.onComplete) anim.onComplete(); }
+      }
+      s.animations = s.animations.filter(a => !a.done);
+    }
+    if ([...seats].some(s => s.animations.length)) rafId = raf(tick);
+    else lastFrame = null;
+  }
+  function scheduleCentre(s) {
+    schedule(s, "centre", rand(FACE.centreMin, FACE.centreMax), () => startGlance(s));
+  }
+  function startGlance(s) {
+    if (!running || !seats.has(s)) return;
+    if (s.blink.active) { s.glance.waitingForBlink = true; return; }
+    const g = s.glance;
+    g.waitingForBlink = false; g.phase = "shifting";
+    g.dir = rng() < .5 ? -1 : 1;
+    g.thinking = rng() < FACE.thinkingChance;
+    g.tilt = g.thinking ? -1 : (rng() < .5 ? -1 : 1);
+    g.holdMs = g.thinking ? rand(FACE.thinkingHoldMin, FACE.thinkingHoldMax)
+                           : rand(FACE.quickHoldMin, FACE.quickHoldMax);
+    animate(s, FACE.transitionMs, p => { g.amount = easeGlance(p); applyGlance(s); }, () => {
+      g.amount = 1; applyGlance(s); g.phase = "holding";
+      schedule(s, "hold", g.holdMs, () => returnGlance(s));
+    });
+  }
+  function returnGlance(s) {
+    if (!running || !seats.has(s)) return;
+    const g = s.glance; g.phase = "returning";
+    animate(s, FACE.transitionMs, p => { g.amount = 1 - easeGlance(p); applyGlance(s); }, () => {
+      Object.assign(g, { amount: 0, dir: 0, tilt: 0, thinking: false, holdMs: 0, phase: "centre" });
+      applyGlance(s);
+      const blinkNow = s.blink.deferred || rng() < FACE.returnBlinkChance;
+      s.blink.deferred = false;
+      scheduleCentre(s);
+      if (blinkNow) startBlink(s);
+    });
+  }
+  function scheduleBlink(s) {
+    schedule(s, "blink", rand(FACE.blinkMin, FACE.blinkMax), () => {
+      if (s.glance.phase !== "centre" || s.blink.active) { s.blink.deferred = true; return; }
+      startBlink(s);
+    });
+  }
+  function runBlinkOnce(s, done) {
+    animate(s, FACE.blinkMs, p => { s.blink.scaleY = blinkScaleY(p); applyBlink(s); },
+      () => { s.blink.scaleY = 1; applyBlink(s); done(); });
+  }
+  function startBlink(s) {
+    cancel(s, "blink");
+    s.blink.active = true; s.blink.deferred = false;
+    const dbl = rng() < FACE.doubleBlinkChance;
+    runBlinkOnce(s, () => {
+      if (!running || !seats.has(s)) return;
+      if (dbl) animate(s, FACE.doubleBlinkGapMs, () => {}, () => {
+        if (running && seats.has(s)) runBlinkOnce(s, () => finishBlink(s));
+      });
+      else finishBlink(s);
+    });
+  }
+  function finishBlink(s) {
+    s.blink.active = false;
+    if (!running || !seats.has(s)) return;
+    if (s.blink.deferred && s.glance.phase === "centre") { startBlink(s); return; }
+    scheduleBlink(s);
+    if (s.glance.waitingForBlink) { s.glance.waitingForBlink = false; startGlance(s); }
+  }
+  function neutral(s) {
+    Object.keys(s.timers).forEach(n => cancel(s, n));
+    s.animations = [];
+    Object.assign(s.glance, { phase: "centre", dir: 0, tilt: 0, amount: 0,
+      thinking: false, holdMs: 0, waitingForBlink: false });
+    Object.assign(s.blink, { active: false, deferred: false, scaleY: 1 });
+    applyGlance(s); applyBlink(s);
+  }
+  function startSeat(s) { scheduleCentre(s); scheduleBlink(s); }
+  function start() {
+    if (mq && mq.matches) { seats.forEach(neutral); return; }
+    if (running) return;
+    running = true; seats.forEach(startSeat);
+  }
+  function stop() {
+    running = false;
+    if (rafId !== null && caf) caf(rafId);
+    rafId = null; lastFrame = null;
+    seats.forEach(neutral);
+  }
+  function onVisibility() {
+    paused = !!(doc && doc.hidden);
+    if (paused) {
+      const t = now();
+      for (const s of seats) for (const timer of Object.values(s.timers))
+        if (timer.id !== null) {
+          clearT(timer.id); timer.id = null;
+          timer.remaining = Math.max(0, timer.deadline - t);
+        }
+      if (rafId !== null && caf) caf(rafId);
+      rafId = null; lastFrame = null;
+    } else {
+      for (const s of seats) for (const [name, timer] of Object.entries(s.timers))
+        if (timer.id === null && running) arm(s, name, timer);
+      ensureLoop();
+    }
+  }
+  if (doc && doc.addEventListener) doc.addEventListener("visibilitychange", onVisibility);
+  const onMotion = () => { if (mq && mq.matches) stop(); else start(); };
+  if (mq && mq.addEventListener) mq.addEventListener("change", onMotion);
+  else if (mq && mq.addListener) mq.addListener(onMotion);
+
+  return {
+    // svg: element from avatarSVG() markup. Returns detach().
+    attach(svg) {
+      const q = sel => svg.querySelector ? svg.querySelector(sel) : null;
+      const s = {
+        els: { glance: q(".dv-glance"), blink: q(".dv-blink"),
+          eyelidsL: q(".dv-eyelids-l"), eyelidsR: q(".dv-eyelids-r"),
+          mouthL: q(".dv-mouth-l"), mouthR: q(".dv-mouth-r") },
+        glance: { phase: "centre", dir: 0, tilt: 0, amount: 0,
+          thinking: false, holdMs: 0, waitingForBlink: false },
+        blink: { active: false, deferred: false, scaleY: 1 },
+        timers: {}, animations: [],
+      };
+      seats.add(s);
+      neutral(s);
+      if (running && !(mq && mq.matches)) startSeat(s);
+      else if (!running) start();
+      return () => { neutral(s); seats.delete(s); };
+    },
+    start, stop,
+    get size() { return seats.size; },
+    _seats: seats, // test introspection
+  };
 }
 
-function personFace(avatar) {
-  const a = cleanAvatar(avatar);
-  if (a.age === 'none') return PLAIN_FACE;
-  return withTone(a.look, a.tone);
+return { createAvatarAnimator };
+})();
+const AVPick = (() => {
+const { cleanAvatar, withAge, withGender, avatarSVG, encodeAvatar, parseAvatarCode, hairOptions, SKIN_TONES, HAIR_COLORS, FAVORITES, HAIR_LABELS, BEARD_ORDER, BEARD_LABELS } = AVCore;
+// Diceverse avatar picker — Stage 8. Edit screens only; load avatar-picker.css.
+// Tabs + locks, true-random (current pick included), Export/Import clipboard.
+// No PNG export in games. Import overwrites locks (locks guard randomizer only).
+
+const CATEGORIES = [
+  { key: "skin", label: "Skin", color: true },
+  { key: "hair", label: "Hair", color: false },
+  { key: "hairColor", label: "Hair color", color: true },
+  { key: "beard", label: "Beard", color: false },
+  { key: "favorite", label: "Favorite color", color: true },
+];
+const pick = (pool, rng) => pool[Math.floor(rng() * pool.length)];
+// Pure randomizer (testable): rerolls unlocked categories from ALL valid
+// options including the current pick; Favorite only among untaken.
+// Age/Gender/name untouched. Returns null when everything visible is locked.
+function randomizePlayer(player, locks = {}, takenFavorites = [], rng = Math.random) {
+  let p = cleanAvatar(player, takenFavorites);
+  // Unchosen draft: adult/male defaults, favorite stays "none" unless the
+  // Favorite category is rerolled below (then it gets an untaken Favorite).
+  if (p.age === "none") p = { ...p, age: "adult", style: "male" };
+  const taken = new Set([...(takenFavorites || [])].filter(f => FAVORITES[f]));
+  const beardAvail = p.age === "adult" && p.style === "male";
+  const visible = CATEGORIES.filter(c => c.key !== "beard" || beardAvail);
+  if (visible.every(c => locks[c.key])) return null;
+  const next = { ...p };
+  if (!locks.skin) next.tone = pick([0,1,2,3,4,5], rng);
+  if (!locks.hair) next.hair = pick(hairOptions(p.age, p.style), rng);
+  if (!locks.hairColor) next.hairColor = pick(Object.keys(HAIR_COLORS), rng);
+  if (!locks.beard && beardAvail) next.beard = pick(BEARD_ORDER, rng);
+  if (!locks.favorite) {
+    const pool = Object.keys(FAVORITES).filter(f => !taken.has(f));
+    if (pool.length) next.favorite = pick(pool, rng);
+  }
+  return cleanAvatar(next, takenFavorites);
+}
+// Pure import (testable): strict; bad code changes nothing. A taken Favorite
+// imports everything else and keeps the current Favorite -- or, when the
+// current player has none yet, falls back to the first untaken Favorite.
+function applyImport(player, code, takenFavorites = []) {
+  const parsed = parseAvatarCode(code, takenFavorites);
+  if (!parsed.ok) return { ok: false, error: parsed.error, player: cleanAvatar(player, takenFavorites) };
+  const current = cleanAvatar(player, takenFavorites);
+  const next = { ...parsed.player };
+  if (parsed.favoriteTaken)
+    next.favorite = current.favorite !== "none" ? current.favorite
+      : (Object.keys(FAVORITES).find(f =>
+          ![...(takenFavorites || [])].filter(x => FAVORITES[x]).includes(f)) || "none");
+  return { ok: true, favoriteTaken: parsed.favoriteTaken,
+    player: cleanAvatar(next, takenFavorites) };
 }
 
-// Keep a saved avatar choice valid. A face that is not in its list becomes the style's default (so an old Elder, which had no face, becomes an adult's
-// first face; old saves are not kept working beyond that); the old neutral "person" and anything unknown count as "not chosen" and show the plain 👤.
-function cleanAvatar(a) {
-  let age = a && ['child', 'adult', 'elder'].includes(a.age) ? a.age : 'none';
-  let style = a && ['male', 'female'].includes(a.style) ? a.style : 'none';
-  if (age === 'none' && a && (a.kind === 'man' || a.kind === 'woman')) { age = 'adult'; style = a.kind === 'man' ? 'male' : 'female'; }
-  if (age === 'none' || style === 'none') return { age: 'none', style: 'none', look: '', tone: 0 };
-  const wasElder = age === 'elder'; // an old Elder becomes the older man or woman of the adult list
-  if (wasElder) age = 'adult';
-  const tone = a && Number.isInteger(a.tone) && a.tone >= 0 && a.tone < TONES.length ? a.tone : 0;
-  const list = looksFor(age, style);
-  const look = a && list.includes(a.look) ? a.look : wasElder ? (style === 'male' ? '\u{1F474}' : '\u{1F475}') : defaultLook(age, style);
-  return { age, style, look, tone };
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
+  '<path class="dv-shackle-open" d="M8 11V7a4 4 0 0 1 7.8-1.2"/>' +
+  '<path class="dv-shackle-closed" d="M8 11V7a4 4 0 0 1 8 0v4"/>' +
+  '<rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/></svg>';
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// createAvatarPicker(container, {player, takenFavorites, onChange, onPreview})
+// Host owns/saves state: onChange(player) fires after every change.
+// onPreview(svgEl, player) lets the host attach the animation scheduler.
+function createAvatarPicker(container, opts = {}) {
+  const taken = () => opts.takenFavorites || [];
+  // Editing an unchosen seat: adult/male draft defaults, but favorite stays
+  // "none" (black indicator) until the user picks/rerolls/imports one --
+  // opening the picker never silently takes a Favorite.
+  const asDraft = p => p.age === "none" ? { ...p, age: "adult", style: "male", favorite: "none" } : p;
+  let player = asDraft(cleanAvatar(opts.player || { age: "adult", style: "male", favorite: "none" }, taken()));
+  const locks = { skin: false, hair: false, hairColor: false, beard: false, favorite: false };
+  let activeTab = "skin";
+  container.innerHTML = "";
+  container.classList.add("dv-picker");
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  // Name
+  const nameLabel = el("label", "dv-field-label", "Name (up to 12 characters)");
+  const nameInput = el("input", "dv-name");
+  nameInput.type = "text"; nameInput.maxLength = 12;
+  nameInput.placeholder = "Player name"; nameInput.autocomplete = "off";
+  nameInput.value = player.name;
+  nameLabel.appendChild(nameInput); container.appendChild(nameLabel);
+  // Preview
+  const stage = el("div", "dv-preview-stage"); container.appendChild(stage);
+  // Age / Gender
+  const ageStyle = el("div", "dv-age-style"); container.appendChild(ageStyle);
+  const segmented = (label, values, get, set) => {
+    const wrap = el("div");
+    wrap.appendChild(el("span", "dv-group-label", label));
+    const group = el("div", "dv-segmented"); group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    const btns = values.map(v => {
+      const b = el("button", "", cap(v)); b.type = "button"; b.dataset.value = v;
+      b.addEventListener("click", () => set(v));
+      group.appendChild(b); return b;
+    });
+    wrap.appendChild(group); ageStyle.appendChild(wrap);
+    return () => btns.forEach(b =>
+      b.setAttribute("aria-pressed", b.dataset.value === get() ? "true" : "false"));
+  };
+  const syncAge = segmented("Age", ["child", "adult"], () => player.age, v => {
+    player = withAge(player, v, taken()); render(); emit();
+  });
+  const syncGender = segmented("Gender", ["male", "female"], () => player.style, v => {
+    player = withGender(player, v, taken()); render(); emit();
+  });
+  // Tabs + panel
+  const tabBar = el("div", "dv-tab-bar"); tabBar.setAttribute("role", "tablist");
+  tabBar.setAttribute("aria-label", "Avatar part categories");
+  container.appendChild(tabBar);
+  const panel = el("div", "dv-part-panel"); panel.setAttribute("role", "tabpanel");
+  container.appendChild(panel);
+  const visibleCats = () => CATEGORIES.filter(c =>
+    c.key !== "beard" || (player.age === "adult" && player.style === "male"));
+  function renderTabs() {
+    if (!visibleCats().some(c => c.key === activeTab)) activeTab = "hair";
+    tabBar.innerHTML = "";
+    for (const cat of visibleCats()) {
+      const tab = el("div", "dv-part-tab" + (cat.key === activeTab ? " selected" : ""));
+      const sel = el("button", "dv-tab-select", cat.label); sel.type = "button";
+      sel.setAttribute("role", "tab");
+      sel.setAttribute("aria-selected", cat.key === activeTab ? "true" : "false");
+      sel.addEventListener("click", () => { activeTab = cat.key; renderTabs(); renderPanel(); });
+      sel.addEventListener("keydown", e => {
+        const keys = visibleCats().map(c => c.key);
+        const i = keys.indexOf(activeTab); let next = null;
+        if (e.key === "ArrowRight") next = keys[(i + 1) % keys.length];
+        else if (e.key === "ArrowLeft") next = keys[(i - 1 + keys.length) % keys.length];
+        else if (e.key === "Home") next = keys[0];
+        else if (e.key === "End") next = keys[keys.length - 1];
+        if (next) { e.preventDefault(); activeTab = next; renderTabs(); renderPanel();
+          tabBar.querySelector(".selected .dv-tab-select")?.focus(); }
+      });
+      const lock = el("button", "dv-tab-lock"); lock.type = "button";
+      lock.innerHTML = LOCK_SVG;
+      lock.setAttribute("aria-pressed", locks[cat.key] ? "true" : "false");
+      lock.setAttribute("aria-label",
+        `${locks[cat.key] ? "Unlock" : "Lock"} ${cat.label} for randomize`);
+      lock.title = lock.getAttribute("aria-label");
+      lock.addEventListener("click", () => {
+        locks[cat.key] = !locks[cat.key]; renderTabs(); renderActions();
+      });
+      tab.append(sel, lock); tabBar.appendChild(tab);
+    }
+  }
+  function optionBtn({ label, ariaLabel, selected, swatch, disabled, taken: isTaken, onClick }) {
+    const b = el("button", "dv-opt" + (swatch ? " dv-color-opt" : "") + (isTaken ? " taken" : ""));
+    b.type = "button";
+    b.setAttribute("aria-pressed", selected ? "true" : "false");
+    b.setAttribute("aria-label", ariaLabel);
+    if (disabled) b.disabled = true;
+    if (swatch) { b.style.background = swatch; b.title = ariaLabel; }
+    else b.appendChild(el("span", "dv-opt-label", label));
+    b.addEventListener("click", () => { onClick(); render(); emit(); });
+    return b;
+  }
+  function renderPanel() {
+    panel.innerHTML = "";
+    const cat = CATEGORIES.find(c => c.key === activeTab);
+    const wrap = el("div", "dv-options" + (cat.color ? " dv-color-options" : ""));
+    wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", cat.label + " options");
+    const takenSet = new Set(taken().filter(f => FAVORITES[f]));
+    if (activeTab === "skin")
+      SKIN_TONES.forEach((color, tone) => wrap.appendChild(optionBtn({
+        ariaLabel: `Skin: Tone ${tone}`, selected: player.tone === tone, swatch: color,
+        onClick: () => player = { ...player, tone } })));
+    else if (activeTab === "hair")
+      hairOptions(player.age, player.style).forEach(hair => wrap.appendChild(optionBtn({
+        label: HAIR_LABELS[hair], ariaLabel: `Hair: ${HAIR_LABELS[hair]}`,
+        selected: player.hair === hair, onClick: () => player = { ...player, hair } })));
+    else if (activeTab === "hairColor")
+      Object.entries(HAIR_COLORS).forEach(([value, color]) => wrap.appendChild(optionBtn({
+        ariaLabel: `Hair color: ${cap(value)}`, selected: player.hairColor === value,
+        swatch: color, onClick: () => player = { ...player, hairColor: value } })));
+    else if (activeTab === "beard")
+      BEARD_ORDER.forEach(beard => wrap.appendChild(optionBtn({
+        label: BEARD_LABELS[beard], ariaLabel: `Beard: ${BEARD_LABELS[beard]}`,
+        selected: player.beard === beard, onClick: () => player = { ...player, beard } })));
+    else if (activeTab === "favorite") {
+      if (player.favorite === "none") {
+        const note = el("p", "dv-none-note",
+          "No Favorite color chosen yet — shown black, and no Favorite is taken. Pick one to claim it.");
+        panel.appendChild(note);
+      }
+      Object.entries(FAVORITES).forEach(([value, color]) => {
+        const isTaken = takenSet.has(value);
+        wrap.appendChild(optionBtn({
+          ariaLabel: `Favorite color: ${cap(value)}${isTaken ? " (taken)" : ""}`,
+          selected: player.favorite === value, swatch: color,
+          disabled: isTaken, taken: isTaken,
+          onClick: () => player = { ...player, favorite: value } }));
+      });
+    }
+    panel.appendChild(wrap);
+  }
+  // Actions: Randomize / Export / Import (no PNG in games)
+  const actions = el("div", "dv-actions"); container.appendChild(actions);
+  const status = el("p", "dv-action-status"); status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite"); status.hidden = true; container.appendChild(status);
+  const codeBox = el("div", "dv-code-box"); codeBox.hidden = true;
+  codeBox.appendChild(el("label", "", "Avatar code"));
+  const codeInput = el("input", "dv-code"); codeInput.type = "text";
+  codeInput.readOnly = true; codeInput.autocomplete = "off"; codeInput.spellcheck = false;
+  codeInput.addEventListener("click", () => codeInput.select());
+  codeBox.appendChild(codeInput); container.appendChild(codeBox);
+  const pasteBox = el("div", "dv-paste-box"); pasteBox.hidden = true;
+  pasteBox.appendChild(el("label", "", "Paste avatar code"));
+  const pasteInput = el("textarea", "dv-paste"); pasteInput.rows = 2;
+  pasteInput.placeholder = "DV1|…"; pasteInput.autocomplete = "off";
+  pasteInput.spellcheck = false; pasteBox.appendChild(pasteInput);
+  const pasteActions = el("div", "dv-paste-actions");
+  const pasteBtn = el("button", "dv-primary", "Import this code"); pasteBtn.type = "button";
+  const pasteCancel = el("button", "", "Cancel"); pasteCancel.type = "button";
+  pasteActions.append(pasteBtn, pasteCancel); pasteBox.appendChild(pasteActions);
+  container.appendChild(pasteBox);
+  const setStatus = (msg, kind) => {
+    status.textContent = msg;
+    status.className = "dv-action-status" + (kind ? " " + kind : "");
+    status.hidden = false;
+  };
+  function doImport(code) {
+    const hadFavorite = player.favorite !== "none";
+    const res = applyImport(player, code, taken());
+    if (!res.ok) {
+      setStatus("Import failed — " + res.error + ". Nothing changed.", "error");
+      return false;
+    }
+    player = res.player; // locks untouched: Import overwrites locked values
+    nameInput.value = player.name;
+    pasteBox.hidden = true; pasteInput.value = "";
+    render(); emit();
+    let msg = player.name ? `Imported ${player.name}.` : "Imported avatar.";
+    if (res.favoriteTaken)
+      msg += " That Favorite color is taken by another player, so " +
+        (player.favorite === "none" ? "no Favorite color was assigned."
+          : hadFavorite ? "your current Favorite color was kept."
+          : "an untaken Favorite color was used instead.");
+    setStatus(msg, "success");
+    return true;
+  }
+  pasteBtn.addEventListener("click", () => doImport(pasteInput.value));
+  pasteCancel.addEventListener("click", () => pasteBox.hidden = true);
+  function renderActions() {
+    actions.innerHTML = "";
+    const unlocked = visibleCats().filter(c => !locks[c.key]);
+    const rand = el("button", "dv-action-btn dv-primary"); rand.type = "button";
+    rand.innerHTML = "<span>🎲 Randomize</span>";
+    const note = el("small", "", unlocked.length
+      ? `Rerolls ${unlocked.length} unlocked ${unlocked.length === 1 ? "category" : "categories"}`
+      : "All locked — nothing to reroll");
+    rand.appendChild(note);
+    rand.setAttribute("aria-label", unlocked.length
+      ? "Randomize unlocked avatar categories: " + unlocked.map(c => c.label).join(", ")
+      : "Randomize: all categories are locked, nothing will change");
+    rand.addEventListener("click", () => {
+      const next = randomizePlayer(player, locks, taken());
+      if (!next) return;
+      player = next; render(); emit();
+    });
+    const exp = el("button", "dv-action-btn"); exp.type = "button";
+    exp.innerHTML = "Export"; exp.appendChild(el("small", "", "Copy avatar code"));
+    exp.setAttribute("aria-label", "Export: copy avatar code to clipboard");
+    exp.addEventListener("click", async () => {
+      if (player.favorite === "none") {
+        setStatus("Pick a Favorite color first — an avatar with none chosen has no code yet.", "error");
+        return;
+      }
+      const code = encodeAvatar(player);
+      codeInput.value = code; codeBox.hidden = false;
+      try {
+        await navigator.clipboard.writeText(code);
+        setStatus("Avatar code copied to clipboard.", "success");
+      } catch {
+        codeInput.focus(); codeInput.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch { /* manual */ }
+        setStatus(ok ? "Avatar code copied to clipboard."
+          : "Couldn't copy automatically — select and copy the code below.",
+          ok ? "success" : "error");
+      }
+    });
+    const imp = el("button", "dv-action-btn"); imp.type = "button";
+    imp.innerHTML = "Import"; imp.appendChild(el("small", "", "Read code from clipboard"));
+    imp.setAttribute("aria-label", "Import: read avatar code from clipboard");
+    imp.addEventListener("click", async () => {
+      const showPaste = prefill => {
+        pasteBox.hidden = false;
+        if (typeof prefill === "string") pasteInput.value = prefill;
+        pasteInput.focus();
+      };
+      if (!navigator.clipboard?.readText) {
+        setStatus("Couldn't read the clipboard here — paste the code below instead.", "error");
+        showPaste(); return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text?.trim()) {
+          setStatus("The clipboard is empty — paste a code below instead.", "error");
+          showPaste(); return;
+        }
+        if (!doImport(text)) showPaste(text.trim());
+      } catch {
+        setStatus("Couldn't read the clipboard — paste the code below instead.", "error");
+        showPaste();
+      }
+    });
+    actions.append(rand, exp, imp);
+  }
+  nameInput.addEventListener("input", () => {
+    player = { ...player, name: nameInput.value.trim() };
+    if (codeBox.hidden === false &&
+        (player.favorite === "none" || codeInput.value !== encodeAvatar(player)))
+      codeBox.hidden = true;
+    emit();
+  });
+  function render() {
+    syncAge(); syncGender(); renderTabs(); renderPanel(); renderActions();
+    stage.innerHTML = avatarSVG(player, { takenFavorites: taken() });
+    if (opts.onPreview) opts.onPreview(stage.querySelector("svg"), { ...player });
+  }
+  function emit() { if (opts.onChange) opts.onChange({ ...player }); }
+  render();
+  return {
+    getPlayer: () => ({ ...player }),
+    setPlayer(next) {
+      player = asDraft(cleanAvatar(next, taken()));
+      nameInput.value = player.name; render();
+    },
+    getLocks: () => ({ ...locks }),
+    destroy() { container.innerHTML = ""; container.classList.remove("dv-picker"); },
+  };
 }
+
+return { createAvatarPicker };
+})();
+
+const PLAIN_FACE = '\u{1F464}'; // the plain 👤, still the face of a seat with no avatar (and the fallback for old saves)
+// A saved avatar made valid. Old emoji-era saves (they have a `look`) open as unchosen: the blue person with the black tile (no migration, as briefed).
+const cleanAvatar = (a, taken = []) => AVCore.cleanAvatar(a && typeof a === 'object' && !('look' in a) ? a : {}, taken);
+const DEFAULT_AVATAR = cleanAvatar({}); // not chosen yet
+const avatarChosen = (a) => a.age !== 'none' && a.style !== 'none';
+// One shared blink/glance scheduler for every large avatar on screen (built when first needed).
+let avAnimator = null;
+const avatarAnimator = () => avAnimator || (avAnimator = AVAnim.createAvatarAnimator());
+// An avatar as a small picture: the static head tile for avatar objects, plain text for the AI emoji faces and older saves.
+function faceNode(avatar, size, cls) {
+  const n = el('span', cls || null);
+  if (avatar && typeof avatar === 'object') { n.classList.add('avtile'); n.style.width = n.style.height = `${size}px`; n.innerHTML = AVCore.avatarTinySVG(cleanAvatar(avatar), { size, label: null }); }
+  else n.textContent = avatar || PLAIN_FACE;
+  return n;
+}
+// The Favorites the other playing players have (an unchosen player holds none): taken in the picker, never landed on by Randomize.
+const takenFavs = (settings, exceptId) => listPlayers(settings).filter((p) => p.playing && p.id !== exceptId).map((p) => p.avatar.favorite).filter((f) => f !== 'none');
+// Pickers on screen, torn down (animation detached) whenever their screen redraws or closes.
+const avTeardown = [];
+const destroyAvatarBlocks = () => { while (avTeardown.length) avTeardown.pop()(); };
+// A player's colour is their avatar's Favorite once they have picked one.
+const applyAvatar = (target, a) => { target.avatar = cleanAvatar(a); if (target.avatar.favorite !== 'none') target.color = target.avatar.favorite; };
 
 // Player colors: eight that read well on the dark board. The first one is the default.
 const COLORS = [
@@ -1136,7 +2472,7 @@ function cleanRoster(roster, myColor) {
       id,
       name: cleanRosterName(p && p.name),
       avatar: cleanAvatar(p && p.avatar),
-      color: cleanColor(p && p.color),
+      color: cleanAvatar(p && p.avatar).favorite !== 'none' ? cleanAvatar(p && p.avatar).favorite : cleanColor(p && p.color),
       playing: !!(p && p.playing),
     });
   });
@@ -1182,16 +2518,19 @@ function enforceMax(settings, max) {
   return changed;
 }
 
-// Colours only have to differ among the players who are playing: a player whose colour clashes gets the first free one.
+// Colours only have to differ among the players who are playing. A player with a picked Favorite always keeps it as their colour; a player whose colour
+// clashes (one without a Favorite) gets the first free one.
 function fixColorClashes(settings) {
   let changed = false;
   const used = [];
-  listPlayers(settings).filter((p) => p.playing).forEach((p) => {
+  const set = (p, key) => { if (p.you) settings.color = key; else settings.roster[p.index].color = key; changed = true; };
+  const players = listPlayers(settings).filter((p) => p.playing);
+  players.filter((p) => p.avatar.favorite !== 'none').forEach((p) => { if (p.color !== p.avatar.favorite) set(p, p.avatar.favorite); used.push(p.avatar.favorite); });
+  players.filter((p) => p.avatar.favorite === 'none').forEach((p) => {
     if (used.includes(p.color)) {
-      const key = firstFreeColor(used.concat(listPlayers(settings).filter((q) => q.playing).map((q) => q.color)));
-      if (p.you) settings.color = key; else settings.roster[p.index].color = key;
+      const key = firstFreeColor(used.concat(players.map((q) => q.color)));
+      set(p, key);
       used.push(key);
-      changed = true;
     } else used.push(p.color);
   });
   return changed;
@@ -1217,7 +2556,7 @@ function seatsFor(settings) {
   return listPlayers(settings).filter((p) => p.playing).map((p) => ({
     name: displayName(p),
     isBot: false,
-    avatar: personFace(p.avatar),
+    avatar: p.avatar,
     me: false, // "Your turn" is only for a single human
     color: COLORS.find((c) => c.key === p.color).hex,
   }));
@@ -2120,7 +3459,8 @@ const el = (tag, cls, text) => {
 
 // Settings are cleaned on load so a hand-edited or older save can never put the menu in a state it cannot draw.
 function cleanSettings(s = {}) {
-  const color = cleanColor(s.color);
+  const avatar = cleanAvatar(s.avatar);
+  const color = avatar.favorite !== 'none' ? avatar.favorite : cleanColor(s.color); // a picked Favorite is the colour
   const roster = cleanRoster(s.roster, color);
   return {
     mode: s.mode === 'pass' ? 'pass' : 'bots',
@@ -2128,7 +3468,7 @@ function cleanSettings(s = {}) {
     preset: PRESETS[s.preset] || s.preset === RANDOM_STYLE ? s.preset : 'balanced',
     color,
     name: cleanName(s.name),
-    avatar: cleanAvatar(s.avatar),
+    avatar,
     youPlay: s.youPlay !== false, // Pass & Play: is "you" one of the players
     sound: s.sound !== false, // dice sounds on unless switched off
     cardSet: s.cardSet === 'a' ? 'a' : 'original', // which card data file the game loads (takes effect after a reload)
@@ -2151,12 +3491,13 @@ function buildOptions() {
   if (settings.mode === 'pass') {
     seats = seatsFor(settings); // the checked stored players, in seating order, each with their own face and colour
   } else {
-    const you = { name: settings.name, isBot: false, me: true, avatar: personFace(settings.avatar) };
+    const you = { name: settings.name, isBot: false, me: true, avatar: cleanAvatar(settings.avatar) };
     const ids = drawOpponents(settings.players - 1, [...newSeed(), ...newSeed()]);
     const styles = Object.keys(PRESETS);
     const words = newSeed(); // one random word per AI, so a seat's style is chosen independently of the others
     seats = [you].concat(ids.map((id, i) => ({ name: AI_ROSTER[id].name, isBot: true, preset: settings.preset === RANDOM_STYLE ? styles[words[i] % styles.length] : settings.preset, botId: id, avatar: AI_ROSTER[id].defaultEmoji })));
   }
+  if (settings.mode === 'pass' && fixColorClashes(settings)) persistSettings(); // a Favorite picked since the last redraw wins its colour
   if (settings.mode !== 'pass') seatColors(seats.length, settings.color).forEach((hex, i) => { seats[i].color = hex; }); // Pass & Play players keep their own colours
   return { seats };
 }
@@ -2861,7 +4202,9 @@ function drawGame() {
     const name = el('div', 'name');
     const sw = el('span', 'swatch');
     sw.style.background = opts[i].color;
-    name.append(el('span', null, `${opts[i].avatar} ${s.name}`), sw);
+    const who = el('span', null);
+    who.append(faceNode(opts[i].avatar, 18), ` ${s.name}`);
+    name.append(who, sw);
     // Captured cards live in the chip (compact: crest + points; locked sets show a lock), so each player appears once, at the top.
     const pile = el('div', 'pile');
     s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
@@ -2909,7 +4252,8 @@ function throwDirection() {
 
 let coverSeat = -1; // the seat the phone was last handed to
 let passCover = null;
-function removePassCover() { if (passCover) { passCover.remove(); passCover = null; } }
+let passDetach = null; // stops the large avatar's blink/glance when the cover goes
+function removePassCover() { if (passDetach) { passDetach(); passDetach = null; } if (passCover) { passCover.remove(); passCover = null; } }
 // Only when several humans share the phone, and only when the player to move changed since the last cover.
 function needsPassCover() {
   const seats = session.options.seats || [];
@@ -2925,7 +4269,7 @@ function showPassCover(idx) {
   cover.setAttribute('aria-modal', 'true');
   cover.setAttribute('aria-label', `Pass the phone to ${seat.name}`);
   cover.style.setProperty('--pc', seat.color || '#888');
-  cover.append(el('div', 'pcbar'), el('div', 'pclab', 'Pass the phone to'), el('div', 'pcface', seat.avatar || ''), el('div', 'pcname', seat.name), el('div', 'pcnote', 'Do not look at the screen until you take the phone.'));
+  cover.append(el('div', 'pcbar'), el('div', 'pclab', 'Pass the phone to'), el('div', 'pcface'), el('div', 'pcname', seat.name), el('div', 'pcnote', 'Do not look at the screen until you take the phone.'));
   const ready = el('button', 'primary pcready', "I'm ready");
   ready.type = 'button';
   ready.addEventListener('click', () => {
@@ -2937,6 +4281,11 @@ function showPassCover(idx) {
   cover.appendChild(ready);
   document.body.appendChild(cover);
   passCover = cover;
+  const face = cover.querySelector('.pcface');
+  if (seat.avatar && typeof seat.avatar === 'object') { // a player: the large bust, blinking and glancing; an AI or an old save keeps its emoji
+    face.innerHTML = AVCore.avatarSVG(cleanAvatar(seat.avatar), { size: 140, label: null });
+    passDetach = avatarAnimator().attach(face.querySelector('svg'));
+  } else face.textContent = seat.avatar || '';
   ready.focus();
   announce(`Pass the phone to ${seat.name}`);
 }
@@ -3001,7 +4350,9 @@ function showGameOver() {
     const list = el('div', 'results');
     res.standings.forEach((r) => {
       const row = el('div', 'r' + (res.winners.includes(r.seat) ? ' win' : ''));
-      row.append(el('span', null, `${opts[r.seat].avatar} ${r.name}`), el('b', null, `${r.total} pts`));
+      const who = el('span', null);
+      who.append(faceNode(opts[r.seat].avatar, 20), ` ${r.name}`);
+      row.append(who, el('b', null, `${r.total} pts`));
       const sub = el('div', 'rsub', `${r.cards} ${r.cards === 1 ? 'card' : 'cards'} · ${r.clans} ${r.clans === 1 ? 'clan' : 'clans'} · ${breakdown(st, r.seat)}`);
       list.append(row, sub);
     });
@@ -3088,7 +4439,7 @@ function playerPill(pl, extra) {
   const pill = el('span', 'pl' + (!pl.you && !pl.name ? ' ph' : '') + (extra ? ` ${extra}` : ''));
   const sw = el('i', 'swatch');
   sw.style.background = COLORS.find((c) => c.key === pl.color).hex;
-  pill.append(sw, el('span', 'plface', personFace(pl.avatar)), el('span', 'plnm', displayName(pl)));
+  pill.append(sw, faceNode(pl.avatar, 24, 'plface'), el('span', 'plnm', displayName(pl)));
   return pill;
 }
 
@@ -3125,8 +4476,9 @@ function confirmDeletePlayer(name, onDelete) {
   });
 }
 
-// The player block shared by Settings and the Pass & Play editor: Name, the avatar picker and "Favorite color:" with its dropdown. `getName` gives what the
-// field shows ('' when the player has no name yet), `setName(raw)` stores it, `taken()` gives the colour keys the player cannot take. Returns { node, refresh }.
+// The player block shared by Settings and the Pass & Play editor: Name and the Diceverse avatar picker (its Favorite colour is the player's colour).
+// `getName` gives what the field shows ('' when the player has no name yet), `setName(raw)` stores it, `getAvatar()` / `setAvatar(a)` read and save the avatar,
+// `takenFavorites()` gives the Favorites other playing players hold. The picker's own name box is hidden: this Name row is the one name. Returns { node, refresh }.
 function buildPlayerBlock(o) {
   const node = el('div', 'plblock');
   const nameRow = el('div', 'setrow');
@@ -3141,64 +4493,23 @@ function buildPlayerBlock(o) {
   input.autocomplete = 'off';
   input.setAttribute('autocapitalize', 'words');
   input.addEventListener('input', () => o.setName(input.value));
-  input.addEventListener('change', () => { input.value = o.getName(); });
   nameRow.append(label, input);
   node.appendChild(nameRow);
-  const avPicker = buildAvatarPicker(o.getAvatar, o.setAvatar);
-  node.appendChild(avPicker.node);
-  const colRow = el('div', 'setrow colorrow'); // a title to the left like "Name:"; the open panel spans the whole row
-  const colLabel = el('label', null, 'Favorite color:');
-  colLabel.htmlFor = 'setcolor';
-  const row = el('div', 'ddrow one inrow');
-  const colBtn = el('button', 'ddbtn');
-  colBtn.id = 'setcolor';
-  colBtn.type = 'button';
-  colBtn.setAttribute('aria-label', 'Favorite color');
-  const swVal = el('i', 'sw');
-  colBtn.append(swVal, el('span', 'ddc', '▾'));
-  const colPanel = el('div', 'ddpanel clgrid');
-  colPanel.hidden = true;
-  const colButtons = [];
-  COLORS.forEach((c) => {
-    const b = el('button', 'swbtn');
-    b.type = 'button';
-    const dot = el('i');
-    dot.style.background = c.hex;
-    b.appendChild(dot);
-    b.setAttribute('aria-label', c.label);
-    b.addEventListener('click', () => { o.setColor(c.key); refresh(); closePanel(); });
-    colButtons.push([b, c.key]);
-    colPanel.appendChild(b);
+  const host = el('div', 'avhost');
+  node.appendChild(host);
+  const withName = (a) => ({ ...a, name: cleanRosterName(o.getName()) });
+  let detach = null; // the preview bust's animation; the picker hands over a new svg at every redraw
+  const picker = AVPick.createAvatarPicker(host, {
+    player: withName(o.getAvatar()),
+    takenFavorites: o.takenFavorites(),
+    onChange: (p) => o.setAvatar(withName(p)),
+    onPreview: (svg) => { if (detach) detach(); detach = svg ? avatarAnimator().attach(svg) : null; },
   });
-  row.append(colBtn);
-  colRow.append(colLabel, row, colPanel);
-  node.appendChild(colRow);
-  const closePanel = () => { colPanel.hidden = true; colBtn.setAttribute('aria-expanded', 'false'); };
-  const refresh = () => {
-    avPicker.refresh();
-    swVal.style.background = COLORS.find((c) => c.key === o.getColor()).hex;
-    const taken = o.taken();
-    colButtons.forEach(([b, key]) => {
-      b.setAttribute('aria-pressed', String(o.getColor() === key));
-      b.disabled = taken.includes(key) && o.getColor() !== key; // a colour another playing player has is grayed out
-    });
-  };
-  colBtn.addEventListener('click', () => {
-    const willOpen = colPanel.hidden;
-    refresh();
-    closePanel();
-    if (willOpen) { colPanel.hidden = false; colBtn.setAttribute('aria-expanded', 'true'); }
-  });
-  // a tap outside the open panel (or its button) and Escape close it
-  const away = (e) => {
-    if (!node.isConnected) { document.removeEventListener('click', away); return; }
-    if (![colBtn, colPanel].some((n) => n.contains(e.target))) closePanel();
-  };
-  document.addEventListener('click', away);
-  node.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !colPanel.hidden) { e.stopPropagation(); closePanel(); } });
-  closePanel();
-  refresh();
-  return { node, refresh };
+  const pickerName = host.querySelector('.dv-name');
+  if (pickerName && pickerName.closest('label')) pickerName.closest('label').hidden = true;
+  input.addEventListener('change', () => { input.value = o.getName(); picker.setPlayer(withName(o.getAvatar())); });
+  avTeardown.push(() => { if (detach) detach(); detach = null; picker.destroy(); });
+  return { node, refresh: () => {} };
 }
 
 // The full-screen Players screen: who plays (a checkbox), the seating order (drag the handle), tap a pill to edit that player, a red X deletes, "Add player",
@@ -3226,6 +4537,7 @@ function openPlayersScreen() {
 
     const maxPlayers = () => MAX_SEATS;
     const render = () => {
+      destroyAvatarBlocks(); // the editor below is rebuilt, so its picker and animation go first
       if (enforceMax(settings, maxPlayers())) persistSettings();
       const players = listPlayers(settings);
       const count = playingCount(settings);
@@ -3334,10 +4646,14 @@ function openPlayersScreen() {
             },
             placeholder: pl.you ? 'You' : `Player ${pl.n}`,
             getAvatar: () => (pl.you ? settings.avatar : settings.roster[pl.index].avatar),
-            setAvatar: (a) => { if (pl.you) settings.avatar = a; else settings.roster[pl.index].avatar = a; persistSettings(); row.querySelector('.plface').textContent = personFace(a); },
-            getColor: () => (pl.you ? settings.color : settings.roster[pl.index].color),
-            setColor: (key) => { if (pl.you) settings.color = key; else settings.roster[pl.index].color = key; persistSettings(); row.querySelector('.swatch').style.background = COLORS.find((c) => c.key === key).hex; },
-            taken: () => takenColors(settings, pl.id),
+            setAvatar: (a) => {
+              const t = pl.you ? settings : settings.roster[pl.index];
+              applyAvatar(t, a);
+              persistSettings();
+              row.querySelector('.plface').replaceWith(faceNode(t.avatar, 24, 'plface'));
+              row.querySelector('.swatch').style.background = COLORS.find((c) => c.key === t.color).hex;
+            },
+            takenFavorites: () => takenFavs(settings, pl.id),
           });
           ed.appendChild(block.node);
           listBox.appendChild(ed);
@@ -3370,7 +4686,7 @@ function openPlayersScreen() {
         const tiles = el('div', 'pltiles');
         round.forEach((r) => {
           const t = el('div', 'pltile' + (final && r.id === result.winner ? ' win' : ''));
-          t.append(el('span', 'plface', personFace(byId[r.id].avatar)));
+          t.append(faceNode(byId[r.id].avatar, 40, 'plface'));
           const die = el('div', 'pldie');
           die.innerHTML = flatDieSvg(r.value);
           t.append(die, el('span', 'plnm', displayName(byId[r.id])));
@@ -3406,97 +4722,7 @@ function openPlayersScreen() {
       next();
     });
     render();
-  }, () => renderMenu(), true); // redraw the menu when the screen closes: its line shows who is playing
-}
-
-// The avatar picker (Settings and the Pass & Play player editor): a live preview, AGE and STYLE rows beside it, a row of six skin tones and under them a
-// gallery of faces (two rows, the list depends on age and style). Until something is chosen the preview shows the plain 👤 and nothing is selected; the first
-// tap fills the missing choices as Adult and Male (and the first tone). Every tap calls setAvatar(new avatar) and refreshes. Returns { node, refresh }.
-function buildAvatarPicker(getAvatar, setAvatar) {
-  const node = el('div', 'avwrap');
-  const pick = el('div', 'avpick');
-  const prev = el('div', 'avprev');
-  prev.setAttribute('aria-hidden', 'true');
-  const ctl = el('div', 'avctl');
-  const chosen = () => getAvatar().age !== 'none' && getAvatar().style !== 'none';
-  const gallery = el('div', 'avgal');
-  gallery.setAttribute('role', 'group');
-  gallery.setAttribute('aria-label', 'Face');
-  let galKey = '';
-  const drawGallery = () => {
-    const a = getAvatar();
-    const age = chosen() ? a.age : 'adult';
-    const style = chosen() ? a.style : 'male';
-    const key = age + (age === 'child' ? '' : style);
-    if (key !== galKey) { // the list only changes with age or style
-      galKey = key;
-      gallery.innerHTML = '';
-      looksFor(age, style).forEach((look, k) => {
-        const b = el('button', 'avface');
-        b.type = 'button';
-        b.dataset.look = look;
-        b.setAttribute('aria-label', `Face ${k + 1}`);
-        b.addEventListener('click', () => setPatch({ look }));
-        gallery.appendChild(b);
-      });
-    }
-    [...gallery.children].forEach((b) => {
-      b.textContent = withTone(b.dataset.look, a.tone);
-      b.setAttribute('aria-pressed', String(chosen() && a.look === b.dataset.look));
-    });
-  };
-  const refresh = () => {
-    prev.textContent = personFace(getAvatar());
-    segs.forEach(([b, key, val]) => b.setAttribute('aria-pressed', String(chosen() && getAvatar()[key] === val)));
-    toneBtns.forEach(([b, t]) => b.setAttribute('aria-pressed', String(chosen() && getAvatar().tone === t)));
-    drawGallery();
-  };
-  const setPatch = (patch) => {
-    const a = getAvatar();
-    // a new age or style keeps the face when the new list has it, otherwise cleanAvatar gives that list's first face
-    const next = { age: chosen() ? a.age : 'adult', style: chosen() ? a.style : 'male', tone: a.tone, look: chosen() ? a.look : '', ...patch };
-    if (patch.style && next.age === 'child' && !patch.look) next.look = ''; // a child's Style still picks the boy or the girl
-    setAvatar(cleanAvatar(next));
-    refresh();
-  };
-  const segs = [];
-  const mkSeg = (title, key, items) => {
-    const box = el('div', 'avrow');
-    box.appendChild(el('span', 'avlab', title));
-    const grp = el('div', 'avseg');
-    grp.setAttribute('role', 'group');
-    grp.setAttribute('aria-label', title);
-    items.forEach((it) => {
-      const b = el('button', 'avsegbtn', it.label);
-      b.type = 'button';
-      b.setAttribute('aria-label', `${title}: ${it.label}`);
-      b.addEventListener('click', () => setPatch({ [key]: it.key }));
-      segs.push([b, key, it.key]);
-      grp.appendChild(b);
-    });
-    box.appendChild(grp);
-    return box;
-  };
-  ctl.append(mkSeg('Age', 'age', AGES), mkSeg('Style', 'style', STYLES));
-  pick.append(prev, ctl);
-  const toneRow = el('div', 'avtones');
-  toneRow.setAttribute('role', 'group');
-  toneRow.setAttribute('aria-label', 'Skin tone');
-  const toneBtns = [];
-  TONE_COLORS.forEach((hex, t) => {
-    const b = el('button', 'avtone');
-    b.type = 'button';
-    const dot = el('i');
-    dot.style.background = hex;
-    b.appendChild(dot);
-    b.setAttribute('aria-label', `Skin tone ${t + 1}`);
-    b.addEventListener('click', () => setPatch({ tone: t }));
-    toneBtns.push([b, t]);
-    toneRow.appendChild(b);
-  });
-  node.append(pick, toneRow, gallery);
-  refresh();
-  return { node, refresh };
+  }, () => { destroyAvatarBlocks(); renderMenu(); }, true); // redraw the menu when the screen closes: its line shows who is playing
 }
 
 // Settings: your name, avatar and favorite color. Redraws the menu on close so Solo vs AI shows the new face.
@@ -3509,10 +4735,8 @@ function openSettings() {
       setName: (raw) => { settings.name = cleanName(raw); persistSettings(); },
       placeholder: 'You',
       getAvatar: () => settings.avatar,
-      setAvatar: (a) => { settings.avatar = a; persistSettings(); },
-      getColor: () => settings.color,
-      setColor: (key) => { settings.color = key; persistSettings(); },
-      taken: () => (settings.mode === 'pass' ? takenColors(settings, YOU) : []), // colours only have to differ in Pass & Play; AI seats take the leftovers
+      setAvatar: (a) => { applyAvatar(settings, a); persistSettings(); },
+      takenFavorites: () => (settings.mode === 'pass' ? takenFavs(settings, YOU) : []), // Favorites only have to differ in Pass & Play; AI seats take the leftover colours
     });
     const done = el('button', 'secondary', 'Done');
     done.type = 'button';
@@ -3531,7 +4755,7 @@ function openSettings() {
       settings.cardSet = v; persistSettings(); location.reload();
     }));
     sheet.append(block.node, soundRow, setRow, done);
-  }, () => renderMenu(), false, true);
+  }, () => { destroyAvatarBlocks(); renderMenu(); }, false, true);
 }
 
 // Offline: sw.js saves this page and the sounds. Skipped where there is no service worker (a file opened from disk, old browsers); a failure changes nothing.
