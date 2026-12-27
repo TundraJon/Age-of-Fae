@@ -79,6 +79,8 @@ export function setup(options, rng) {
     seats,
     current: 0,
     center: CARDS.map((c) => c.id),
+    siege: {}, // Thorn Siege: failed attacks on a centre card so far (card id > count)
+    overgrown: [], // cards that revolted (4 failed attacks): set aside, capturable only with an extra Monarch line, no longer centre cards
     turn: freshTurn(),
     over: false,
   };
@@ -99,6 +101,7 @@ export function isOver(state) {
 // Cards the current seat may go after: everything in the centre, plus opponents' cards whose clan is not locked.
 function targets(state, seat) {
   const list = state.center.map((id) => ({ id, from: -1 }));
+  state.overgrown.forEach((id) => list.push({ id, from: -2 })); // an Overgrown card: from is -2 (not a seat, not the centre)
   state.seats.forEach((s, i) => {
     if (i === seat) return;
     s.captured.forEach((id) => {
@@ -238,10 +241,11 @@ function capture(s, events, rng) {
   const me = s.seats[s.current];
   const { card, from } = s.turn.target;
   if (from === -1) s.center = s.center.filter((id) => id !== card);
+  else if (from === -2) s.overgrown = s.overgrown.filter((id) => id !== card);
   else s.seats[from].captured = s.seats[from].captured.filter((id) => id !== card);
   me.captured.push(card);
   events.push({ type: 'CAPTURED', seat: s.current, card, from });
-  if (from !== -1) earnTactic(s, from, rng, events, 'stolen'); // steal compensation: the victim draws a tactic card
+  if (from >= 0) earnTactic(s, from, rng, events, 'stolen'); // steal compensation: the victim draws a tactic card
   // Clan complete: lock it. A 1-card clan therefore locks the instant it is captured.
   const clan = CARD[card].clan;
   if (me.captured.filter((id) => CARD[id].clan === clan).length === CLANS[clan].cards) {
@@ -260,9 +264,31 @@ function capture(s, events, rng) {
   } else nextTurn(s, events);
 }
 
+// Thorn Siege: a failed attack on a CENTRE card turns it one step; at 4 it goes Overgrown. The last centre card going Overgrown ends the game.
+function failCentre(s, events) {
+  const tg = s.turn.target;
+  if (!tg || tg.from !== -1) return false;
+  const n = (s.siege[tg.card] || 0) + 1;
+  if (n < 4) {
+    s.siege[tg.card] = n;
+    events.push({ type: 'SIEGE', card: tg.card, n });
+    return false;
+  }
+  delete s.siege[tg.card];
+  s.center = s.center.filter((id) => id !== tg.card);
+  s.overgrown.push(tg.card);
+  events.push({ type: 'OVERGROWN', card: tg.card });
+  if (s.center.length === 0) {
+    s.over = true;
+    events.push({ type: 'GAME_OVER' });
+    return true;
+  }
+  return false;
+}
+
 function bust(s, events) {
   events.push({ type: 'BUST', seat: s.current });
-  nextTurn(s, events);
+  if (!failCentre(s, events)) nextTurn(s, events);
 }
 
 export function apply(state, action, rng) {
@@ -299,18 +325,19 @@ export function apply(state, action, rng) {
       if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
     }
   } else if (action.type === 'CHOOSE') {
-    const from = s.center.includes(action.card) ? -1 : s.seats.findIndex((x) => x.captured.includes(action.card));
+    const from = s.center.includes(action.card) ? -1 : s.overgrown.includes(action.card) ? -2 : s.seats.findIndex((x) => x.captured.includes(action.card));
     const c = CARD[action.card];
     // Stealing adds the card's extra standalone Monarch line (if it has one) on top of the printed lines.
     t.target = { card: c.id, from };
-    t.lines = [...clone(c.lines), ...(from !== -1 && c.steal ? [['M']] : [])];
+    // An Overgrown card always needs the extra Monarch line, even one that cannot be stolen.
+    t.lines = [...clone(c.lines), ...(from === -2 || (from >= 0 && c.steal) ? [['M']] : [])];
     t.filled = t.lines.map(() => false);
     t.phase = 'act';
     events.push({ type: 'TARGETED', seat: s.current, card: c.id, from });
     // Gale Strike (a rule for everyone): a first roll that already covers every line captures the card outright. A held Hollow Guardian on a steal adds its
     // 1-Sprite line to what the roll must show (and is spent when it does). A card chosen after a Wild Magic recast still counts as the first roll.
     if (t.first) {
-      const guard = from !== -1 && s.seats[from].tactic === 'hollow';
+      const guard = from >= 0 && s.seats[from].tactic === 'hollow';
       if (coversAll(guard ? [...t.lines, 1] : t.lines, t.dice)) {
         if (guard) {
           s.seats[from].tactic = null;
@@ -333,7 +360,7 @@ export function apply(state, action, rng) {
     events.push({ type: 'PLACED', seat: s.current, line: action.line, ids: action.ids });
     // Hollow Guardian: only when a steal would otherwise succeed (every line filled) it plays itself, so it is never burned by a failed attack.
     // The attacker must then also cover one extra flat 1-Sprite line with the dice they have left (no dice left = the steal fails).
-    if (t.filled.every(Boolean) && t.target.from !== -1 && s.seats[t.target.from].tactic === 'hollow') {
+    if (t.filled.every(Boolean) && t.target.from >= 0 && s.seats[t.target.from].tactic === 'hollow') {
       s.seats[t.target.from].tactic = null;
       t.lines.push(1);
       t.filled.push(false);
@@ -461,7 +488,7 @@ function scoreAfterTaking(obs, seat, id) {
 }
 
 // A card's lines as this seat would face them. A steal adds the extra Monarch line, same as apply() does on CHOOSE.
-const cardLines = (id, from) => [...CARD[id].lines, ...(from !== -1 && CARD[id].steal ? [['M']] : [])];
+const cardLines = (id, from) => [...CARD[id].lines, ...(from === -2 || (from >= 0 && CARD[id].steal) ? [['M']] : [])];
 
 // Share of target picks where Bold / Cautious ignore their rule and go for another card (Jon's call: 15%).
 const NOISE = 0.15;

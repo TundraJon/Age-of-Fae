@@ -169,6 +169,10 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 
 /* ---- 6b: the table ---- */
 .turnline { color: var(--muted); text-align: center; min-height: 1.4em; font-weight: 700; }
+.overgrown { margin-top: 8px; }
+.ovhead { font-size: 0.78rem; color: #86c98a; margin: 0 0 4px 2px; letter-spacing: 0.02em; }
+.siegebadge { position: absolute; left: 4px; bottom: 3px; font-size: 0.62rem; font-weight: 700; color: var(--gold, #fbbf24); background: rgba(0,0,0,0.55); border-radius: 6px; padding: 0 4px; }
+.ctile { position: relative; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } /* info tiles: all 14 centre cards at once */
 .cpanel { padding: 8px; }
 .cpanel h2 { margin-bottom: 5px; }
@@ -424,7 +428,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.40';
+const APP_VERSION = '0.41';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2954,6 +2958,8 @@ function setup(options, rng) {
     seats,
     current: 0,
     center: CARDS.map((c) => c.id),
+    siege: {}, // Thorn Siege: failed attacks on a centre card so far (card id > count)
+    overgrown: [], // cards that revolted (4 failed attacks): set aside, capturable only with an extra Monarch line, no longer centre cards
     turn: freshTurn(),
     over: false,
   };
@@ -2974,6 +2980,7 @@ function isOver(state) {
 // Cards the current seat may go after: everything in the centre, plus opponents' cards whose clan is not locked.
 function targets(state, seat) {
   const list = state.center.map((id) => ({ id, from: -1 }));
+  state.overgrown.forEach((id) => list.push({ id, from: -2 })); // an Overgrown card: from is -2 (not a seat, not the centre)
   state.seats.forEach((s, i) => {
     if (i === seat) return;
     s.captured.forEach((id) => {
@@ -3113,10 +3120,11 @@ function capture(s, events, rng) {
   const me = s.seats[s.current];
   const { card, from } = s.turn.target;
   if (from === -1) s.center = s.center.filter((id) => id !== card);
+  else if (from === -2) s.overgrown = s.overgrown.filter((id) => id !== card);
   else s.seats[from].captured = s.seats[from].captured.filter((id) => id !== card);
   me.captured.push(card);
   events.push({ type: 'CAPTURED', seat: s.current, card, from });
-  if (from !== -1) earnTactic(s, from, rng, events, 'stolen'); // steal compensation: the victim draws a tactic card
+  if (from >= 0) earnTactic(s, from, rng, events, 'stolen'); // steal compensation: the victim draws a tactic card
   // Clan complete: lock it. A 1-card clan therefore locks the instant it is captured.
   const clan = CARD[card].clan;
   if (me.captured.filter((id) => CARD[id].clan === clan).length === CLANS[clan].cards) {
@@ -3135,9 +3143,31 @@ function capture(s, events, rng) {
   } else nextTurn(s, events);
 }
 
+// Thorn Siege: a failed attack on a CENTRE card turns it one step; at 4 it goes Overgrown. The last centre card going Overgrown ends the game.
+function failCentre(s, events) {
+  const tg = s.turn.target;
+  if (!tg || tg.from !== -1) return false;
+  const n = (s.siege[tg.card] || 0) + 1;
+  if (n < 4) {
+    s.siege[tg.card] = n;
+    events.push({ type: 'SIEGE', card: tg.card, n });
+    return false;
+  }
+  delete s.siege[tg.card];
+  s.center = s.center.filter((id) => id !== tg.card);
+  s.overgrown.push(tg.card);
+  events.push({ type: 'OVERGROWN', card: tg.card });
+  if (s.center.length === 0) {
+    s.over = true;
+    events.push({ type: 'GAME_OVER' });
+    return true;
+  }
+  return false;
+}
+
 function bust(s, events) {
   events.push({ type: 'BUST', seat: s.current });
-  nextTurn(s, events);
+  if (!failCentre(s, events)) nextTurn(s, events);
 }
 
 function apply(state, action, rng) {
@@ -3174,18 +3204,19 @@ function apply(state, action, rng) {
       if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
     }
   } else if (action.type === 'CHOOSE') {
-    const from = s.center.includes(action.card) ? -1 : s.seats.findIndex((x) => x.captured.includes(action.card));
+    const from = s.center.includes(action.card) ? -1 : s.overgrown.includes(action.card) ? -2 : s.seats.findIndex((x) => x.captured.includes(action.card));
     const c = CARD[action.card];
     // Stealing adds the card's extra standalone Monarch line (if it has one) on top of the printed lines.
     t.target = { card: c.id, from };
-    t.lines = [...clone(c.lines), ...(from !== -1 && c.steal ? [['M']] : [])];
+    // An Overgrown card always needs the extra Monarch line, even one that cannot be stolen.
+    t.lines = [...clone(c.lines), ...(from === -2 || (from >= 0 && c.steal) ? [['M']] : [])];
     t.filled = t.lines.map(() => false);
     t.phase = 'act';
     events.push({ type: 'TARGETED', seat: s.current, card: c.id, from });
     // Gale Strike (a rule for everyone): a first roll that already covers every line captures the card outright. A held Hollow Guardian on a steal adds its
     // 1-Sprite line to what the roll must show (and is spent when it does). A card chosen after a Wild Magic recast still counts as the first roll.
     if (t.first) {
-      const guard = from !== -1 && s.seats[from].tactic === 'hollow';
+      const guard = from >= 0 && s.seats[from].tactic === 'hollow';
       if (coversAll(guard ? [...t.lines, 1] : t.lines, t.dice)) {
         if (guard) {
           s.seats[from].tactic = null;
@@ -3208,7 +3239,7 @@ function apply(state, action, rng) {
     events.push({ type: 'PLACED', seat: s.current, line: action.line, ids: action.ids });
     // Hollow Guardian: only when a steal would otherwise succeed (every line filled) it plays itself, so it is never burned by a failed attack.
     // The attacker must then also cover one extra flat 1-Sprite line with the dice they have left (no dice left = the steal fails).
-    if (t.filled.every(Boolean) && t.target.from !== -1 && s.seats[t.target.from].tactic === 'hollow') {
+    if (t.filled.every(Boolean) && t.target.from >= 0 && s.seats[t.target.from].tactic === 'hollow') {
       s.seats[t.target.from].tactic = null;
       t.lines.push(1);
       t.filled.push(false);
@@ -3336,7 +3367,7 @@ function scoreAfterTaking(obs, seat, id) {
 }
 
 // A card's lines as this seat would face them. A steal adds the extra Monarch line, same as apply() does on CHOOSE.
-const cardLines = (id, from) => [...CARD[id].lines, ...(from !== -1 && CARD[id].steal ? [['M']] : [])];
+const cardLines = (id, from) => [...CARD[id].lines, ...(from === -2 || (from >= 0 && CARD[id].steal) ? [['M']] : [])];
 
 // Share of target picks where Bold / Cautious ignore their rule and go for another card (Jon's call: 15%).
 const NOISE = 0.15;
@@ -3917,7 +3948,7 @@ function buildLayout(sess) {
 }
 
 // A centre card as an information tile (art pass: all 14 fit on screen). Tapping it opens the full card (see `drawCardView`).
-function tileEl(card, onPick, picked) {
+function tileEl(card, onPick, picked, siege = 0) {
   const clan = fae.CLANS[card.clan];
   const tile = el(onPick ? 'button' : 'div', 'ctile' + (onPick ? ' target' : '') + (picked ? ' picked' : ''));
   tile.style.setProperty('--cc', CLAN_COLORS[card.clan]);
@@ -3930,6 +3961,11 @@ function tileEl(card, onPick, picked) {
   const right = el('div', 'tr');
   card.lines.forEach((ln) => right.appendChild(lineEl(ln)));
   tile.append(left, right);
+  if (siege) { // Thorn Siege: one turn per failed attack, shown as a badge on the card
+    const sb = el('span', 'siegebadge', `\u21BA ${siege}/4`);
+    sb.setAttribute('aria-label', `Thorn Siege ${siege} of 4`);
+    tile.appendChild(sb);
+  }
   if (onPick) {
     tile.type = 'button';
     tile.dataset.key = `c${card.id}`;
@@ -4002,10 +4038,12 @@ function describe(events) {
   const name = (i) => session.state.seats[i].name;
   const out = [];
   events.forEach((e) => {
-    if (e.type === 'CAPTURED') out.push(`${name(e.seat)} captured ${CARD_BY_ID[e.card].name}${e.from === -1 ? '' : ` from ${name(e.from)}`}.`);
+    if (e.type === 'CAPTURED') out.push(`${name(e.seat)} captured ${CARD_BY_ID[e.card].name}${e.from === -1 ? '' : e.from === -2 ? ' from the Overgrown' : ` from ${name(e.from)}`}.`);
     else if (e.type === 'CLAN_LOCKED') out.push(`${fae.CLANS[e.clan].name} is locked.`);
     else if (e.type === 'BUST') out.push(`${name(e.seat)} busted and took nothing.`);
-    else if (e.type === 'GALE_STRIKE') out.push(`${name(e.seat)} struck with Gale: the first roll covered every line!`);
+    else if (e.type === 'GALE_STRIKE') out.push(`${name(e.seat)} used Gale Strike: the first roll covered every line!`);
+    else if (e.type === 'SIEGE') out.push(`Thorn Siege: ${CARD_BY_ID[e.card].name} turns (${e.n} of 4).`);
+    else if (e.type === 'OVERGROWN') out.push(`${CARD_BY_ID[e.card].name} is Overgrown! It is set aside: capture it with an extra Monarch line.`);
     else if (e.type === 'HUNT_DECLARED') out.push(`${name(e.seat)} declared a Wild Hunt on the ${fae.CLANS[e.clan].name}!`);
     else if (e.type === 'CHAIN') out.push(`${name(e.seat)} hunts on: another ${fae.CLANS[e.clan].name} card.`);
     else if (e.type === 'TACTIC_PLAYED') out.push(`${name(e.seat)} played ${TACTIC_NAME(e.tactic)}.`);
@@ -4097,8 +4135,8 @@ function drawCardView(st) {
   if (id == null) return;
   const card = CARD_BY_ID[id];
   const clan = fae.CLANS[card.clan];
-  const from = committed ? t.target.from : (st.center.includes(id) ? -1 : st.seats.findIndex((s) => s.captured.includes(id)));
-  const lines = committed ? t.lines : [...card.lines, ...(from !== -1 && card.steal ? [['M']] : [])]; // the steal's extra Monarch line, as apply() adds it (a Hollow Guardian's extra line appears only once the rest is filled)
+  const from = committed ? t.target.from : (st.center.includes(id) ? -1 : st.overgrown.includes(id) ? -2 : st.seats.findIndex((s) => s.captured.includes(id)));
+  const lines = committed ? t.lines : [...card.lines, ...(from === -2 || (from >= 0 && card.steal) ? [['M']] : [])]; // the steal's (or an Overgrown card's) extra Monarch line, as apply() adds it (a Hollow Guardian's extra line appears only once the rest is filled)
   const filled = committed ? t.filled : lines.map(() => false);
   const playable = human && !busy && (committed ? t.phase === 'act' : t.phase === 'choose');
   const view = el('div', 'cardview');
@@ -4134,7 +4172,7 @@ function drawCardView(st) {
     return b;
   };
   // The steal's extra crown line is a separate badge in the card's top-left corner, well away from line one, so it never reads as part of it.
-  const extra = lines.length > card.lines.length ? lines.length - 1 : -1;
+  // Extra lines (a steal's or Overgrown card's Monarch, then a Hollow Guardian's 1-Sprite line) stack down the corner as separate badges.
   card.lines.forEach((ln, i) => {
     const row = el('div', 'cvrow');
     row.appendChild(lineBtn(ln, i));
@@ -4142,7 +4180,7 @@ function drawCardView(st) {
   });
   const body = el('div', 'cvbody');
   body.append(art, box);
-  if (extra !== -1) { const sb = lineBtn(lines[extra], extra); sb.classList.add('stealbadge'); body.appendChild(sb); }
+  for (let k = card.lines.length; k < lines.length; k++) { const sb = lineBtn(lines[k], k); sb.classList.add('stealbadge'); sb.style.top = `${8 + (k - card.lines.length) * 44}px`; body.appendChild(sb); }
   view.append(head, tab, size, body);
   const wrap = el('div', 'cardwrap');
   wrap.appendChild(view);
@@ -4289,7 +4327,16 @@ function drawGame() {
   ui.centerHead.textContent = `Centre · ${st.center.length} left`;
   ui.center.innerHTML = '';
   const live = rowsUsed(layout, new Set(st.center)); // a row with no cards left is skipped, so the table shrinks
-  layout.forEach((id, i) => { if (live.has(Math.floor(i / COLS))) ui.center.appendChild(st.center.includes(id) ? tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked) : el('div', 'cgap')); }); // a gap keeps its slot within a live row
+  layout.forEach((id, i) => { if (live.has(Math.floor(i / COLS))) ui.center.appendChild(st.center.includes(id) ? tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked, st.siege[id] || 0) : el('div', 'cgap')); }); // a gap keeps its slot within a live row
+  // Overgrown cards (4 failed attacks) wait here, outside the centre: anyone may attack one, with an extra Monarch line.
+  ui.overgrown.innerHTML = '';
+  ui.overgrown.hidden = !st.overgrown.length;
+  if (st.overgrown.length) {
+    ui.overgrown.appendChild(el('div', 'ovhead', `Overgrown \u00B7 ${st.overgrown.length} (needs an extra Monarch)`));
+    const row = el('div', 'cards');
+    st.overgrown.forEach((id) => row.appendChild(tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
+    ui.overgrown.appendChild(row);
+  }
 
   if (keep) { const e = app.querySelector(`[data-key="${keep}"]`); if (e && !e.disabled) e.focus(); }
   // A drawn tactic card while already holding one: the owner keeps one of the two (asked once, at their own turn).
@@ -4453,9 +4500,9 @@ function enterGame() {
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
   bar.append(menu);
-  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), centerHead: el('h2'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
+  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), overgrown: el('div', 'overgrown'), centerHead: el('h2'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
   const centerPanel = el('div', 'panel cpanel');
-  centerPanel.append(ui.centerHead, ui.center);
+  centerPanel.append(ui.centerHead, ui.center, ui.overgrown);
   const toast = el('div', 'toast');
   toast.id = 'toast';
   toast.setAttribute('aria-hidden', 'true');
