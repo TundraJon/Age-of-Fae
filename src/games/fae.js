@@ -57,9 +57,10 @@ export const meta = {
   houseRules: [],
 };
 
+// hunt: the clan a Wild Hunt was declared on this attack; chain: the clan this turn is a Wild Hunt follow-up on (only its cards can be targeted);
 // sidestep/side2: Sidestep played (second line allowed after the first is placed); lastLost: the die just sacrificed (Rekindle can return it);
 // first: no die has been placed or lost yet (the true first roll); earned: a roll already earned a card this attack; feints: voluntary sacrifices used (one allowed).
-const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0, sidestep: false, side2: false, lastLost: null });
+const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0, sidestep: false, side2: false, lastLost: null, hunt: null, chain: null });
 
 export function setup(options, rng) {
   const opts = { ...options };
@@ -104,7 +105,8 @@ function targets(state, seat) {
       if (!s.locked.includes(CARD[id].clan)) list.push({ id, from: i });
     });
   });
-  return list;
+  // A Wild Hunt follow-up turn may only go after a card of the hunted clan.
+  return state.turn.chain ? list.filter((c) => CARD[c.id].clan === state.turn.chain) : list;
 }
 
 // Every way to cover a symbol line, e.g. ['B','D'] = one Moonbeam die + one Dragonfly die.
@@ -159,6 +161,17 @@ export function cannotFinish(state) {
   return t.phase === 'act' && !t.side2 && placeOptions(t).length === 0 && free - 1 < need;
 }
 
+// Wild Hunt: on the first roll against a CENTRE card, if the roll shows the card's top line (the first line shown) AND a spare Monarch, that Monarch may be
+// sacrificed to declare a hunt on the card's clan. Each action names the Monarch to give up (only those whose loss still leaves the top line showing).
+function huntActions(state) {
+  const t = state.turn;
+  if (t.phase !== 'act' || !t.first || t.hunt || t.chain || !t.target || t.target.from !== -1) return [];
+  return t.dice.filter((d) => d.state === 'free' && d.value === FACE.M).filter((m) => {
+    const rest = t.dice.map((d) => (d.id === m.id ? { ...d, state: 'out' } : d));
+    return placeOptions({ dice: rest, lines: [t.lines[0]], filled: [false] }).length > 0;
+  }).map((m) => ({ type: 'HUNT', ids: [m.id] }));
+}
+
 // Tactic plays for the card in hand: a reroll of some free dice, once a roll is on the table (choosing a card or placing dice).
 function tacticActions(state, seat) {
   const me = state.seats[seat];
@@ -192,7 +205,7 @@ export function legalActions(state, seat) {
   const places = placeOptions(t);
   const sacrifices = places.length === 0 || t.feints < 1 ? t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] })) : [];
   // After Sidestep's first line, the second is optional: rolling on instead is allowed.
-  return [...places, ...sacrifices, ...(t.side2 ? [{ type: 'ROLL' }] : []), ...tacticActions(state, seat), ...giveUp];
+  return [...places, ...sacrifices, ...(t.side2 ? [{ type: 'ROLL' }] : []), ...huntActions(state), ...tacticActions(state, seat), ...giveUp];
 }
 
 const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
@@ -224,6 +237,12 @@ function capture(s, events, rng) {
   if (s.center.length === 0) {
     s.over = true;
     events.push({ type: 'GAME_OVER' });
+  } else if (s.turn.hunt && targets({ ...s, turn: { chain: s.turn.hunt } }, s.current).length) {
+    // Wild Hunt: the captor takes another turn against a card of the hunted clan (a normal turn: no new hunt, and it must capture to go on).
+    const hunted = s.turn.hunt;
+    events.push({ type: 'CHAIN', seat: s.current, clan: hunted });
+    s.turn = freshTurn();
+    s.turn.chain = hunted;
   } else nextTurn(s, events);
 }
 
@@ -296,6 +315,12 @@ export function apply(state, action, rng) {
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else if (t.sidestep) { t.sidestep = false; t.side2 = true; } // Sidestep: stay on this roll for a second line
     else { t.side2 = false; t.phase = 'roll'; }
+  } else if (action.type === 'HUNT') {
+    // Wild Hunt declared: the Monarch is given up (a lost die, not a feint) and the attack goes on as normal; a capture then chains.
+    t.dice.find((d) => d.id === action.ids[0]).state = 'out';
+    t.hunt = CARD[t.target.card].clan;
+    t.first = false;
+    events.push({ type: 'HUNT_DECLARED', seat: s.current, clan: t.hunt, id: action.ids[0] });
   } else if (action.type === 'GIVEUP') {
     events.push({ type: 'GAVE_UP', seat: s.current });
     bust(s, events);
@@ -510,7 +535,7 @@ export function candidatePlans(obs, seat) {
   // A lost card: give up at once (same bust as sacrificing to the end, minus the dead time). One plan, so no search runs.
   if (cannotFinish(obs)) return [[{ type: 'GIVEUP' }]];
   return legalActions(obs, seat)
-    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC') // the search itself keeps its old action set (no tactic plays yet)
+    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT') // the search itself keeps its old action set (no tactic plays yet)
     .filter((a) => {
       const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
@@ -530,7 +555,7 @@ function keepValue(d, turn) {
 // Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
 // Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
 function botAction(state) {
-  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC');
+  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT');
   const t = state.turn;
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');

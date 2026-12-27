@@ -222,6 +222,7 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 .dockbar { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: #0e1f1a; border: 1px solid var(--line); }
 .dockbar > button { height: 44px; min-height: 44px; font-size: 1rem; } /* row 1 is always one button of this size */
 .tacbadge { font-size: 0.72rem; color: var(--accent, #a78bfa); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.huntnote { text-align: center; font-size: 0.8rem; color: var(--accent, #a78bfa); margin-top: 4px; }
 .tacbtn { width: 100%; height: 40px; min-height: 40px; font-size: 0.95rem; margin-top: 6px; }
 .dockrow { display: flex; gap: 8px; }
 .dockrow > button { height: 44px; min-height: 44px; font-size: 1rem; padding: 0 6px; }
@@ -423,7 +424,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.38';
+const APP_VERSION = '0.39';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2931,9 +2932,10 @@ const meta = {
   houseRules: [],
 };
 
+// hunt: the clan a Wild Hunt was declared on this attack; chain: the clan this turn is a Wild Hunt follow-up on (only its cards can be targeted);
 // sidestep/side2: Sidestep played (second line allowed after the first is placed); lastLost: the die just sacrificed (Rekindle can return it);
 // first: no die has been placed or lost yet (the true first roll); earned: a roll already earned a card this attack; feints: voluntary sacrifices used (one allowed).
-const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0, sidestep: false, side2: false, lastLost: null });
+const freshTurn = () => ({ phase: 'roll', dice: createPool(DICE, 6), target: null, lines: [], filled: [], first: true, earned: false, feints: 0, sidestep: false, side2: false, lastLost: null, hunt: null, chain: null });
 
 function setup(options, rng) {
   const opts = { ...options };
@@ -2978,7 +2980,8 @@ function targets(state, seat) {
       if (!s.locked.includes(CARD[id].clan)) list.push({ id, from: i });
     });
   });
-  return list;
+  // A Wild Hunt follow-up turn may only go after a card of the hunted clan.
+  return state.turn.chain ? list.filter((c) => CARD[c.id].clan === state.turn.chain) : list;
 }
 
 // Every way to cover a symbol line, e.g. ['B','D'] = one Moonbeam die + one Dragonfly die.
@@ -3033,6 +3036,17 @@ function cannotFinish(state) {
   return t.phase === 'act' && !t.side2 && placeOptions(t).length === 0 && free - 1 < need;
 }
 
+// Wild Hunt: on the first roll against a CENTRE card, if the roll shows the card's top line (the first line shown) AND a spare Monarch, that Monarch may be
+// sacrificed to declare a hunt on the card's clan. Each action names the Monarch to give up (only those whose loss still leaves the top line showing).
+function huntActions(state) {
+  const t = state.turn;
+  if (t.phase !== 'act' || !t.first || t.hunt || t.chain || !t.target || t.target.from !== -1) return [];
+  return t.dice.filter((d) => d.state === 'free' && d.value === FACE.M).filter((m) => {
+    const rest = t.dice.map((d) => (d.id === m.id ? { ...d, state: 'out' } : d));
+    return placeOptions({ dice: rest, lines: [t.lines[0]], filled: [false] }).length > 0;
+  }).map((m) => ({ type: 'HUNT', ids: [m.id] }));
+}
+
 // Tactic plays for the card in hand: a reroll of some free dice, once a roll is on the table (choosing a card or placing dice).
 function tacticActions(state, seat) {
   const me = state.seats[seat];
@@ -3066,7 +3080,7 @@ function legalActions(state, seat) {
   const places = placeOptions(t);
   const sacrifices = places.length === 0 || t.feints < 1 ? t.dice.filter((d) => d.state === 'free').map((d) => ({ type: 'SACRIFICE', ids: [d.id] })) : [];
   // After Sidestep's first line, the second is optional: rolling on instead is allowed.
-  return [...places, ...sacrifices, ...(t.side2 ? [{ type: 'ROLL' }] : []), ...tacticActions(state, seat), ...giveUp];
+  return [...places, ...sacrifices, ...(t.side2 ? [{ type: 'ROLL' }] : []), ...huntActions(state), ...tacticActions(state, seat), ...giveUp];
 }
 
 const same = (a, b) => a.type === b.type && a.card === b.card && a.line === b.line && JSON.stringify(a.ids || null) === JSON.stringify(b.ids ? b.ids.slice().sort((x, y) => x - y) : null);
@@ -3098,6 +3112,12 @@ function capture(s, events, rng) {
   if (s.center.length === 0) {
     s.over = true;
     events.push({ type: 'GAME_OVER' });
+  } else if (s.turn.hunt && targets({ ...s, turn: { chain: s.turn.hunt } }, s.current).length) {
+    // Wild Hunt: the captor takes another turn against a card of the hunted clan (a normal turn: no new hunt, and it must capture to go on).
+    const hunted = s.turn.hunt;
+    events.push({ type: 'CHAIN', seat: s.current, clan: hunted });
+    s.turn = freshTurn();
+    s.turn.chain = hunted;
   } else nextTurn(s, events);
 }
 
@@ -3170,6 +3190,12 @@ function apply(state, action, rng) {
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else if (t.sidestep) { t.sidestep = false; t.side2 = true; } // Sidestep: stay on this roll for a second line
     else { t.side2 = false; t.phase = 'roll'; }
+  } else if (action.type === 'HUNT') {
+    // Wild Hunt declared: the Monarch is given up (a lost die, not a feint) and the attack goes on as normal; a capture then chains.
+    t.dice.find((d) => d.id === action.ids[0]).state = 'out';
+    t.hunt = CARD[t.target.card].clan;
+    t.first = false;
+    events.push({ type: 'HUNT_DECLARED', seat: s.current, clan: t.hunt, id: action.ids[0] });
   } else if (action.type === 'GIVEUP') {
     events.push({ type: 'GAVE_UP', seat: s.current });
     bust(s, events);
@@ -3384,7 +3410,7 @@ function candidatePlans(obs, seat) {
   // A lost card: give up at once (same bust as sacrificing to the end, minus the dead time). One plan, so no search runs.
   if (cannotFinish(obs)) return [[{ type: 'GIVEUP' }]];
   return legalActions(obs, seat)
-    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC') // the search itself keeps its old action set (no tactic plays yet)
+    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT') // the search itself keeps its old action set (no tactic plays yet)
     .filter((a) => {
       const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
@@ -3404,7 +3430,7 @@ function keepValue(d, turn) {
 // Cheap policy for the rest of a turn: fill the hardest-to-cover line first (symbols before Sprites, longer first;
 // Sprite sets with the fewest dice, then least overshoot), otherwise sacrifice the least useful die.
 function botAction(state) {
-  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC');
+  const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT');
   const t = state.turn;
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');
@@ -3951,6 +3977,8 @@ function describe(events) {
     if (e.type === 'CAPTURED') out.push(`${name(e.seat)} captured ${CARD_BY_ID[e.card].name}${e.from === -1 ? '' : ` from ${name(e.from)}`}.`);
     else if (e.type === 'CLAN_LOCKED') out.push(`${fae.CLANS[e.clan].name} is locked.`);
     else if (e.type === 'BUST') out.push(`${name(e.seat)} busted and took nothing.`);
+    else if (e.type === 'HUNT_DECLARED') out.push(`${name(e.seat)} declared a Wild Hunt on the ${fae.CLANS[e.clan].name}!`);
+    else if (e.type === 'CHAIN') out.push(`${name(e.seat)} hunts on: another ${fae.CLANS[e.clan].name} card.`);
     else if (e.type === 'TACTIC_PLAYED') out.push(`${name(e.seat)} played ${TACTIC_NAME(e.tactic)}.`);
     else if (e.type === 'TACTIC_EARNED') out.push(e.same ? `${name(e.seat)} drew ${TACTIC_NAME(e.tactic)} again.` : e.choose ? `${name(e.seat)} drew ${TACTIC_NAME(e.tactic)} and may swap.` : `${name(e.seat)} earned ${TACTIC_NAME(e.tactic)}.`);
   });
@@ -4165,6 +4193,14 @@ function drawDock(st) {
   // Tactic card in hand: a Play button for the human whose turn it is (queen needs 2 dice picked, pixie 1, wild none).
   const mine = st.seats[st.current].tactic;
   const legalNow = human && !busy ? fae.legalActions(st, st.current) : [];
+  // Wild Hunt: offered on the first roll against a centre card, also while the card is only opened (checked on a copy where it is chosen).
+  const hv = human && !busy && t.phase !== 'roll' ? (t.target ? st : inspectId != null ? fae.apply(st, { type: 'CHOOSE', card: inspectId }, null).state : null) : null;
+  const hunts = hv ? fae.legalActions(hv, hv.current).filter((a) => a.type === 'HUNT') : [];
+  if (hunts.length) {
+    const pickId = hunts.some((a) => sel.size === 1 && a.ids[0] === [...sel][0]) ? [...sel][0] : hunts[0].ids[0]; // the selected Monarch if it is one, else the first
+    bar.appendChild(slot('secondary tacbtn', 'Wild Hunt: give up a Monarch', () => { if (!t.target) run({ type: 'CHOOSE', card: inspectId }); act({ type: 'HUNT', ids: [pickId] }); }, 'hunt'));
+  }
+  if (t.chain) bar.appendChild(el('div', 'huntnote', `Wild Hunt: take a ${fae.CLANS[t.chain].name} card`));
   if (human && !busy && mine && (t.phase !== 'roll' || mine === 'rekindle')) {
     const need = { wild: 0, queen: 2, pixie: 1, sidestep: 0, rekindle: 0 }[mine]; // Hollow Guardian has no button: it plays itself when a steal is declared on its holder
     const ids = mine === 'rekindle' ? (t.lastLost !== null ? [t.lastLost] : null) : need ? [...sel].sort((a, b) => a - b) : null;
