@@ -18,7 +18,7 @@ export const TACTICS = [
   { id: 'pixie', name: "Pixie's Luck", text: 'Reroll 1 free die.', ready: true },
   { id: 'sidestep', name: 'Sidestep', text: 'Fill a 2nd line this roll.', ready: true },
   { id: 'rekindle', name: 'Rekindle', text: 'Return one lost die and roll it with the rest.', ready: true },
-  { id: 'hollow', name: 'Hollow Guardian', text: 'Play when a steal is declared on you: the attacker must fill one extra 1-Sprite line.', ready: true },
+  { id: 'hollow', name: 'Hollow Guardian', text: 'Plays itself when a steal on you would succeed: the attacker must also fill one extra 1-Sprite line.', ready: true },
 ];
 const TACTIC = Object.fromEntries(TACTICS.map((t) => [t.id, t]));
 const TACTIC_POOL = TACTICS.filter((t) => t.ready).map((t) => t.id);
@@ -271,12 +271,6 @@ export function apply(state, action, rng) {
     // Stealing adds the card's extra standalone Monarch line (if it has one) on top of the printed lines.
     t.target = { card: c.id, from };
     t.lines = [...clone(c.lines), ...(from !== -1 && c.steal ? [['M']] : [])];
-    // Hollow Guardian: a steal declared on its holder plays it (spent win or lose); the attacker must also fill one extra 1-Sprite line.
-    if (from !== -1 && s.seats[from].tactic === 'hollow') {
-      s.seats[from].tactic = null;
-      t.lines.push(1);
-      events.push({ type: 'TACTIC_PLAYED', seat: from, tactic: 'hollow', ids: null });
-    }
     t.filled = t.lines.map(() => false);
     t.phase = 'act';
     events.push({ type: 'TARGETED', seat: s.current, card: c.id, from });
@@ -290,6 +284,14 @@ export function apply(state, action, rng) {
     t.filled[action.line] = true;
     t.first = false;
     events.push({ type: 'PLACED', seat: s.current, line: action.line, ids: action.ids });
+    // Hollow Guardian: only when a steal would otherwise succeed (every line filled) it plays itself, so it is never burned by a failed attack.
+    // The attacker must then also cover one extra flat 1-Sprite line with the dice they have left (no dice left = the steal fails).
+    if (t.filled.every(Boolean) && t.target.from !== -1 && s.seats[t.target.from].tactic === 'hollow') {
+      s.seats[t.target.from].tactic = null;
+      t.lines.push(1);
+      t.filled.push(false);
+      events.push({ type: 'TACTIC_PLAYED', seat: t.target.from, tactic: 'hollow', ids: null });
+    }
     if (t.filled.every(Boolean)) capture(s, events, rng);
     else if (!t.dice.some((d) => d.state === 'free')) bust(s, events);
     else if (t.sidestep) { t.sidestep = false; t.side2 = true; } // Sidestep: stay on this roll for a second line
