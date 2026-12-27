@@ -225,7 +225,13 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 .dock[hidden] { display: none; }
 .dockbar { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: #0e1f1a; border: 1px solid var(--line); }
 .dockbar > button { height: 44px; min-height: 44px; font-size: 1rem; } /* row 1 is always one button of this size */
-.tacbadge { font-size: 0.72rem; color: var(--accent, #a78bfa); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tacbadge { display: block; max-width: 100%; padding: 3px 0; border: 0; background: none; font: inherit; font-size: 0.72rem; text-align: left; color: #7b69ad; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; } /* dark purple: not playable now */
+.tacbadge.ready { color: #c4b5fd; font-weight: 700; text-shadow: 0 0 6px rgba(167,139,250,0.7); } /* bright purple: playable right now */
+.tip { max-height: 24dvh; overflow-y: auto; margin: 6px 0; padding: 8px 10px; border: 1px solid #7b69ad; border-radius: 10px; background: rgba(40,28,70,0.92); font-size: 0.85rem; line-height: 1.35; -webkit-overflow-scrolling: touch; }
+.tip p { margin: 6px 0 0; }
+.tiphead { font-weight: 700; color: #c4b5fd; }
+.tipsum { margin-top: 2px; }
+.tipmore { margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(196,181,253,0.35); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #c4b5fd; }
 .huntnote { text-align: center; font-size: 0.8rem; color: var(--accent, #a78bfa); margin-top: 4px; }
 .tacbtn { width: 100%; height: 40px; min-height: 40px; font-size: 0.95rem; margin-top: 6px; }
 .dockrow { display: flex; gap: 8px; }
@@ -428,7 +434,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.41';
+const APP_VERSION = '0.42';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -4033,7 +4039,20 @@ const sfxRoll = (n) => playSound(`dice_roll${Math.min(Math.max(n, 1), 6)}.mp3`);
 
 // What the finished turn became, from the events (a capture, a clan lock, a bust).
 // Tactic cards: names for the toasts and the dock/badge (TACTICS comes from the rules module).
+let tipSeat = null; // seat whose tactic quick reference is open, or null
 const TACTIC_NAME = (id) => fae.TACTICS.find((t) => t.id === id).name;
+// The purple diamond only says "special card" (not a clan); Hollow Guardian, the one card that plays itself, gets a shield.
+const TACTIC_ICON = (id) => (id === 'hollow' ? '\u{1F6E1}\uFE0F' : '\u2726');
+// Quick reference shown when a purple badge is tapped: [one-line summary, detailed how-to]. One table so the text lives in one place.
+const TACTIC_HELP = {
+  wild: ['Reroll all your free dice.', 'Tap "Play Wild Magic" in the dock after you have rolled, while you are attacking a card. Every die you still hold (not placed on a line, not lost) is thrown again. A first roll recast this way still counts as your first roll, so Gale Strike and Wild Hunt still work on it. The card goes back to the pool when played.'],
+  queen: ['Reroll 2 free dice.', 'Tap two of your free dice, then tap "Play Queen\'s Hand (pick 2)" in the dock. Only those two are thrown again. The button stays grey until exactly two dice are picked. The card goes back to the pool when played.'],
+  pixie: ['Reroll 1 free die.', 'Tap one of your free dice, then tap "Play Pixie\'s Luck (pick 1)" in the dock. Only that die is thrown again. The button stays grey until exactly one die is picked. The card goes back to the pool when played.'],
+  sidestep: ['Fill a 2nd line this roll.', 'Normally one roll fills one line. Play Sidestep after a roll and you may fill a second line from the same roll. After your first line a "Skip 2nd line, roll" button appears if you would rather just roll on. The card goes back to the pool when played.'],
+  rekindle: ['Return the die you just lost.', 'When you burn a die (sacrifice) you can tap "Play Rekindle" to take that die back and roll it with the rest. It also works as a last stand: if you run out of dice and have to roll with none left, Rekindle brings the lost die back. Tap "Give up" instead to decline. The card goes back to the pool when played.'],
+  hollow: ['Plays itself when a steal on you would succeed.', 'There is no button. When another player fills every line to steal a card from you, Hollow Guardian plays itself: the thief must also fill one extra flat 1-Sprite line using the dice they have left. No dice left, no steal. It is only spent when a steal would otherwise have worked, so a failed attack never burns it. It does not protect cards in the centre.']
+};
+const TACTIC_HELP_GENERAL = 'You hold one tactic card at a time, face-up. You start with one, earn one by rolling 6 or more of a kind on a first roll, and draw one when a card is stolen from you (if you already hold one you choose to keep it or swap). Played cards return to the pool.';
 function describe(events) {
   const name = (i) => session.state.seats[i].name;
   const out = [];
@@ -4275,7 +4294,7 @@ function drawDock(st) {
     const ids = mine === 'rekindle' ? (t.lastLost !== null ? [t.lastLost] : null) : need ? [...sel].sort((a, b) => a - b) : null;
     const action = { type: 'TACTIC', ...(ids ? { ids } : {}) };
     const ok = need !== undefined && legalNow.some((a) => a.type === 'TACTIC' && JSON.stringify(a.ids || null) === JSON.stringify(ids));
-    const label = need === undefined ? `${TACTIC_NAME(mine)} (plays itself)` : `Play ${TACTIC_NAME(mine)}${need ? ` (pick ${need})` : ''}`;
+    const label = need === undefined ? `${TACTIC_ICON(mine)} ${TACTIC_NAME(mine)} (plays itself)` : `Play ${TACTIC_NAME(mine)}${need ? ` (pick ${need})` : ''}`;
     bar.appendChild(slot('secondary tacbtn', label, ok ? () => act(action) : null, 'tactic'));
   }
   // After Sidestep's first line the second is optional: roll on instead.
@@ -4314,11 +4333,23 @@ function drawGame() {
     const pile = el('div', 'pile');
     s.locked.forEach((k) => pile.appendChild(lockedSet(k)));
     s.captured.filter((id) => !s.locked.includes(CARD_BY_ID[id].clan)).forEach((id) => pile.appendChild(miniCard(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
-    const badge = s.tactic ? el('div', 'tacbadge', `\u2726 ${TACTIC_NAME(s.tactic)}`) : null;
+    // Bright when this card can be played right now (the same legal-action check as the dock button), dark otherwise. Only the seat whose turn it is can be bright.
+    const ready = s.tactic && i === st.current && human && !busy && s.tactic !== 'hollow' && fae.legalActions(st, i).some((a) => a.type === 'TACTIC');
+    const badge = s.tactic ? el('button', 'tacbadge' + (ready ? ' ready' : ''), `${TACTIC_ICON(s.tactic)} ${TACTIC_NAME(s.tactic)}`) : null;
+    if (badge) { badge.type = 'button'; badge.setAttribute('aria-label', `${TACTIC_NAME(s.tactic)}: how it works${ready ? ' (playable now)' : ''}`); badge.addEventListener('click', () => { tipSeat = tipSeat === i ? null : i; drawGame(); }); }
     chip.append(name, el('div', 'total', String(fae.score(st, i))), el('div', 'tp', `${s.captured.length} ${s.captured.length === 1 ? 'card' : 'cards'}${s.isBot ? ` · ${PRESETS[s.preset].label} AI` : ''}`), ...(badge ? [badge] : []), pile);
     ui.scores.appendChild(chip);
   });
   ui.status.textContent = fae.isOver(st) ? 'Game over' : '';
+  // Quick reference panel under the chips: summary on top, a scrolling detailed explanation below it (capped so it never covers the table).
+  ui.tip.innerHTML = '';
+  const tipCard = tipSeat !== null && st.seats[tipSeat] ? st.seats[tipSeat].tactic : null;
+  ui.tip.hidden = !tipCard;
+  if (!tipCard) tipSeat = null;
+  else {
+    const h = TACTIC_HELP[tipCard];
+    ui.tip.append(el('div', 'tiphead', `${TACTIC_ICON(tipCard)} ${TACTIC_NAME(tipCard)} \u00B7 ${st.seats[tipSeat].name}`), el('div', 'tipsum', h[0]), el('div', 'tipmore', 'Detailed explanation \u2193'), el('p', null, h[1]), el('p', null, TACTIC_HELP_GENERAL));
+  }
 
   drawTurn(st, legal, targets);
   drawDock(st);
@@ -4492,6 +4523,8 @@ function enterGame() {
   note = '';
   app.innerHTML = '';
   const screen = el('section', 'screen ingame');
+  tipSeat = null;
+  screen.addEventListener('click', (e) => { if (tipSeat !== null && !e.target.closest('.tacbadge, .tip')) { tipSeat = null; drawGame(); } }); // tap anywhere else closes the quick reference
   const bar = el('header', 'bar');
   const brand = el('div', 'brand');
   brand.append(fairyIcon(), titleEl());
@@ -4500,13 +4533,13 @@ function enterGame() {
   menu.type = 'button';
   menu.addEventListener('click', renderMenu);
   bar.append(menu);
-  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), center: el('div', 'cards'), overgrown: el('div', 'overgrown'), centerHead: el('h2'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
+  ui = { scores: el('div', 'scores'), status: el('div', 'turnline'), turn: el('div', 'panel turnpanel'), tip: el('div', 'tip'), center: el('div', 'cards'), overgrown: el('div', 'overgrown'), centerHead: el('h2'), dock: el('div', 'dock'), cardlayer: el('div', 'cardlayer') };
   const centerPanel = el('div', 'panel cpanel');
   centerPanel.append(ui.centerHead, ui.center, ui.overgrown);
   const toast = el('div', 'toast');
   toast.id = 'toast';
   toast.setAttribute('aria-hidden', 'true');
-  screen.append(bar, ui.scores, ui.status, ui.turn, centerPanel, ui.cardlayer, ui.dock, toast);
+  screen.append(bar, ui.scores, ui.tip, ui.status, ui.turn, centerPanel, ui.cardlayer, ui.dock, toast);
   app.appendChild(screen);
   if (!storageAvailable()) showSaveWarning();
   afterEvents(); // draws, then the cover, the AI or the results
