@@ -161,6 +161,20 @@ export function cannotFinish(state) {
   return t.phase === 'act' && !t.side2 && placeOptions(t).length === 0 && free - 1 < need;
 }
 
+// Gale Strike test: can the dice cover EVERY line at once (each die used on one line only)?
+function coversAll(lines, dice) {
+  const rec = (t) => {
+    const i = t.filled.indexOf(false);
+    if (i === -1) return true;
+    return placeOptions(t).filter((o) => o.line === i).some((o) => {
+      const filled = t.filled.slice();
+      filled[i] = true;
+      return rec({ lines: t.lines, filled, dice: t.dice.map((d) => (o.ids.includes(d.id) ? { ...d, state: 'placed' } : d)) });
+    });
+  };
+  return rec({ lines, filled: lines.map(() => false), dice: dice.map((d) => ({ ...d })) });
+}
+
 // Wild Hunt: on the first roll against a CENTRE card, if the roll shows the card's top line (the first line shown) AND a spare Monarch, that Monarch may be
 // sacrificed to declare a hunt on the card's clan. Each action names the Monarch to give up (only those whose loss still leaves the top line showing).
 function huntActions(state) {
@@ -293,6 +307,20 @@ export function apply(state, action, rng) {
     t.filled = t.lines.map(() => false);
     t.phase = 'act';
     events.push({ type: 'TARGETED', seat: s.current, card: c.id, from });
+    // Gale Strike (a rule for everyone): a first roll that already covers every line captures the card outright. A held Hollow Guardian on a steal adds its
+    // 1-Sprite line to what the roll must show (and is spent when it does). A card chosen after a Wild Magic recast still counts as the first roll.
+    if (t.first) {
+      const guard = from !== -1 && s.seats[from].tactic === 'hollow';
+      if (coversAll(guard ? [...t.lines, 1] : t.lines, t.dice)) {
+        if (guard) {
+          s.seats[from].tactic = null;
+          events.push({ type: 'TACTIC_PLAYED', seat: from, tactic: 'hollow', ids: null });
+        }
+        events.push({ type: 'GALE_STRIKE', seat: s.current, card: c.id });
+        t.filled = t.lines.map(() => true);
+        capture(s, events, rng);
+      }
+    }
   } else if (action.type === 'PLACE') {
     t.dice.forEach((d) => {
       if (action.ids.includes(d.id)) {
