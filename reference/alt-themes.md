@@ -53,3 +53,17 @@ Clan 3 — Ironpeak Clans (2 Cards — Chosokabe) 8. Anvil Hall (2 pts): [Warlor
 Clan 4 — Emerald Wood (2 Cards — Uesugi) 10. Starfall Sanctum (4 pts): [Ranger] + [Ranger] | [Griffin] + [Griffin] 11. Elderwood Hold (3 pts): [Warlord] | [Ranger] + [Griffin] | [6 Footmen]
 Clan 5 — Borderland Barony (2 Cards — Mori) 12. Millbrook Keep (2 pts): [Warlord] | [8 Footmen] 13. Stonebridge Watch (2 pts): [Griffin] + [Griffin] | [5 Footmen] | [2 Footmen]
 Clan 6 — High Crown (1 Card — Shimazu) 14. Dragonspire Citadel (3 pts): [Warlord] + [Warlord] | [Ranger] | [Griffin] | [4 Footmen]
+
+Theme 6: Star Trek, "Retake the Ship" (Jon's idea, working draft, NOT YET FINAL)
+!! TRADEMARK REMINDER (Jon): these names and terms (Star Trek, Battle Bridge, Ten Forward, Jeffries Tubes, Starfleet and so on) belong to Paramount. They are used for Jon's own reference only, to keep the design straight. BEFORE ANY SALE OR GOOGLE PLAY RELEASE, replace every Trek-specific name with a generic space-ship one. !!
+Story: a virus has been loaded onto the ship; teams retake it section by section. A captured card = a retaken section; a steal = retaking it from a rival team.
+Clans (departments, sized to the 4/3/2/2/2/1 clan structure):
+- Command (4): Main Bridge, Battle Bridge, Ready Room, Observation Lounge (Briefing Room folded in)
+- Propulsion & Technical (3): Main Engineering, Shuttlebays, Deflector Control
+- Tactical & Security (2): Armory & Tactical Systems, The Brig
+- Science & Medical (2): Sickbay, Science Labs
+- Crew & Recreation (2): Crew Quarters, Ten Forward
+- Holodecks (1): Holodecks (the single big card)
+Cut to fit 14 cards: Jeffries Tubes, Transporter Rooms, Cargo Bays (17 listed rooms).
+Dice teams (proposal, open): numbered dice = crew (1-3), Moonbeam = Security, Dragonfly = Science, Monarch = Command. Engineering would be a department, not a die. Jon floated security, engineering, command, sciences as teams: to decide.
+Add-on names (themed names wanted for every theme, to draft): six tactic cards, Gale Strike (idea: Override), Wild Hunt, Thorn Siege / Overgrown (idea: Infection / Quarantined), Misdirection.
