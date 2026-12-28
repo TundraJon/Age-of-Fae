@@ -1,9 +1,9 @@
-# Theme story: goal, why stealing makes sense, background (DRAFT by Claude, for Jon to change)
+# Theme story: background story, goal, why stealing makes sense, visual background (DRAFT by Claude, for Jon to change)
 
-Backgrounds are plain CSS (a gradient plus one simple repeating or corner motif drawn as inline SVG), so they work offline and stay light. Colours are suggestions. Locked clan = "fully secured" in every theme.
+Visual backgrounds (the last column of the table) are plain CSS (a gradient plus one simple repeating or corner motif drawn as inline SVG), so they work offline and stay light. Colours are suggestions. Locked clan = "fully secured" in every theme.
 TRADEMARK REMINDER (Jon): Themes 6, 7 and 8 use real Star Trek and Space Engineers names for Jon's reference only. Replace before any sale or Google Play release.
 
-| # | Theme | What you are trying to do | Why stealing makes sense | Background |
+| # | Theme | What you are trying to do | Why stealing makes sense | Visual background |
 |---|---|---|---|---|
 | 1 | Age of Fae | The Courts are fighting over a fading wood. Hold the most Court power when the last glade falls and you are crowned. | Courts are rivals. A glade you hold can be seized by trickery or force, so no holding is safe until its Court is bound (locked). | Deep forest green, moonlit canopy silhouettes along the bottom, a few drifting fireflies. |
 | 2 | Fleet Command | Control the solar system's stations and docks before the shipping lanes close. Highest strategic value wins. | Fleets board and seize each other's stations. A fully fortified fleet (locked) cannot be boarded. | Deep navy space, fine star field, a faint planet curve in one corner. |
@@ -15,3 +15,15 @@ TRADEMARK REMINDER (Jon): Themes 6, 7 and 8 use real Star Trek and Space Enginee
 | 8 | Space Engineers | Mine ore and build the machines that keep your crew alive. Most machines built and secured wins. | Grinding a rival's block for parts is a real tactic in the source game. A machine fully assembled and locked down (locked) is shielded and cannot be ground. | Dark asteroid field, orange engineering-grid lines, a distant sun glare. |
 
 Note on 6 and 7: stealing is the one rule that does not follow naturally from their stories. If you want a stronger answer, the options are to rename it ("override" in 6, "reassign jurisdiction" in 7) or accept the weak fit, since it is a competitive game.
+
+
+## Background stories (lore, 2 to 3 sentences each; a theme's intro text is shorter and lives in `theme-words.md`)
+
+1. **Age of Fae.** The Great Wood is dying, and its heart, the Eternal Glade, will wake for only one ruler. The six Fae Courts have always taken what a rival could not defend, so no glade is safe until its Court is bound by oath (locked). When the last glade is claimed, the Court holding the most power is crowned.
+2. **Fleet Command.** The Sol Accord has collapsed, and six fleets are carving up the stations, docks and refineries that keep the solar system alive. The shipping lanes are failing; when the last jump gate closes, whoever holds the most strategic ground writes the new order. Stations change hands by boarding, until a fleet fortifies all of its holdings (locked) and cannot be boarded.
+3. **Cyberpunk Heist.** Tonight the city grid reboots, and for a few hours every corporation's security is wiped. Six crews have until sunrise to take as much as they can from the vaults, labs and servers. At dawn each corp's holdings are rewritten and locked forever, so until then anything held on the street can be hijacked.
+4. **Pirate Raids.** A storm has scattered the Royal Armada's treasure fleet, and its prizes lie across the seas. Six crews race for them, under the only law of the water: what you cannot hold, someone else will take. The richest crew when the last prize is gone is crowned Pirate King, and a fleet entirely in your hands (locked) is too well armed to board.
+5. **Fantasy Siege.** The old empire has fallen and its crown sits empty. Six warlords march on each other's keeps, and a keep taken by force is yours until someone storms it back. When the last keep falls, the lord holding the most land is crowned, and a realm sworn entirely to you (locked) stands behind sealed gates.
+6. **Star Trek: Retake the Ship.** A virus tore through the ship's computer core mid-voyage and cut every department off from the rest. Each team is working to bring its sections back under control, but the virus left every section half-controlled: whoever overrides last holds it. A department fully restored and firewalled (locked) can no longer be overridden. *Stealing here is an override.*
+7. **Star Trek: Away Teams.** The Borg have assimilated whole planets, and six task forces have been sent to liberate them, city by city. A freed city is only provisionally held: a rival task force with a better plan can take over the operation and claim it. A planet fully liberated and secured (locked) is out of reach, and the task force with the most cities freed gets the credit.
+8. **Space Engineers: Build to Survive.** A mining convoy's mothership has been crippled, and the survivors are scattered across an asteroid field in six crews. Each needs refineries, power, life support and a way out, and there are not enough parts to go round, so crews grind each other's blocks for scrap. A machine fully assembled and locked down (locked) is shielded and cannot be ground.
