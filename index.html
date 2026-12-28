@@ -434,7 +434,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.42';
+const APP_VERSION = '0.43';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -3464,7 +3464,7 @@ function ruleTarget(obs, seat) {
 // One plan per distinct action. Dice with the same face are interchangeable, so equivalent PLACE / SACRIFICE
 // choices are merged by face values; this keeps the number of simulated plans small.
 function candidatePlans(obs, seat) {
-  // A drawn card waiting for the keep-or-swap choice: the bot keeps what it holds (bots do not play tactic cards until Stage 5).
+  // A drawn card waiting for the keep-or-swap choice: the bot keeps what it holds.
   if (obs.seats[seat].choice !== null) return [[{ type: 'KEEP', card: obs.seats[seat].tactic }]];
   if (obs.turn.phase === 'choose') {
     const id = pickTarget(obs, seat);
@@ -3475,9 +3475,9 @@ function candidatePlans(obs, seat) {
   // A lost card: give up at once (same bust as sacrificing to the end, minus the dead time). One plan, so no search runs.
   if (cannotFinish(obs)) return [[{ type: 'GIVEUP' }]];
   return legalActions(obs, seat)
-    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT') // the search itself keeps its old action set (no tactic plays yet)
+    .filter((a) => a.type !== 'GIVEUP') // tactic plays and Wild Hunt are plans like any other: the search simulates each and keeps what scores best
     .filter((a) => {
-      const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
+      const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : a.type === 'TACTIC' || a.type === 'HUNT' ? `${a.type}${(a.ids || []).map(val).sort().join('')}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -3512,6 +3512,8 @@ function botAction(state) {
       return best;
     });
   }
+  const skip = acts.find((a) => a.type === 'ROLL'); // after Sidestep's first line with no second line to fill: roll on
+  if (skip) return skip;
   return acts.reduce((best, a) => (keepValue(t.dice[a.ids[0]], t) < keepValue(t.dice[best.ids[0]], t) ? a : best));
 }
 
@@ -3677,6 +3679,11 @@ const HOW_TO_PLAY = [
   ['Rolling again', 'After you fill a line, the dice you have left are rolled again. Keep filling lines until the card is complete.'],
   ['Nothing fits', 'If nothing you rolled fills a line, you must sacrifice one die: it is out for the rest of the turn. If you run out of dice before the card is complete, you bust: you take nothing and the turn passes.'],
   ['Taking a card', 'You can take a card from another player\'s pile unless its set is locked. Some cards add an extra line when taken this way.'],
+  ['Misdirection', 'Once per attack you may sacrifice a die on purpose even though something fits, to steer the roll. When nothing fits, sacrificing is forced and does not use it up.'],
+  ['Gale Strike', 'If your very first roll of an attack already covers every line of the card you choose, you take the card at once. No placing, no rolling again. A steal also needs the extra Monarch line.'],
+  ['Tactic cards', 'You hold one purple tactic card, face-up. You start with one, earn one by rolling six or more of a kind on a first roll, and draw one when a card is stolen from you. Tap a purple card on a player\'s chip to read how it works. A bright card can be played right now; tap Play in the dock. Played cards return to the pool.'],
+  ['Wild Hunt', 'On your first roll against a centre card, you may give up one Monarch die if the card\'s top line is still fillable without it. Capture the card and you attack again, but only a card of the same clan. Miss and the turn ends as normal.'],
+  ['Thorn Siege', 'Each time an attack on a centre card fails, the card turns a step (shown as 1/4, 2/4 and so on). At four it turns Overgrown: it moves out of the centre, and anyone can take it, but only with an extra Monarch line. If the last centre card turns Overgrown, the game ends at once.'],
   ['Ties', 'If totals are equal, the player with the most cards wins, then the most completed sets.'],
   ['Pass & Play', 'A cover screen appears between turns, so the next player can pick up the device.'],
 ];

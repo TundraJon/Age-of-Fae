@@ -579,7 +579,7 @@ function ruleTarget(obs, seat) {
 // One plan per distinct action. Dice with the same face are interchangeable, so equivalent PLACE / SACRIFICE
 // choices are merged by face values; this keeps the number of simulated plans small.
 export function candidatePlans(obs, seat) {
-  // A drawn card waiting for the keep-or-swap choice: the bot keeps what it holds (bots do not play tactic cards until Stage 5).
+  // A drawn card waiting for the keep-or-swap choice: the bot keeps what it holds.
   if (obs.seats[seat].choice !== null) return [[{ type: 'KEEP', card: obs.seats[seat].tactic }]];
   if (obs.turn.phase === 'choose') {
     const id = pickTarget(obs, seat);
@@ -590,9 +590,9 @@ export function candidatePlans(obs, seat) {
   // A lost card: give up at once (same bust as sacrificing to the end, minus the dead time). One plan, so no search runs.
   if (cannotFinish(obs)) return [[{ type: 'GIVEUP' }]];
   return legalActions(obs, seat)
-    .filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT') // the search itself keeps its old action set (no tactic plays yet)
+    .filter((a) => a.type !== 'GIVEUP') // tactic plays and Wild Hunt are plans like any other: the search simulates each and keeps what scores best
     .filter((a) => {
-      const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : `${a.type}${a.card}`;
+      const key = a.type === 'PLACE' ? `P${a.line}:${a.ids.map(val).sort().join('')}` : a.type === 'SACRIFICE' ? `S${val(a.ids[0])}` : a.type === 'TACTIC' || a.type === 'HUNT' ? `${a.type}${(a.ids || []).map(val).sort().join('')}` : `${a.type}${a.card}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -627,6 +627,8 @@ function botAction(state) {
       return best;
     });
   }
+  const skip = acts.find((a) => a.type === 'ROLL'); // after Sidestep's first line with no second line to fill: roll on
+  if (skip) return skip;
   return acts.reduce((best, a) => (keepValue(t.dice[a.ids[0]], t) < keepValue(t.dice[best.ids[0]], t) ? a : best));
 }
 
