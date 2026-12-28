@@ -114,3 +114,15 @@ Theme 5: Fantasy Siege re-fit:
 - Starlight slot = Emerald Wood: #10 (1pt) Elderwood Hold, #11 (2pt) Starfall Sanctum
 - Shadowbriar slot = Borderland Barony: #13 (1pt) Millbrook Keep, #12 (4pt) Stonebridge Watch
 - Throne slot = High Crown: #14 (3pt) Dragonspire Citadel
+Theme 8: Space Engineers, "Build to Survive" (Jon's idea, DRAFT by Claude, follows card set A: 3/3/3/2/2/1)
+!! TRADEMARK REMINDER (Jon): "Space Engineers" and its block and component names belong to Keen Software House. Used for Jon's own reference only. BEFORE ANY SALE OR GOOGLE PLAY RELEASE, replace every Space Engineers name with a generic one. !!
+Story: stranded in an asteroid field, your crew mines ores and combines them to build the machines you need to survive. A card is a component; a clan is a machine; collect every component and the machine is assembled and locked down. A steal is grinding a rival's component.
+Dice (ores): numbered dice = Iron (1-3, the bulk "7 Iron" lines), Moonbeam = Nickel, Dragonfly = Cobalt, Monarch = Platinum (the rarest).
+Clans (machines) and components by set A slot (easiest first, by the slot's points; the clan to slot colour pairing follows set A and is open for Jon to change):
+- Sunlit slot = Refinery: #3 (2pt) Steel Plate, #1 (3pt) Motor, #2 (4pt) Large Steel Tube
+- Frost slot = Assembler: #4 (1pt) Interior Plate, #6 (2pt) Construction Component, #5 (3pt) Display
+- Thistle slot = Power Plant: #9 (1pt) Solar Cell, #8 (3pt) Power Cell, #7 (4pt) Reactor Component
+- Starlight slot = Life Support: #10 (1pt) Detector Component, #11 (2pt) Medical Component
+- Shadowbriar slot = Propulsion: #13 (1pt) Girder, #12 (4pt) Thruster Component
+- Throne slot = Jump Drive (the single big card): #14 (3pt) Gravity Component
+Note: Jon's own example (a Refinery built from iron, nickel and platinum) maps directly onto a card's lines, for instance Iron + Nickel + Platinum.

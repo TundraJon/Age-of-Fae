@@ -1,7 +1,7 @@
 # Theme word lists: tactic cards, add-on rules, intro text (DRAFT by Claude, for Jon to change)
 
 One row per rule. The game keeps the same rules in every theme; only the words change. Card and clan names are in `alt-themes.md`.
-TRADEMARK REMINDER (Jon): Themes 6 and 7 use real Star Trek names for Jon's reference only. Replace them with generic names before any sale or Google Play release.
+TRADEMARK REMINDER (Jon): Themes 6 and 7 use real Star Trek names and Theme 8 uses real Space Engineers names for Jon's reference only. Replace them with generic names before any sale or Google Play release.
 
 What each rule does (same in every theme):
 - Reroll all: throw every free die again. Reroll 2: pick two dice and throw them. Reroll 1: pick one die and throw it.
@@ -13,19 +13,19 @@ What each rule does (same in every theme):
 - Failed-attack decay: each failed attack on a centre card turns it a step; at 4 it is set aside and needs an extra Monarch line (and no longer counts for game end).
 - Feint: one voluntary sacrifice per attack.
 
-| Rule | 1 Fae | 2 Sci-Fi | 3 Cyberpunk | 4 Pirate | 5 Fantasy Siege | 6 Star Trek: Retake the Ship | 7 Star Trek: Away Teams |
-|---|---|---|---|---|---|---|---|
-| Reroll all | Wild Magic | Hard Reset | Full Reboot | All Hands | War Horn | Reboot | Re-Transport |
-| Reroll 2 | Queen's Hand | Double Burn | Dual Exploit | Double Shot | Twin Banners | Dual Reroute | Dual Scan |
-| Reroll 1 | Pixie's Luck | Course Correction | Lucky Packet | Lucky Doubloon | Lucky Arrow | Quick Patch | Quick Scan |
-| Second line | Sidestep | Flanking Maneuver | Side Channel | Boarding Swing | Flanking March | Side Door | Split the Team |
-| Return die | Rekindle | Rescue Beacon | Restore Backup | Overboard Rescue | Rally the Fallen | Restore from Backup | Emergency Beam-Out |
-| Auto defence | Hollow Guardian | Point Defense Grid | Black ICE | Davy Jones' Ward | Shield Wall | Force Field | Shields Up |
-| First-roll capture | Gale Strike | Alpha Strike | Zero-Day | Broadside | Lightning Assault | Override | Decisive Strike |
-| Chain hunt | Wild Hunt | Fleet Sweep | Daisy Chain | The Chase | Pursuit | Section Sweep | Liberation Chain |
-| Decay (step / set aside) | Thorn Siege / Overgrown | Blockade / Derelict | Lockdown / Blacked Out | Blockade / Shipwrecked | Siege / Ruined | Infection / Quarantined | Assimilation / Assimilated |
-| Feint | Misdirection | Decoy | Decoy Signal | False Flag | Feint | Diversion | Subspace Decoy |
-| Dice (numbers / Moonbeam / Dragonfly / Monarch) | Sprites / Moonbeam / Dragonfly / Monarch | Marines / Railgun / Recon Skiff / Fleet Admiral | Netrunners / Breach ICE / Getaway Rig / Fixer | Deckhands / Cannon / Grappling Hook / Captain | Footmen / Rangers / Griffins / Warlord | Security / Engineering / Science / Command | Security / Engineering / Science / Command |
+| Rule | 1 Fae | 2 Sci-Fi | 3 Cyberpunk | 4 Pirate | 5 Fantasy Siege | 6 Star Trek: Retake the Ship | 7 Star Trek: Away Teams | 8 Space Engineers |
+|---|---|---|---|---|---|---|---|---|
+| Reroll all | Wild Magic | Hard Reset | Full Reboot | All Hands | War Horn | Reboot | Re-Transport | Resurvey |
+| Reroll 2 | Queen's Hand | Double Burn | Dual Exploit | Double Shot | Twin Banners | Dual Reroute | Dual Scan | Double Scan |
+| Reroll 1 | Pixie's Luck | Course Correction | Lucky Packet | Lucky Doubloon | Lucky Arrow | Quick Patch | Quick Scan | Ore Detector |
+| Second line | Sidestep | Flanking Maneuver | Side Channel | Boarding Swing | Flanking March | Side Door | Split the Team | Parallel Build |
+| Return die | Rekindle | Rescue Beacon | Restore Backup | Overboard Rescue | Rally the Fallen | Restore from Backup | Emergency Beam-Out | Salvage |
+| Auto defence | Hollow Guardian | Point Defense Grid | Black ICE | Davy Jones' Ward | Shield Wall | Force Field | Shields Up | Auto-Turret |
+| First-roll capture | Gale Strike | Alpha Strike | Zero-Day | Broadside | Lightning Assault | Override | Decisive Strike | Blueprint Build |
+| Chain hunt | Wild Hunt | Fleet Sweep | Daisy Chain | The Chase | Pursuit | Section Sweep | Liberation Chain | Assembly Line |
+| Decay (step / set aside) | Thorn Siege / Overgrown | Blockade / Derelict | Lockdown / Blacked Out | Blockade / Shipwrecked | Siege / Ruined | Infection / Quarantined | Assimilation / Assimilated | Meteor Shower / Wreckage |
+| Feint | Misdirection | Decoy | Decoy Signal | False Flag | Feint | Diversion | Subspace Decoy | Decoy |
+| Dice (numbers / Moonbeam / Dragonfly / Monarch) | Sprites / Moonbeam / Dragonfly / Monarch | Marines / Railgun / Recon Skiff / Fleet Admiral | Netrunners / Breach ICE / Getaway Rig / Fixer | Deckhands / Cannon / Grappling Hook / Captain | Footmen / Rangers / Griffins / Warlord | Security / Engineering / Science / Command | Security / Engineering / Science / Command | Iron / Nickel / Cobalt / Platinum |
 
 ## Intro descriptions (2 to 3 sentences each, for the theme picker and the menu)
 
@@ -36,3 +36,5 @@ What each rule does (same in every theme):
 5. **Fantasy Siege.** Six realms stand against each other, and every keep and citadel is worth taking. Send footmen, rangers and griffins behind your warlord, storm the walls, and hold a whole realm before the siege turns on you.
 6. **Retake the Ship (Star Trek).** A virus has taken the ship, and your teams must win it back section by section. Security, engineering, science and command each take a post, and a fully recovered department is locked for good.
 7. **Away Teams (Star Trek).** The Borg have assimilated whole planets. Send away teams of security, engineering, science and command down to retake each city, and liberate a whole planet before a rival task force gets there first.
+
+8. **Build to Survive (Space Engineers).** Your crew is stranded in an asteroid field with a dying ship. Mine iron, nickel, cobalt and platinum, build the machines that keep you alive, and grind your rivals' parts if you have to. Finish a whole machine and it is locked down for good.
