@@ -57,14 +57,11 @@ Clan 6 — High Crown (1 Card — Shimazu) 14. Dragonspire Citadel (3 pts): [War
 Theme 6: Star Trek, "Retake the Ship" (Jon's idea, working draft, NOT YET FINAL)
 !! TRADEMARK REMINDER (Jon): these names and terms (Star Trek, Battle Bridge, Ten Forward, Jeffries Tubes, Starfleet and so on) belong to Paramount. They are used for Jon's own reference only, to keep the design straight. BEFORE ANY SALE OR GOOGLE PLAY RELEASE, replace every Trek-specific name with a generic space-ship one. !!
 Story: a virus has been loaded onto the ship; teams retake it section by section. A captured card = a retaken section; a steal = retaking it from a rival team.
-Clans (departments, sized to the 4/3/2/2/2/1 clan structure):
-- Command (4): Main Bridge, Battle Bridge, Ready Room, Observation Lounge (Briefing Room folded in)
-- Propulsion & Technical (3): Main Engineering, Shuttlebays, Deflector Control
-- Tactical & Security (2): Armory & Tactical Systems, The Brig
-- Science & Medical (2): Sickbay, Science Labs
-- Crew & Recreation (2): Crew Quarters, Ten Forward
-- Holodecks (1): Holodecks (the single big card)
-Cut to fit 14 cards: Jeffries Tubes, Transporter Rooms, Cargo Bays (17 listed rooms).
+Clans (departments, supplied by Jon, follows card set A: 3/3/3/2/2/1; this replaces the earlier 4/3/2/2/2/1 draft):
+- Three sections each: Engineering: Warp Core, Life Support, Maintenance | Science: Astrometrics, Stellar Cartography, Laboratories | Operations: Transporter Rooms, Shuttlebay, Computer Core
+- Two sections each: Medical: Sickbay, Counselor's Office | Security: Brig, Armory
+- By itself (the single big card): Bridge
+Mapping of sections to the 14 card ids (points and lines) is not done yet.
 Dice teams (Jon decided the numbered dice): numbered dice = Security (1-3, red shirts: they get sacrificed, and we all know what happens to them), Moonbeam = Engineering, Dragonfly = Science, Monarch = Command. Same four roles as Theme 7, so the two Trek themes share dice names. Shirt colours if wanted for the art: Security red, Engineering orange/red, Science blue, Command gold (not yet decided).
 Add-on names (themed names wanted for every theme, to draft): six tactic cards, Gale Strike (idea: Override), Wild Hunt, Thorn Siege / Overgrown (idea: Infection / Quarantined), Misdirection.
 
@@ -80,4 +77,4 @@ Theme 7 planets and cities (supplied by Jon, follows card set A: clans of 3/3/3/
 - Two cities each: Bajor: Bajor (capital), Dahkur City | Cardassia Prime: Lakarian City, Lakat
 - One city: Ardana: Stratos (the single big card)
 Mapping of cities to the 14 card ids (points and lines) is not done yet.
-NOTE (Jon): the Star Trek themes follow the new card set A (3/3/3/2/2/1), not the original 4/3/2/2/2/1 that Themes 2 to 6 above use. Theme 6's department list (4/3/2/2/2/1) still needs re-fitting to 3/3/3/2/2/1.
+NOTE (Jon): the Star Trek themes follow the new card set A (3/3/3/2/2/1), not the original 4/3/2/2/2/1 that Themes 2 to 6 above use. Theme 6's departments were re-fitted to 3/3/3/2/2/1 (see above).
