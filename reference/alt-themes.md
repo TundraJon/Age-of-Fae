@@ -78,3 +78,39 @@ Theme 7 planets and cities (supplied by Jon, follows card set A: clans of 3/3/3/
 - One city: Ardana: Stratos (the single big card)
 Mapping of cities to the 14 card ids (points and lines) is not done yet.
 NOTE (Jon): the Star Trek themes follow the new card set A (3/3/3/2/2/1), not the original 4/3/2/2/2/1 that Themes 2 to 6 above use. Theme 6's departments were re-fitted to 3/3/3/2/2/1 (see above).
+
+RE-FIT TO CARD SET A (Jon: Themes 2 to 5 follow the new 3/3/3/2/2/1 layout; the game only needs a word list per slot).
+Method: theme clan 1 (4 cards) becomes Sunlit (3) and gives up its second 1-point card, which joins theme clan 3 (Thistle, now 3). Theme clans 2, 4, 5, 6 map to Frost, Starlight, Shadowbriar, Throne as they were. Inside each clan, theme cards are paired to the set A slots by points, lowest first (set A slot points are shown). Theme card points and lines are NOT used: set A's own lines and points apply.
+Slot ids are set A card ids 1 to 14.
+
+Theme 2: Sci-Fi / Fleet Command re-fit:
+- Sunlit slot = Terran Hegemony: #3 (2pt) Luna Relay, #1 (3pt) Valkyrie Dock, #2 (4pt) New Geneva Citadel  [moved out: Aegis Belt]
+- Frost slot = Outer Rim Armada: #4 (1pt) Triton Outpost, #6 (2pt) Enceladus Spire, #5 (3pt) Titan Foundry
+- Thistle slot = Jovian Syndicate: #9 (1pt) Ganymede Gate, #8 (3pt) Aegis Belt, #7 (4pt) Europa Array  [moved in: Aegis Belt]
+- Starlight slot = Martian Republic: #10 (1pt) Tharsis Bastion, #11 (2pt) Phobos Shipyards
+- Shadowbriar slot = Belt Mining Coalition: #13 (1pt) Ceres Refinery, #12 (4pt) Vesta Garrison
+- Throne slot = Sol Central Command: #14 (3pt) Olympus Flagship
+
+Theme 3: Cyberpunk Heist re-fit:
+- Sunlit slot = Apex Security: #3 (2pt) Precinct 9, #1 (3pt) Drone Bay 12, #2 (4pt) The Black Vault  [moved out: Panopticon Grid]
+- Frost slot = Ghost Collective: #4 (1pt) Zero-Day Cache, #6 (2pt) Data Haven, #5 (3pt) Undercity Node
+- Thistle slot = Kurosawa Heavy: #9 (1pt) Launchpad 04, #8 (3pt) Panopticon Grid, #7 (4pt) Mecha Foundry  [moved in: Panopticon Grid]
+- Starlight slot = Biodyne Corp: #10 (1pt) Gene-Vault, #11 (2pt) Synth-Lab Nexus
+- Shadowbriar slot = Neon Slums: #13 (1pt) Chrome Clinic, #12 (4pt) Night Market
+- Throne slot = Orbital Zaibatsu: #14 (3pt) Aether Mainframe
+
+Theme 4: Pirate Raids re-fit:
+- Sunlit slot = Treasure Fleet: #3 (2pt) Escort Brig, #1 (3pt) Silver Sloop, #2 (4pt) El Dorado Fort  [moved out: Sanctuary Galleon]
+- Frost slot = Sea Dogs: #4 (1pt) Siren's Point, #6 (2pt) Kraken's Watch, #5 (3pt) Cutlass Cay
+- Thistle slot = Crimson Corsairs: #9 (1pt) Tortuga Keep, #8 (3pt) Sanctuary Galleon, #7 (4pt) Shipwreck Shoals  [moved in: Sanctuary Galleon]
+- Starlight slot = Trade Company: #10 (1pt) Governor's Harbor, #11 (2pt) Spice Warehouse
+- Shadowbriar slot = Smuggler's Cove: #13 (1pt) Rumrunner Reef, #12 (4pt) Driftwood Cay
+- Throne slot = Royal Armada: #14 (3pt) Fortress Sovereign
+
+Theme 5: Fantasy Siege re-fit:
+- Sunlit slot = Suncrest Empire: #3 (2pt) Vanguard Post, #1 (3pt) Sunstone Tower, #2 (4pt) Grand Cathedral  [moved out: Golden Bastion]
+- Frost slot = Ashen Wastes: #4 (1pt) Skullcrag, #6 (2pt) Obsidian Keep, #5 (3pt) Cinder Outpost
+- Thistle slot = Ironpeak Clans: #9 (1pt) Deepforge Gate, #8 (3pt) Golden Bastion, #7 (4pt) Anvil Hall  [moved in: Golden Bastion]
+- Starlight slot = Emerald Wood: #10 (1pt) Elderwood Hold, #11 (2pt) Starfall Sanctum
+- Shadowbriar slot = Borderland Barony: #13 (1pt) Millbrook Keep, #12 (4pt) Stonebridge Watch
+- Throne slot = High Crown: #14 (3pt) Dragonspire Citadel
