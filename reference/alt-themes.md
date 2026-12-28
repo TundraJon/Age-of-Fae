@@ -65,5 +65,13 @@ Clans (departments, sized to the 4/3/2/2/2/1 clan structure):
 - Crew & Recreation (2): Crew Quarters, Ten Forward
 - Holodecks (1): Holodecks (the single big card)
 Cut to fit 14 cards: Jeffries Tubes, Transporter Rooms, Cargo Bays (17 listed rooms).
-Dice teams (proposal, open): numbered dice = crew (1-3), Moonbeam = Security, Dragonfly = Science, Monarch = Command. Engineering would be a department, not a die. Jon floated security, engineering, command, sciences as teams: to decide.
+Dice teams (proposal, open): numbered dice = Engineering (1-3), Moonbeam = Security, Dragonfly = Science, Monarch = Command (same four roles as Theme 7, so the two Trek themes share dice names).
 Add-on names (themed names wanted for every theme, to draft): six tactic cards, Gale Strike (idea: Override), Wild Hunt, Thorn Siege / Overgrown (idea: Infection / Quarantined), Misdirection.
+
+Theme 7: Star Trek, "Away Teams" (Jon's idea, working draft, NOT YET FINAL; a separate theme from Theme 6, both kept)
+!! TRADEMARK REMINDER (Jon): Star Trek, Borg, Assimilated, Starfleet and every other Trek term belong to Paramount. Used for Jon's own reference only. BEFORE ANY SALE OR GOOGLE PLAY RELEASE, replace every Trek-specific name with a generic one. !!
+Story: the Borg have assimilated planets; away teams go down to retake the cities. Each away team is a mix of command, science, engineering and security.
+Clans = six planets (sized 4/3/2/2/2/1), cards = cities (14 in all). Planet and city names still to be chosen.
+Dice (proposal): numbered dice = Engineering (1-3), Moonbeam = Security, Dragonfly = Science, Monarch = Command.
+Rules mapping (proposal): a locked clan = a fully liberated planet. Thorn Siege / Overgrown = a city turns "Assimilated" after repeated failed attacks and then needs an extra Command line to retake. Steal = a rival task force retaking a city you hold (the weak fit: why teams compete; simplest answer is rival task forces competing for credit).
+Add-on names: themed names wanted for the six tactic cards and every add-on rule, same as every theme.
