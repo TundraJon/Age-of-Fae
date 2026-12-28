@@ -31,6 +31,10 @@ body {
   background: radial-gradient(circle at center, var(--felt-1) 0%, var(--felt-2) 100%) fixed;
   min-height: 100dvh;
 }
+.themenote { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+/* Pirate Raids: sea blue with a band of soft waves along the bottom. */
+html[data-theme="pirate"] { --felt-1: #12577a; --felt-2: #061f30; }
+html[data-theme="pirate"] body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Cpath d='M0 24 Q20 8 40 24 T80 24 T120 24 T160 24' fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='3'/%3E%3C/svg%3E") bottom center / 160px 40px repeat-x, radial-gradient(circle at center, var(--felt-1) 0%, var(--felt-2) 100%) fixed; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -434,7 +438,7 @@ button.ctile { cursor: pointer; }
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script type="module">
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.43';
+const APP_VERSION = '0.44';
 
 // ==== from Diceverse core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2804,6 +2808,8 @@ function renderDie(value, { tumble = false, danger = true, cls = '', sides = 6, 
 }
 
 // Card set in use ('original' or 'a'), read straight from the saved settings because the rules below load before the settings code runs.
+const THEME_IDS = ['fae', 'pirate']; // Queue #25: more themes join this list as they are built
+const THEME_ID = (() => { try { const st = JSON.parse(read(SETTINGS_KEY) || '{}'); return st.cardSet === 'a' && THEME_IDS.includes(st.theme) ? st.theme : 'fae'; } catch { return 'fae'; } })(); // a theme needs card set A
 const CARD_SET = (() => { try { return JSON.parse(read(SETTINGS_KEY) || '{}').cardSet === 'a' ? 'a' : 'original'; } catch { return 'original'; } })();
 // ==== Age of Fae rules: src/games/fae-data.js + src/games/fae.js, wrapped in one namespace (the src files stay the tested source) ====
 const fae = (() => {
@@ -3565,6 +3571,7 @@ function cleanSettings(s = {}) {
     youPlay: s.youPlay !== false, // Pass & Play: is "you" one of the players
     sound: s.sound !== false, // dice sounds on unless switched off
     cardSet: s.cardSet === 'a' ? 'a' : 'original', // which card data file the game loads (takes effect after a reload)
+    theme: s.cardSet === 'a' && THEME_IDS.includes(s.theme) ? s.theme : 'fae', // words and pictures only; needs card set A (takes effect after a reload)
     roster, // stored Pass & Play players
     order: cleanOrder(s.order, roster), // seating order, first starts
   };
@@ -3641,6 +3648,7 @@ function resumeGame() {
 
 // The fairy icon: one shared symbol (defined at the top of the body), so each use costs a few bytes.
 function fairyIcon() {
+  if (THEME_ID !== 'fae') return document.createElement('span'); // the fairy mascot belongs to the Fae theme only
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'fairyicon');
   svg.setAttribute('aria-hidden', 'true');
@@ -3652,7 +3660,7 @@ function fairyIcon() {
 
 // The heading used on the menu and the game screen.
 function titleEl() {
-  const h = el('h1', null, 'Age of Fae');
+  const h = el('h1', null, T.title);
   h.append(' ', el('small', 'ver', `(v${APP_VERSION})`)); // the space keeps screen readers from joining the words
   return h;
 }
@@ -3679,11 +3687,11 @@ const HOW_TO_PLAY = [
   ['Rolling again', 'After you fill a line, the dice you have left are rolled again. Keep filling lines until the card is complete.'],
   ['Nothing fits', 'If nothing you rolled fills a line, you must sacrifice one die: it is out for the rest of the turn. If you run out of dice before the card is complete, you bust: you take nothing and the turn passes.'],
   ['Taking a card', 'You can take a card from another player\'s pile unless its set is locked. Some cards add an extra line when taken this way.'],
-  ['Misdirection', 'Once per attack you may sacrifice a die on purpose even though something fits, to steer the roll. When nothing fits, sacrificing is forced and does not use it up.'],
-  ['Gale Strike', 'If your very first roll of an attack already covers every line of the card you choose, you take the card at once. No placing, no rolling again. A steal also needs the extra Monarch line.'],
+  ['{Misdirection}', 'Once per attack you may sacrifice a die on purpose even though something fits, to steer the roll. When nothing fits, sacrificing is forced and does not use it up.'],
+  ['{Gale Strike}', 'If your very first roll of an attack already covers every line of the card you choose, you take the card at once. No placing, no rolling again. A steal also needs the extra {Monarch} line.'],
   ['Tactic cards', 'You hold one purple tactic card, face-up. You start with one, earn one by rolling six or more of a kind on a first roll, and draw one when a card is stolen from you. Tap a purple card on a player\'s chip to read how it works. A bright card can be played right now; tap Play in the dock. Played cards return to the pool.'],
-  ['Wild Hunt', 'On your first roll against a centre card, you may give up one Monarch die if the card\'s top line is still fillable without it. Capture the card and you attack again, but only a card of the same clan. Miss and the turn ends as normal.'],
-  ['Thorn Siege', 'Each time an attack on a centre card fails, the card turns a step (shown as 1/4, 2/4 and so on). At four it turns Overgrown: it moves out of the centre, and anyone can take it, but only with an extra Monarch line. If the last centre card turns Overgrown, the game ends at once.'],
+  ['{Wild Hunt}', 'On your first roll against a centre card, you may give up one {Monarch} die if the card\'s top line is still fillable without it. Capture the card and you attack again, but only a card of the same clan. Miss and the turn ends as normal.'],
+  ['{Thorn Siege}', 'Each time an attack on a centre card fails, the card turns a step (shown as 1/4, 2/4 and so on). At four it turns {Overgrown}: it moves out of the centre, and anyone can take it, but only with an extra {Monarch} line. If the last centre card turns {Overgrown}, the game ends at once.'],
   ['Ties', 'If totals are equal, the player with the most cards wins, then the most completed sets.'],
   ['Pass & Play', 'A cover screen appears between turns, so the next player can pick up the device.'],
 ];
@@ -3692,7 +3700,7 @@ function openHowToPlay() {
     sheet.appendChild(el('h2', null, 'How to play'));
     HOW_TO_PLAY.forEach(([head, text]) => {
       const para = el('p');
-      para.append(el('b', null, `${head}. `), text);
+      para.append(el('b', null, `${fillSlots(head)}. `), fillSlots(text));
       sheet.appendChild(para);
     });
     const done = el('button', 'secondary', 'Close');
@@ -3782,6 +3790,88 @@ function renderMenu() {
 const CLAN_COLORS = { sunlit: '#facc15', frost: '#f4f8fb', thistle: '#7b93c4', starlight: '#b072d1', shadowbriar: '#e5484d', throne: '#22a55b' };
 const CARD_BY_ID = Object.fromEntries(fae.CARDS.map((c) => [c.id, c]));
 const ICON_OUTLINE = '#0f172a'; // the clan crests' outline
+// ---- Themes (Queue #25) ----
+// A theme changes words and pictures only: the rules, card lines, points and clan sizes are always card set A's. It supplies dice names and art,
+// clan names, colours and crests, the 14 card names (by set A card id), tactic card names and the names of the add-on rules.
+// Fae is the default and changes nothing.
+const PIRATE_ART = (() => {
+const outl=(extra='')=>`stroke="${ICON_OUTLINE}" stroke-width="1.2" stroke-linejoin="round" ${extra}`;
+// ---- Clan crests, 24x24, flat fill c with the dark outline ----
+const CRESTS={
+ treasure:(c)=>`<g ${outl()} fill="${c}"><path d="M4 11.5 H20 V19 Q20 20.2 18.8 20.2 H5.2 Q4 20.2 4 19 Z"/><path d="M4 11.5 Q4 5 12 5 Q20 5 20 11.5 Z"/><path d="M4 11.5 H20" fill="none"/><path d="M9 5.4 V20.2 M15 5.4 V20.2" fill="none" stroke-width="1"/><rect x="10.3" y="10" width="3.4" height="4.6" rx="0.8" fill="${ICON_OUTLINE}"/></g>`,
+ ship:(c)=>`<g ${outl()} fill="${c}"><path d="M2.6 15.4 H21.4 L18.4 20.6 H5.6 Z"/><rect x="11.2" y="2.6" width="1.6" height="12.8" fill="${ICON_OUTLINE}"/><path d="M13 3.8 Q20.6 7.6 19.4 13.4 H13 Z"/><path d="M11 5.6 Q5.4 8.6 4.6 13.4 H11 Z"/></g><path d="M12 2.6 L16 3.8 L12 5 Z" fill="#e5484d" stroke="${ICON_OUTLINE}" stroke-width="0.8" stroke-linejoin="round"/>`,
+ swords:(c)=>[45,-45].map(a=>`<g transform="rotate(${a} 12 12)" ${outl()} fill="${c}"><path d="M11 2.2 L12 1 L13 2.2 V15.2 H11 Z"/><rect x="7.6" y="15.2" width="8.8" height="2" rx="0.8"/><rect x="11" y="17.2" width="2" height="3.6"/><circle cx="12" cy="21.4" r="1.4"/></g>`).join(''),
+ wheel:(c)=>`<g fill="none"><g stroke="${ICON_OUTLINE}" stroke-width="3.6" stroke-linecap="round">${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="${(12+3*Math.cos(a)).toFixed(1)}" y1="${(12+3*Math.sin(a)).toFixed(1)}" x2="${(12+10.2*Math.cos(a)).toFixed(1)}" y2="${(12+10.2*Math.sin(a)).toFixed(1)}"/>`}).join('')}<circle cx="12" cy="12" r="6.6"/></g><g stroke="${c}" stroke-width="1.7" stroke-linecap="round">${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="${(12+3*Math.cos(a)).toFixed(1)}" y1="${(12+3*Math.sin(a)).toFixed(1)}" x2="${(12+10.2*Math.cos(a)).toFixed(1)}" y2="${(12+10.2*Math.sin(a)).toFixed(1)}"/>`}).join('')}<circle cx="12" cy="12" r="6.6"/></g></g><circle cx="12" cy="12" r="2.6" ${outl()} fill="${c}"/>`,
+ bottle:(c)=>`<g ${outl()} fill="${c}"><rect x="10.1" y="1.6" width="3.8" height="2.6" rx="0.6" fill="#c08a4a"/><path d="M10.2 4.2 H13.8 V8 L16.2 11 V20.2 Q16.2 22 14.4 22 H9.6 Q7.8 22 7.8 20.2 V11 L10.2 8 Z"/><rect x="8.9" y="13" width="6.2" height="5" fill="#fff" fill-opacity="0.75" stroke-width="0.8"/></g>`,
+ crown:(c)=>`<g ${outl()} fill="${c}"><path d="M3.2 17.6 L4.4 6.8 L9 11.8 L12 4.6 L15 11.8 L19.6 6.8 L20.8 17.6 Z"/><rect x="3" y="17.6" width="18" height="3.4" rx="0.8"/></g><circle cx="12" cy="13.4" r="1.3" fill="#e5484d" ${outl('stroke-width="0.8"')}/><circle cx="7.4" cy="14.4" r="1" fill="#4fc3d9" ${outl('stroke-width="0.8"')}/><circle cx="16.6" cy="14.4" r="1" fill="#4fc3d9" ${outl('stroke-width="0.8"')}/>`
+};
+const COLORS={treasure:'#facc15',ship:'#f4f8fb',swords:'#e5484d',wheel:'#7b93c4',bottle:'#b072d1',crown:'#22a55b'};
+// ---- Dice faces, 100x100 ----
+const DICE={
+ M:`<defs><linearGradient id="pcHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4d"/><stop offset="1" stop-color="#111520"/></linearGradient><linearGradient id="pcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#d9a520"/></linearGradient></defs>
+ <path d="M70 26 C86 14 98 28 90 46 C86 36 80 32 72 32 Z" fill="#e5484d" stroke="#8d1d22" stroke-width="2"/>
+ <path d="M8 66 L26 34 Q50 14 74 34 L92 66 Q50 82 8 66 Z" fill="url(#pcHat)" stroke="#0a0d14" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M8 66 Q50 82 92 66" fill="none" stroke="url(#pcGold)" stroke-width="6" stroke-linecap="round"/>
+ <path d="M26 34 Q50 14 74 34" fill="none" stroke="url(#pcGold)" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="50" cy="50" rx="11" ry="10" fill="#f4f1e8" stroke="#0a0d14" stroke-width="2"/><rect x="43.5" y="55" width="13" height="7" rx="2" fill="#f4f1e8" stroke="#0a0d14" stroke-width="2"/>
+ <ellipse cx="45.5" cy="49" rx="3" ry="3.6" fill="#0a0d14"/><ellipse cx="54.5" cy="49" rx="3" ry="3.6" fill="#0a0d14"/><path d="M47.5 59 V62 M50 59 V62 M52.5 59 V62" stroke="#0a0d14" stroke-width="1.4"/>
+ <path d="M22 76 L78 86 M78 76 L22 86" stroke="#f4f1e8" stroke-width="6" stroke-linecap="round"/><path d="M22 76 L78 86 M78 76 L22 86" stroke="#0a0d14" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>`,
+ B:`<defs><linearGradient id="pcBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a93a6"/><stop offset=".45" stop-color="#4a5163"/><stop offset="1" stop-color="#1e222d"/></linearGradient></defs>
+ <circle cx="38" cy="74" r="15" fill="#8a5a2e" stroke="#4a2f14" stroke-width="3"/><circle cx="38" cy="74" r="4" fill="#4a2f14"/><path d="M38 59 V89 M23 74 H53 M27.4 63.4 L48.6 84.6 M48.6 63.4 L27.4 84.6" stroke="#4a2f14" stroke-width="2.4"/>
+ <path d="M16 70 L78 70" stroke="#4a2f14" stroke-width="7" stroke-linecap="round"/>
+ <g transform="rotate(-18 50 56)"><rect x="12" y="42" width="66" height="24" rx="9" fill="url(#pcBar)" stroke="#0e1118" stroke-width="3"/><rect x="68" y="38" width="12" height="32" rx="4" fill="#5b6378" stroke="#0e1118" stroke-width="3"/><circle cx="11" cy="54" r="6" fill="#4a5163" stroke="#0e1118" stroke-width="3"/><path d="M26 46 H62" stroke="#c9d0de" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>
+ <circle cx="86" cy="26" r="9" fill="#2a2f3b" stroke="#0e1118" stroke-width="3"/><circle cx="83" cy="23" r="2.6" fill="#8a93a6"/>`,
+ D:`<path d="M51 14 C76 0 96 18 82 40" fill="none" stroke="#7a5230" stroke-width="7" stroke-linecap="round"/><path d="M51 14 C76 0 96 18 82 40" fill="none" stroke="#c89a63" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="6 3"/>
+ <g fill="none" stroke-linecap="round"><g stroke="#1b202b" stroke-width="12"><path d="M51 22 V70"/><path d="M51 74 C28 74 20 56 22 40"/><path d="M51 74 C74 74 82 56 80 40"/><path d="M51 74 C42 74 38 82 40 90"/></g><g stroke="#b9c3d6" stroke-width="6.4"><path d="M51 22 V70"/><path d="M51 74 C28 74 20 56 22 40"/><path d="M51 74 C74 74 82 56 80 40"/><path d="M51 74 C42 74 38 82 40 90"/></g></g>
+ <circle cx="51" cy="16" r="8.5" fill="none" stroke="#1b202b" stroke-width="9"/><circle cx="51" cy="16" r="8.5" fill="none" stroke="#b9c3d6" stroke-width="4.4"/>
+ <path d="M22 40 l-5 -9 l11 3 Z M80 40 l5 -9 l-11 3 Z" fill="#b9c3d6" stroke="#1b202b" stroke-width="2.4" stroke-linejoin="round"/>`
+};
+const HAND={1:{skin:'#e0aa80',band:'#e5484d',shirt:'#e5484d'},2:{skin:'#b97a50',band:'#2f6fda',shirt:'#2f6fda'},3:{skin:'#f3c79e',band:'#2fa862',shirt:'#2fa862'}};
+const HANDS=(n)=>{const h=HAND[n];return `
+ <path d="M18 96 Q18 70 50 70 Q82 70 82 96 Z" fill="#f4f1e8" stroke="#1b202b" stroke-width="3"/>
+ <path d="M22 88 H78 M20 80 H80" stroke="${h.shirt}" stroke-width="5"/>
+ <circle cx="50" cy="46" r="23" fill="${h.skin}" stroke="#1b202b" stroke-width="3"/>
+ <path d="M27 42 Q50 12 73 42 Q50 34 27 42 Z" fill="${h.band}" stroke="#1b202b" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M72 38 L90 30 L86 46 Z" fill="${h.band}" stroke="#1b202b" stroke-width="3" stroke-linejoin="round"/>
+ <circle cx="41" cy="50" r="3.2" fill="#1b202b"/><circle cx="59" cy="50" r="3.2" fill="#1b202b"/>
+ <path d="M40 60 Q50 67 60 60" fill="none" stroke="#1b202b" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="73" cy="55" r="3" fill="#ffd84a" stroke="#1b202b" stroke-width="1.5"/>`};
+
+return { CRESTS, DICE, HANDS };
+})();
+
+const THEMES = {
+  fae: {
+    title: 'Age of Fae',
+    intro: 'Six Fae Courts are fighting over a fading wood. Roll your sprites, moonbeams, dragonflies and Monarchs, claim the Courts\' holdings, and lock whole Courts before your rivals steal them.',
+    words: { N: 'Sprite', Np: 'Sprites', M: 'Monarch', B: 'Moonbeam', D: 'Dragonfly' },
+    rules: { gale: 'Gale Strike', hunt: 'Wild Hunt', siege: 'Thorn Siege', overgrown: 'Overgrown', misdirection: 'Misdirection' },
+  },
+  pirate: {
+    title: 'Pirate Raids',
+    intro: 'Six rival fleets and ports are ripe for plunder. Muster deckhands, cannons and grappling hooks under your captain, take a prize, and watch your back: your rivals are coming to take it from you.',
+    words: { N: 'Deckhand', Np: 'Deckhands', M: 'Captain', B: 'Cannon', D: 'Grappling Hook' },
+    rules: { gale: 'Broadside', hunt: 'The Chase', siege: 'Blockade', overgrown: 'Shipwrecked', misdirection: 'False Flag' },
+    art: { M: PIRATE_ART.DICE.M, B: PIRATE_ART.DICE.B, D: PIRATE_ART.DICE.D },
+    number: (n) => PIRATE_ART.HANDS(n),
+    colors: { sunlit: '#facc15', frost: '#f4f8fb', thistle: '#e5484d', starlight: '#7b93c4', shadowbriar: '#b072d1', throne: '#22a55b' },
+    crests: { sunlit: PIRATE_ART.CRESTS.treasure, frost: PIRATE_ART.CRESTS.ship, thistle: PIRATE_ART.CRESTS.swords, starlight: PIRATE_ART.CRESTS.wheel, shadowbriar: PIRATE_ART.CRESTS.bottle, throne: PIRATE_ART.CRESTS.crown },
+    clans: { sunlit: 'Treasure Fleet', frost: 'Sea Dogs', thistle: 'Crimson Corsairs', starlight: 'Trade Company', shadowbriar: "Smuggler's Cove", throne: 'Royal Armada' },
+    cards: { 3: 'Escort Brig', 1: 'Silver Sloop', 2: 'El Dorado Fort', 4: "Siren's Point", 6: "Kraken's Watch", 5: 'Cutlass Cay', 9: 'Tortuga Keep', 8: 'Sanctuary Galleon', 7: 'Shipwreck Shoals', 10: "Governor's Harbor", 11: 'Spice Warehouse', 13: 'Rumrunner Reef', 12: 'Driftwood Cay', 14: 'Fortress Sovereign' },
+    tactics: { wild: 'All Hands', queen: 'Double Shot', pixie: 'Lucky Doubloon', sidestep: 'Boarding Swing', rekindle: 'Overboard Rescue', hollow: "Davy Jones' Ward" },
+  },
+};
+const T = THEMES[THEME_ID];
+const W = T.words, R = T.rules;
+// Slots in the generic How to play and quick reference text, e.g. "{Monarch}": filled from the active theme so the text is written once.
+const SLOTS = { Monarch: W.M, Moonbeam: W.B, Dragonfly: W.D, 'Number die': W.N, 'Number dice': W.Np, 'Gale Strike': R.gale, 'Wild Hunt': R.hunt, 'Thorn Siege': R.siege, Overgrown: R.overgrown, Misdirection: R.misdirection };
+const fillSlots = (text) => text.replace(/\{([^}]+)\}/g, (m, k) => (k in SLOTS ? SLOTS[k] : m));
+// Rename in place: names are cosmetic (the engine only uses ids), so saved games and bots are unaffected.
+if (T.cards) fae.CARDS.forEach((c) => { if (T.cards[c.id]) c.name = T.cards[c.id]; });
+if (T.clans) Object.keys(T.clans).forEach((k) => { fae.CLANS[k].name = T.clans[k]; });
+if (T.tactics) fae.TACTICS.forEach((t) => { if (T.tactics[t.id]) t.name = T.tactics[t.id]; });
+if (T.colors) Object.assign(CLAN_COLORS, T.colors);
+document.documentElement.dataset.theme = THEME_ID; // the stylesheet's per-theme background hangs off this
 // The six symbol pictures (Queue #24, art from reference/dice-*-simple.svg), each drawn on a 100x100 board with its own gradients.
 // They are only ever used as image data (CSS backgrounds below), so the gradient ids of one never collide with another's.
 const ART = {
@@ -3791,6 +3881,7 @@ const ART = {
   // Sprite 2 is the base fairy (pink hair, purple suit, medium-brown skin below); 1 and 3 recolour its hair, suit and skin.
   S: `<defs><linearGradient id="fyWing" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8be8e0"/><stop offset="55%" stop-color="#b9dcff"/><stop offset="100%" stop-color="#f1b4ec"/></linearGradient><linearGradient id="fyHair" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#f257bc"/><stop offset="100%" stop-color="#a81b74"/></linearGradient><linearGradient id="fySuit" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#a533eb"/><stop offset="100%" stop-color="#c8169e"/></linearGradient><linearGradient id="fyStar" x1="20%" y1="10%" x2="80%" y2="90%"><stop offset="0%" stop-color="#fff46b"/><stop offset="100%" stop-color="#f0a800"/></linearGradient></defs><g stroke="#3d1a4a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M 43 32 C 29 19 6 15 3 24 C 0 33 17 42 36 45 Z" fill="url(#fyWing)"/><path d="M 38 43 C 23 45 10 54 14 63 C 18 70 33 63 42 54 Z" fill="url(#fyWing)"/><path d="M 56 32 C 70 19 93 15 96 24 C 99 33 82 42 63 45 Z" fill="url(#fyWing)"/><path d="M 61 43 C 76 45 89 54 85 63 C 81 70 66 63 57 54 Z" fill="url(#fyWing)"/><path d="M 39 7 C 33 7 31 12 27 13 C 25.5 13.3 25.5 11.5 25.2 10.6 C 24 11.5 23.5 13 22.2 13 C 19.5 13 16.5 12.2 15.5 15.5 C 17.5 14 20 15.2 22 17.5 C 25.5 21.5 33 22.5 38 18 Z" fill="url(#fyHair)"/><path d="M 54 50 L 61 50 L 61 65 C 61 68 59.5 70 57 70.5 L 41 73.5 L 36.5 72.5 C 34.5 71.5 34.2 69.2 35.8 68.2 L 41 66.5 L 52.5 63.5 L 49 54 Z" fill="#eebd90"/><path d="M 38.5 51 L 37.5 68 L 36 86 L 35.2 91.5 C 35 93.8 36 95.2 38.2 95.5 C 40.2 95.8 41.2 94.6 40.9 92.2 L 40.3 87 L 45.2 68.5 L 49.5 55 Z" fill="#f3c79e"/><path d="M 33.5 34 L 22 49 C 20.8 50.5 19.5 51 17.5 51 L 12 51 C 10.2 51 9 52 9.2 53 C 10.5 53.2 11.8 53 12.8 52.8 C 11.8 53.6 10.8 54.4 11.2 55.3 C 12.4 55.3 13.8 54.3 14.8 53.5 L 16.5 53.5 C 15.2 54.5 14 55.2 14.3 56.2 C 15.6 56.5 17.5 55.5 19.5 55.5 C 21.8 55.5 23.5 54.5 25.5 52.2 L 38.5 39 Z" fill="#f3c79e"/><path d="M 64.5 34 L 71 42 L 78.5 36.5 C 80 35 81.5 34 83.2 34.5 L 85.8 35.5 C 86.8 36 86.5 37.2 85.3 37.3 L 86.4 38 C 87.2 38.6 86.8 39.7 85.5 39.7 L 86 40.4 C 86.6 41 86 42 84.5 41.8 L 81.8 41.2 L 73 48.5 C 71 50 68.5 49.8 66.8 47.8 L 59.5 39 Z" fill="#f3c79e"/><path d="M 45.5 25 L 45.5 30.5 C 43 31 40 31.2 38.5 31.2 L 49.5 37.5 L 60.5 31.2 C 59 31.2 56 31 53.5 30.5 L 53.5 25 Z" fill="#f3c79e"/><path d="M 39.5 30.5 C 36 30.5 34 32.5 32.3 35.2 L 38.3 40.5 L 38.3 52.2 L 48.2 57.5 C 49.2 58 50.2 58 51.2 57.5 L 60.5 52.2 L 60.5 40.5 L 66.2 35.2 C 64.5 32.5 62.5 30.5 59.2 30.5 C 57.5 34.2 53.8 36 49.5 36 C 45.2 36 41.5 34.2 39.5 30.5 Z" fill="url(#fySuit)"/><line x1="81.2" y1="47.2" x2="88.8" y2="16.2" stroke-width="2.6"/><line x1="81.2" y1="47.2" x2="88.8" y2="16.2" stroke="#8a5a36" stroke-width="1.1"/><polygon points="90.1,5.5 91.9,11.6 98,12.2 92.9,15.8 94.4,21.8 89.2,18.4 83.4,21 85.4,14.8 81.2,10.4 87.6,10.8" fill="url(#fyStar)"/><path d="M 38.5 14 C 38.5 7 60.1 7 60.1 14 L 60.1 18.5 C 60.1 24.8 55.2 28.5 49.3 28.5 C 43.4 28.5 38.5 24.8 38.5 18.5 Z" fill="#f3c79e"/><path d="M 38.4 18.8 C 36.5 14.5 36.8 8.5 41.5 5.2 C 44.8 2.8 49.2 2.4 51.3 4.0 C 53.5 2.4 57.5 3.2 59.8 6.5 C 62.2 10.0 61.8 15.2 60.2 18.8 C 59.6 16.5 59.2 14.8 58.6 13.8 C 55.5 13.0 52.8 11.4 51.2 9.5 C 48.2 11.8 43.8 13.2 39.8 14.2 C 39.2 15.2 38.8 16.8 38.4 18.8 Z" fill="url(#fyHair)"/></g><circle cx="44.4" cy="17.6" r="1.5" fill="#2a1630"/><circle cx="54.2" cy="17.6" r="1.5" fill="#2a1630"/><path d="M 46 22.6 Q 49.3 24.6 52.6 22.6" fill="none" stroke="#a8403c" stroke-width="1.2" stroke-linecap="round"/>`,
 };
+if (T.art) Object.assign(ART, T.art); // a theme's dice faces replace Monarch / Moonbeam / Dragonfly
 const SPRITE_BASE = { hairA: '#f257bc', hairB: '#a81b74', suitA: '#a533eb', suitB: '#c8169e', skinA: '#f3c79e', skinB: '#eebd90' };
 const SPRITE_LOOKS = {
   1: { hairA: '#3b3b4a', hairB: '#111118', suitA: '#4f95e8', suitB: '#2456b0', skinA: '#e0aa80', skinB: '#d29a70' }, // black hair, blue dress, tan skin
@@ -3800,22 +3891,23 @@ const SPRITE_LOOKS = {
 // Each colour is swapped through one distinct placeholder first, so a new colour can never be mistaken for one still to be replaced.
 const spriteArt = (n) => Object.keys(SPRITE_BASE).reduce((s, k, i) => s.split(SPRITE_BASE[k]).join(`@@${i}@@`), ART.S)
   .replace(/@@(\d)@@/g, (_, i) => SPRITE_LOOKS[n][Object.keys(SPRITE_BASE)[i]]);
+const numberArt = (n) => (T.number ? T.number(n) : spriteArt(n)); // the numbered die: Fae sprites unless the theme draws its own
 const artUri = (inner) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${inner}</svg>`)}")`;
 // A symbol as a small picture in text (lines, tiles, steal badge). The rules for .k-* are written into the page once, below.
 const iconSvg = (key) => `<span class="symimg k-${key}" aria-hidden="true"></span>`;
-const SYMBOLS = { M: { html: iconSvg('M'), name: 'Monarch' }, B: { html: iconSvg('B'), name: 'Moonbeam' }, D: { html: iconSvg('D'), name: 'Dragonfly' } };
+const SYMBOLS = { M: { html: iconSvg('M'), name: W.M }, B: { html: iconSvg('B'), name: W.B }, D: { html: iconSvg('D'), name: W.D } };
 const SPRITE_ICON = iconSvg('S'); // in a line a Sprite is any Sprite, so it shows the base fairy
 
 // The dice: faces 1-3 are Sprites (their own fairy plus the number), 4 Moonbeam, 5 Dragonfly, 6 Monarch: the same key as the physical d6.
 // Every face is a picture; the rules for .img-* and .k-* are written into the page once, from ART.
 const FACE_IMAGES = ['img-s1', 'img-s2', 'img-s3', 'img-b', 'img-d', 'img-m'];
-const FACE_LABELS = ['Sprite 1', 'Sprite 2', 'Sprite 3', 'Moonbeam', 'Dragonfly', 'Monarch'];
+const FACE_LABELS = [`${W.N} 1`, `${W.N} 2`, `${W.N} 3`, W.B, W.D, W.M];
 {
   // A Sprite face shrinks the fairy to make room for its number underneath.
-  const sprite = (n) => `<g transform="translate(16 0) scale(.68)">${spriteArt(n)}</g><text x="50" y="97" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="38" fill="${ICON_OUTLINE}">${n}</text>`;
+  const sprite = (n) => `<g transform="translate(16 0) scale(.68)">${numberArt(n)}</g><text x="50" y="97" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="38" fill="${ICON_OUTLINE}">${n}</text>`;
   const faces = [['img-s1', sprite(1)], ['img-s2', sprite(2)], ['img-s3', sprite(3)], ['img-b', ART.B], ['img-d', ART.D], ['img-m', ART.M]]
     .map(([cls, inner]) => `.symface.${cls} { background-image: ${artUri(inner)}; }`);
-  const inline = [['M', ART.M], ['B', ART.B], ['D', ART.D], ['S', spriteArt(2)]].map(([k, inner]) => `.symimg.k-${k} { background-image: ${artUri(inner)}; }`);
+  const inline = [['M', ART.M], ['B', ART.B], ['D', ART.D], ['S', numberArt(2)]].map(([k, inner]) => `.symimg.k-${k} { background-image: ${artUri(inner)}; }`);
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: faces.concat(inline).join('\n') }));
 }
 // Clan crests (art pass B): one flat bold emblem per court, same outline as the symbol icons. Used as a small badge (label, piles)
@@ -3840,6 +3932,7 @@ const CLAN_CRESTS = {
   shadowbriar: (c) => `<g fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.2" stroke-linejoin="round"><path d="M5.6 17.4l3.2-2.8-6.4-3.6z"/><path d="M9.4 14.4l4-1-1.6 8z"/><path d="M14.4 11.6l3.4-2.4-4.6-6.6z"/></g><g fill="none" stroke-linecap="round"><path d="M4 20.5C7 11 15 16 20 3.5" stroke="${ICON_OUTLINE}" stroke-width="4.6"/><path d="M4 20.5C7 11 15 16 20 3.5" stroke="${c}" stroke-width="2.2"/></g>`,
   throne: (c) => `<path d="M6.5 21.5V8.4l2.7 2.2L12 4l2.8 6.6 2.7-2.2v13.1z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.2 14.8h15.6v3.6H4.2z" fill="${c}" stroke="${ICON_OUTLINE}" stroke-width="1.4" stroke-linejoin="round"/>`,
 };
+if (T.crests) Object.assign(CLAN_CRESTS, T.crests);
 const crestSvg = (clan) => `<svg class="crest" viewBox="0 0 24 24" aria-hidden="true">${CLAN_CRESTS[clan](CLAN_COLORS[clan])}</svg>`;
 // The card watermark: the same crest, faint, as a CSS background value.
 const crestUri = (clan) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g opacity="0.16">${CLAN_CRESTS[clan](CLAN_COLORS[clan])}</g></svg>`)}")`;
@@ -3860,7 +3953,7 @@ function lineEl(line) {
   else box.innerHTML = line.map((s) => SYMBOLS[s].html).join('');
   return box;
 }
-const lineText = (line) => (typeof line === 'number' ? `${line} Sprites` : line.map((s) => SYMBOLS[s].name).join(' and '));
+const lineText = (line) => (typeof line === 'number' ? `${line} ${W.Np}` : line.map((s) => SYMBOLS[s].name).join(' and '));
 
 // A card in the centre. With `onPick` it is a target the player can tap.
 // ---- Where the centre cards lie on the table (presentation only; the rules know nothing about it) ----
@@ -3976,7 +4069,7 @@ function tileEl(card, onPick, picked, siege = 0) {
   tile.append(left, right);
   if (siege) { // Thorn Siege: one turn per failed attack, shown as a badge on the card
     const sb = el('span', 'siegebadge', `\u21BA ${siege}/4`);
-    sb.setAttribute('aria-label', `Thorn Siege ${siege} of 4`);
+    sb.setAttribute('aria-label', `${R.siege} ${siege} of 4`);
     tile.appendChild(sb);
   }
   if (onPick) {
@@ -4052,25 +4145,25 @@ const TACTIC_NAME = (id) => fae.TACTICS.find((t) => t.id === id).name;
 const TACTIC_ICON = (id) => (id === 'hollow' ? '\u{1F6E1}\uFE0F' : '\u2726');
 // Quick reference shown when a purple badge is tapped: [one-line summary, detailed how-to]. One table so the text lives in one place.
 const TACTIC_HELP = {
-  wild: ['Reroll all your free dice.', 'Tap "Play Wild Magic" in the dock after you have rolled, while you are attacking a card. Every die you still hold (not placed on a line, not lost) is thrown again. A first roll recast this way still counts as your first roll, so Gale Strike and Wild Hunt still work on it. The card goes back to the pool when played.'],
-  queen: ['Reroll 2 free dice.', 'Tap two of your free dice, then tap "Play Queen\'s Hand (pick 2)" in the dock. Only those two are thrown again. The button stays grey until exactly two dice are picked. The card goes back to the pool when played.'],
-  pixie: ['Reroll 1 free die.', 'Tap one of your free dice, then tap "Play Pixie\'s Luck (pick 1)" in the dock. Only that die is thrown again. The button stays grey until exactly one die is picked. The card goes back to the pool when played.'],
-  sidestep: ['Fill a 2nd line this roll.', 'Normally one roll fills one line. Play Sidestep after a roll and you may fill a second line from the same roll. After your first line a "Skip 2nd line, roll" button appears if you would rather just roll on. The card goes back to the pool when played.'],
-  rekindle: ['Return the die you just lost.', 'When you burn a die (sacrifice) you can tap "Play Rekindle" to take that die back and roll it with the rest. It also works as a last stand: if you run out of dice and have to roll with none left, Rekindle brings the lost die back. Tap "Give up" instead to decline. The card goes back to the pool when played.'],
-  hollow: ['Plays itself when a steal on you would succeed.', 'There is no button. When another player fills every line to steal a card from you, Hollow Guardian plays itself: the thief must also fill one extra flat 1-Sprite line using the dice they have left. No dice left, no steal. It is only spent when a steal would otherwise have worked, so a failed attack never burns it. It does not protect cards in the centre.']
+  wild: ['Reroll all your free dice.', 'Tap Play in the dock after you have rolled, while you are attacking a card. Every die you still hold (not placed on a line, not lost) is thrown again. A first roll recast this way still counts as your first roll, so {Gale Strike} and {Wild Hunt} still work on it. The card goes back to the pool when played.'],
+  queen: ['Reroll 2 free dice.', 'Tap two of your free dice, then tap Play in the dock. Only those two are thrown again. The button stays grey until exactly two dice are picked. The card goes back to the pool when played.'],
+  pixie: ['Reroll 1 free die.', 'Tap one of your free dice, then tap Play in the dock. Only that die is thrown again. The button stays grey until exactly one die is picked. The card goes back to the pool when played.'],
+  sidestep: ['Fill a 2nd line this roll.', 'Normally one roll fills one line. Play this card after a roll and you may fill a second line from the same roll. After your first line a "Skip 2nd line" button appears if you would rather just roll on. The card goes back to the pool when played.'],
+  rekindle: ['Return the die you just lost.', 'When you burn a die (sacrifice) you can tap Play to take that die back and roll it with the rest. It also works as a last stand: if you run out of dice and have to roll with none left, this card brings the lost die back. Tap "Give up" instead to decline. The card goes back to the pool when played.'],
+  hollow: ['Plays itself when a steal on you would succeed.', 'There is no button. When another player fills every line to steal a card from you, this card plays itself: the thief must also fill one extra line, a single {Number die} of any value, using the dice they have left. No dice left, no steal. It is only spent when a steal would otherwise have worked, so a failed attack never burns it. It does not protect cards in the centre.']
 };
 const TACTIC_HELP_GENERAL = 'You hold one tactic card at a time, face-up. You start with one, earn one by rolling 6 or more of a kind on a first roll, and draw one when a card is stolen from you (if you already hold one you choose to keep it or swap). Played cards return to the pool.';
 function describe(events) {
   const name = (i) => session.state.seats[i].name;
   const out = [];
   events.forEach((e) => {
-    if (e.type === 'CAPTURED') out.push(`${name(e.seat)} captured ${CARD_BY_ID[e.card].name}${e.from === -1 ? '' : e.from === -2 ? ' from the Overgrown' : ` from ${name(e.from)}`}.`);
+    if (e.type === 'CAPTURED') out.push(`${name(e.seat)} captured ${CARD_BY_ID[e.card].name}${e.from === -1 ? '' : e.from === -2 ? ` from the ${R.overgrown} cards` : ` from ${name(e.from)}`}.`);
     else if (e.type === 'CLAN_LOCKED') out.push(`${fae.CLANS[e.clan].name} is locked.`);
     else if (e.type === 'BUST') out.push(`${name(e.seat)} busted and took nothing.`);
-    else if (e.type === 'GALE_STRIKE') out.push(`${name(e.seat)} used Gale Strike: the first roll covered every line!`);
-    else if (e.type === 'SIEGE') out.push(`Thorn Siege: ${CARD_BY_ID[e.card].name} turns (${e.n} of 4).`);
-    else if (e.type === 'OVERGROWN') out.push(`${CARD_BY_ID[e.card].name} is Overgrown! It is set aside: capture it with an extra Monarch line.`);
-    else if (e.type === 'HUNT_DECLARED') out.push(`${name(e.seat)} declared a Wild Hunt on the ${fae.CLANS[e.clan].name}!`);
+    else if (e.type === 'GALE_STRIKE') out.push(`${name(e.seat)} used ${R.gale}: the first roll covered every line!`);
+    else if (e.type === 'SIEGE') out.push(`${R.siege}: ${CARD_BY_ID[e.card].name} turns (${e.n} of 4).`);
+    else if (e.type === 'OVERGROWN') out.push(`${CARD_BY_ID[e.card].name} is ${R.overgrown}! It is set aside: capture it with an extra ${W.M} line.`);
+    else if (e.type === 'HUNT_DECLARED') out.push(`${name(e.seat)} declared ${R.hunt} on the ${fae.CLANS[e.clan].name}!`);
     else if (e.type === 'CHAIN') out.push(`${name(e.seat)} hunts on: another ${fae.CLANS[e.clan].name} card.`);
     else if (e.type === 'TACTIC_PLAYED') out.push(`${name(e.seat)} played ${TACTIC_NAME(e.tactic)}.`);
     else if (e.type === 'TACTIC_EARNED') out.push(e.same ? `${name(e.seat)} drew ${TACTIC_NAME(e.tactic)} again.` : e.choose ? `${name(e.seat)} drew ${TACTIC_NAME(e.tactic)} and may swap.` : `${name(e.seat)} earned ${TACTIC_NAME(e.tactic)}.`);
@@ -4293,9 +4386,9 @@ function drawDock(st) {
   const hunts = hv ? fae.legalActions(hv, hv.current).filter((a) => a.type === 'HUNT') : [];
   if (hunts.length) {
     const pickId = hunts.some((a) => sel.size === 1 && a.ids[0] === [...sel][0]) ? [...sel][0] : hunts[0].ids[0]; // the selected Monarch if it is one, else the first
-    bar.appendChild(slot('secondary tacbtn', 'Wild Hunt: give up a Monarch', () => { if (!t.target) run({ type: 'CHOOSE', card: inspectId }); act({ type: 'HUNT', ids: [pickId] }); }, 'hunt'));
+    bar.appendChild(slot('secondary tacbtn', `${R.hunt}: give up a ${W.M}`, () => { if (!t.target) run({ type: 'CHOOSE', card: inspectId }); act({ type: 'HUNT', ids: [pickId] }); }, 'hunt'));
   }
-  if (t.chain) bar.appendChild(el('div', 'huntnote', `Wild Hunt: take a ${fae.CLANS[t.chain].name} card`));
+  if (t.chain) bar.appendChild(el('div', 'huntnote', `${R.hunt}: take a ${fae.CLANS[t.chain].name} card`));
   if (human && !busy && mine && (t.phase !== 'roll' || mine === 'rekindle')) {
     const need = { wild: 0, queen: 2, pixie: 1, sidestep: 0, rekindle: 0 }[mine]; // Hollow Guardian has no button: it plays itself when a steal is declared on its holder
     const ids = mine === 'rekindle' ? (t.lastLost !== null ? [t.lastLost] : null) : need ? [...sel].sort((a, b) => a - b) : null;
@@ -4355,7 +4448,7 @@ function drawGame() {
   if (!tipCard) tipSeat = null;
   else {
     const h = TACTIC_HELP[tipCard];
-    ui.tip.append(el('div', 'tiphead', `${TACTIC_ICON(tipCard)} ${TACTIC_NAME(tipCard)} \u00B7 ${st.seats[tipSeat].name}`), el('div', 'tipsum', h[0]), el('div', 'tipmore', 'Detailed explanation \u2193'), el('p', null, h[1]), el('p', null, TACTIC_HELP_GENERAL));
+    ui.tip.append(el('div', 'tiphead', `${TACTIC_ICON(tipCard)} ${TACTIC_NAME(tipCard)} \u00B7 ${st.seats[tipSeat].name}`), el('div', 'tipsum', fillSlots(h[0])), el('div', 'tipmore', 'Detailed explanation \u2193'), el('p', null, fillSlots(h[1])), el('p', null, fillSlots(TACTIC_HELP_GENERAL)));
   }
 
   drawTurn(st, legal, targets);
@@ -4370,7 +4463,7 @@ function drawGame() {
   ui.overgrown.innerHTML = '';
   ui.overgrown.hidden = !st.overgrown.length;
   if (st.overgrown.length) {
-    ui.overgrown.appendChild(el('div', 'ovhead', `Overgrown \u00B7 ${st.overgrown.length} (needs an extra Monarch)`));
+    ui.overgrown.appendChild(el('div', 'ovhead', `${R.overgrown} \u00B7 ${st.overgrown.length} (needs an extra ${W.M})`));
     const row = el('div', 'cards');
     st.overgrown.forEach((id) => row.appendChild(tileEl(CARD_BY_ID[id], targets.has(id) ? open(id) : null, id === picked)));
     ui.overgrown.appendChild(row);
@@ -4906,9 +4999,20 @@ function openSettings() {
     const setRow = el('div', 'setrow');
     setRow.append(el('label', null, 'Card set:'), segment([['original', 'Original'], ['a', 'New (A)']], settings.cardSet, (v) => {
       if (v === settings.cardSet) return;
-      settings.cardSet = v; persistSettings(); location.reload();
+      settings.cardSet = v;
+      if (v === 'original') settings.theme = 'fae'; // themes need card set A
+      persistSettings(); location.reload();
     }));
-    sheet.append(block.node, soundRow, setRow, done);
+    // Theme: words and pictures only (Queue #25); needs card set A, so picking one switches the card set too. Like Card set it reloads.
+    const themeRow = el('div', 'setrow');
+    themeRow.append(el('label', null, 'Theme:'), segment(THEME_IDS.map((id) => [id, THEMES[id].title]), settings.theme, (v) => {
+      if (v === settings.theme) return;
+      settings.theme = v;
+      if (v !== 'fae') settings.cardSet = 'a';
+      persistSettings(); location.reload();
+    }));
+    const themeNote = el('p', 'themenote', THEMES[settings.theme].intro);
+    sheet.append(block.node, soundRow, setRow, themeRow, themeNote, done);
   }, () => { destroyAvatarBlocks(); renderMenu(); }, false, true);
 }
 
