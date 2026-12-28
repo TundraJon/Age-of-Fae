@@ -75,11 +75,9 @@ Clans = six planets (sized 4/3/2/2/2/1), cards = cities (14 in all). Planet and 
 Dice (Jon decided the numbered dice): numbered dice = Security (1-3, red shirts, the sacrificed ones), Moonbeam = Engineering, Dragonfly = Science, Monarch = Command. Same as Theme 6.
 Rules mapping (proposal): a locked clan = a fully liberated planet. Thorn Siege / Overgrown = a city turns "Assimilated" after repeated failed attacks and then needs an extra Command line to retake. Steal = a rival task force retaking a city you hold (the weak fit: why teams compete; simplest answer is rival task forces competing for credit).
 Add-on names: themed names wanted for the six tactic cards and every add-on rule, same as every theme.
-Theme 7 planet and city names (DRAFT from memory, to be checked against references; ? = low confidence):
-- Earth (4): San Francisco, Paris, Bozeman, La Barre
-- Vulcan (3): Shi'Kahr, ?, ? (two more Vulcan cities needed)
-- Bajor (2): Ashalla, Jalanda
-- Qo'noS (2): First City, Qam-Chee
-- Cardassia Prime (2): Cardassia City, Lakarian City
-- Betazed (1, the big single card): ? (needs a named city or place)
+Theme 7 planets and cities (supplied by Jon, follows card set A: clans of 3/3/3/2/2/1):
+- Three cities each: Earth: San Francisco, Paris, La Barre | Vulcan: ShiKahr, T'Paal, Vulcana Regar | Qo'noS: First City, Quin'lat, Tong Vey
+- Two cities each: Bajor: Bajor (capital), Dahkur City | Cardassia Prime: Lakarian City, Lakat
+- One city: Ardana: Stratos (the single big card)
 Mapping of cities to the 14 card ids (points and lines) is not done yet.
+NOTE (Jon): the Star Trek themes follow the new card set A (3/3/3/2/2/1), not the original 4/3/2/2/2/1 that Themes 2 to 6 above use. Theme 6's department list (4/3/2/2/2/1) still needs re-fitting to 3/3/3/2/2/1.
