@@ -1,6 +1,6 @@
 'use strict'; // classic script (not type=module) so the page also opens from a file; strict mode matches how it ran before
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.48';
+const APP_VERSION = '0.49';
 
 // ==== from shared module core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -3987,7 +3987,7 @@ const TACTIC_HELP = {
   rekindle: ['Return the die you just lost.', 'When you burn a die (sacrifice) you can tap Play to take that die back and roll it with the rest. It also works as a last stand: if you run out of dice and have to roll with none left, this card brings the lost die back. Tap "Give up" instead to decline. The card goes back to the pool when played.'],
   hollow: ['Plays itself when a steal on you would succeed.', 'There is no button. When another player fills every line to steal a card from you, this card plays itself: the thief must also fill one extra line, a single {Number die} of any value, using the dice they have left. No dice left, no steal. It is only spent when a steal would otherwise have worked, so a failed attack never burns it. It does not protect cards in the centre.']
 };
-const TACTIC_HELP_GENERAL = 'You hold one tactic card at a time, face-up. You start with one, earn one by rolling 6 or more of a kind on a first roll, and draw one when a card is stolen from you (if you already hold one you choose to keep it or swap). Played cards return to the pool.';
+const TACTIC_HELP_GENERAL = 'You hold one tactic card at a time, face-up. You start with one, earn one when every die you roll shows the same kind (seven on a first roll, six on a later roll), and draw one when a card is stolen from you (if you already hold one you choose to keep it or swap). Played cards return to the pool.';
 function describe(events) {
   const name = (i) => session.state.seats[i].name;
   const out = [];
@@ -4313,13 +4313,26 @@ function drawGame() {
     openSheet((sheet, close) => {
       // Why the sheet opened (Queue #32): a rolled bonus names the matching dice, a steal says a card was lost.
       const cw = cur.choiceWhy;
-      const lot = cw && cw.why === 'roll' ? `That's a LOT of ${cw.kind === 's' ? W.Np : W[cw.kind + 'p']}! ` : cw && cw.why === 'stolen' ? 'You lost a card, so you drew a tactic card. ' : '';
+      const lot = cw && cw.why === 'roll' ? `That's a LOT of ${cw.kind === 's' ? W.Np : W[cw.kind + 'p']}! You've earned a Tactic card! ` : cw && cw.why === 'stolen' ? 'You lost a card, so you drew a tactic card. ' : '';
       sheet.append(el('h2', null, 'Keep which card?'), el('p', null, `${lot}You can hold only one tactic card.`));
+      // Each card has an (i) button on its right that opens its summary and detailed explanation inline (Queue #33); one open at a time.
+      const panels = [];
       [cur.tactic, cur.choice].forEach((id, k) => {
         const b = el('button', k ? 'primary' : 'secondary', `${k ? 'Swap for' : 'Keep'} ${TACTIC_NAME(id)}`);
         b.type = 'button';
-        sheet.append(b);
         b.addEventListener('click', () => pick(id, close));
+        const info = el('button', 'infobtn', 'i');
+        info.type = 'button';
+        info.setAttribute('aria-label', `${TACTIC_NAME(id)}: how it works`);
+        const h = TACTIC_HELP[id];
+        const panel = el('div', 'tip');
+        panel.hidden = true;
+        panel.append(el('div', 'tipsum', fillSlots(h[0])), el('div', 'tipmore', 'Detailed explanation \u2193'), el('p', null, fillSlots(h[1])));
+        panels.push(panel);
+        info.addEventListener('click', () => { const was = panel.hidden; panels.forEach((x) => { x.hidden = true; }); panel.hidden = !was; });
+        const row = el('div', 'keeprow');
+        row.append(b, info);
+        sheet.append(row, panel);
       });
     }, () => { keepOpen = false; });
   }
