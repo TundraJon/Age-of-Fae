@@ -7,6 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
+| 25 | **Alternate themes, remaining stages** | v0.45 (Stage 2), v0.46 (Stage 3) | Stage 1 (plumbing plus Pirate Raids) is built, see the Build Log. **Stage 2:** Fleet Command, Cyberpunk Heist, Fantasy Siege: add each to the THEMES table (words in `reference/alt-themes.md` and `reference/theme-words.md`, backgrounds and lore in `reference/theme-story.md`), draw each theme's 4 dice faces and 6 crests (same method as `reference/theme-icons/pirate/`), add each to `THEME_IDS`. **Stage 3:** the two Star Trek themes (Retake the Ship, Away Teams) and Space Engineers (Build to Survive), real names for Jon's own use, TRADEMARK REMINDER: replace every Star Trek and Space Engineers name with a generic one before any sale or Google Play release. **Theme titles (Jon: keep the family name "Age of ..." for now):** working titles, Claude's picks: Age of Fae, Age of Sail (Pirate Raids), Age of Fleets, Age of Chrome, Age of Crowns, Age of Warp (Retake the Ship), Age of Assimilation (Away Teams), Age of Engineers. Stage 2 would also change Pirate's live title from "Pirate Raids" to "Age of Sail" (and the Settings theme buttons). Before any sale: check that "Age of ..." is not too close to Knizia's Age of War, and swap the licensed names. Themes only change words and pictures; card lines, points and clans stay set A. *(Added by Claude. Change before authorizing if wanted.)* Not yet authorized. |
 
 ## Build Planner
 
