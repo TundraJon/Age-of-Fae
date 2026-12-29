@@ -7,6 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
+| 32 | **Say why a bonus card is offered** | v0.48 | When the Keep-which-card sheet opens because of a first-roll bonus, add a line naming the cause, e.g. "Your first roll was six of a kind (six Iron), so you earned a bonus tactic card." Uses each theme's dice word. The steal-compensation case gets its own line ("You lost a card, so you drew a tactic card"). The `TACTIC_EARNED` event already carries `why` ('roll' or 'stolen'); the sheet needs it kept on the seat. Rule change (six to seven of a kind) is NOT in this item: Jon is thinking about it (six = 6.3% of first rolls, seven = 0.8%). *(Added by Claude. Change before authorizing if wanted.)* Not yet authorized. |
 
 ## Build Planner
 
