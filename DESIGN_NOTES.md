@@ -16,7 +16,7 @@ Handoff file for starting a new Code session. Everything below was decided in pl
 
 A dice-rolling, card-capturing game, played on a virtual table.
 
-1. **Phase 1:** phone app (single HTML file, OS-independent).
+1. **Phase 1:** phone app (HTML + `style.css` + `app.js`, OS-independent).
 2. **Phase 2:** pocket-sized printable physical version.
 
 **Decision: start as an EXACT 1:1 clone of Reiner Knizia's *Age of War* mechanics and card set, Fae-themed.** Jon knows the original well. A redesign of the cards happens in a later "build planner" step.
@@ -135,7 +135,7 @@ Oda: Gifu, Matsumoto, Odani, Azuchi. Tokugawa: Edo, Kiyosu, Inuyama. Chosokabe: 
 ## Open Items
 
 - [ ] Jon uploads the relevant existing game code (dice rolling/rendering, turn and player management, AI decisions). Only the relevant parts.
-- [x] Clan set values verified (see Scoring). Jon also keeps `moods.js` and avatars from Diceverse.
+- [x] Clan set values verified (see Scoring). Jon also keeps `moods.js` and avatars from Diceverse. (They were built for Diceverse but truly come from a separate Avatar builder app.)
 - [ ] Jon gives explicit go-ahead before any build.
 - [ ] Later: printable sizing, then card redesign for IP safety.
 

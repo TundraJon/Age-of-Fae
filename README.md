@@ -18,7 +18,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 | 5 | **Tap-and-hold icon tooltip** | Names each symbol (Monarch, Moonbeam, Dragonfly, Sprite) for new players. |
 | 6 | **High-contrast icon mode** | Settings toggle for thicker outlines and stronger fills. |
 | 8 | **Text size option in Settings** | The CSS already scales with `html[data-text]`; only the setting is missing. |
-| 9 | **Bot moods and chatter** | Reuse the Diceverse mood lines for the AI seats (`moods.js` kept from Diceverse, Jon confirmed). |
+| 9 | **Bot moods and chatter** | Reuse the Diceverse mood lines for the AI seats (`moods.js` kept from Diceverse, Jon confirmed). Note: the avatar and mood pieces were built for Diceverse but truly come from a separate Avatar builder app. |
 | 13 | **AI level names** | Levels are now personalities (Balanced, Bold, Cautious), not strength tiers; consider relabeling the setup menu. |
 | 14 | **Pocket print layout** | Printable card set with the d6 key (1-3 Sprite, 4 Moonbeam, 5 Dragonfly, 6 Monarch).  |
 | 16 | **SVG number font** | Custom styled numerals (points on the opened card, tile points, scores). Design talk first. |
@@ -33,8 +33,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-54. **Tactic card quick reference (#31)** — `index.html`: purple badges are buttons; tap opens a capped, scrolling panel under the chips (summary, "Detailed explanation ↓", how-to text from `TACTIC_HELP`); badge is bright purple when the card is playable now (same legal-action check as the dock button), dark otherwise; Hollow Guardian gets a shield icon. v0.42. Worked? Yes, 0 JS errors (open/close by 2nd tap and outside tap, opponent card, bright only after rolling with Pixie's Luck; screenshot).
-
 55. **Bots use tactic cards and Wild Hunt, How to play update (Stage 5 of #26, finishes #26)** — `src/games/fae.js` (+ inlined copy): `candidatePlans` now offers TACTIC and HUNT plans (merged by dice faces) so the search values them; `botAction` rolls on after Sidestep with no second line; `index.html`: How to play gains Misdirection, Gale Strike, Tactic cards, Wild Hunt, Thorn Siege. No Samurai wording was left in the app. v0.43. Worked? Yes, 0 JS errors. 100-game bot test, old vs new bots (set A, 3 Balanced AIs, 60 sims): turns 39.2 > 39.4, steals 9.5 > 10.4, locks 4.16 > 4.24, gap 10.7 > 10.2, wins 38/28/33 > 38/35/27; tactic plays 0.5 > 11.0 per game, Hunts 0.6, chains 0.2, Overgrown 0.3.
 
 56. **Themes, Stage 1 of #25: plumbing plus Pirate Raids** — `index.html`: THEME_ID from settings (needs card set A), `THEMES` table (dice words, art, clan names/colours/crests, 14 card names, tactic names, rule names), names renamed in place at load, Theme row in Settings (reloads, picks card set A), generic How to play and quick reference with word slots (`fillSlots`), theme words in toasts/labels, per-theme background, title, no fairy mascot outside Fae. v0.44. Worked? Yes, 0 JS errors (Fae unchanged; Pirate menu, game, Broadside toast, How to play with no raw slots; Settings switch persists; 300 random rule games).
@@ -42,5 +40,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 57. **Themes, Stage 2 of #25: Fleet Command, Cyberpunk Heist, Fantasy Siege** — `index.html`: three more THEMES entries (words, rule and tactic names, 14 card names, clan names, colours, 6 crests and 6 dice faces each, backgrounds), titles now Age of Sail / Age of Fleets / Age of Chrome / Age of Crowns, theme picker wraps; art sources in `reference/theme-icons/`. v0.45. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, keep sheet, no Fae words on screen; Fae regression run).
 
 58. **Themes, Stage 3 of #25: Age of Warp, Age of Assimilation, Age of Engineers + theme drop-down** — `index.html`: three THEMES entries (Star Trek Retake the Ship, Away Teams, Space Engineers; real names for Jon's own use, replace before any sale), art blocks, backgrounds; Settings Theme is now a drop-down. Art sources in `reference/theme-icons/`. v0.46. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, no Fae words; Fae regression run).
+
+59. **Split into three files** — `index.html` (page), `style.css`, `app.js` (classic script, strict mode, so the page still opens from a file), both linked with `?v=47` that change together each build (never `sw.js`); Diceverse wording removed from code comments. v0.47. Worked? Yes, 0 JS errors (Fae regression, Pirate and Engineers themes, served over http: both files cached, app loads offline).
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule, Changeling card (replacement for Hollow Guardian).*

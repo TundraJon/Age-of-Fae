@@ -39,7 +39,7 @@ Copy this into a new project's `CLAUDE.md` and add project-specific facts at the
 - Bug: reproduce, fix, re-run. Check failed? Suspect the test first.
 
 ## Target environment (HTML apps)
-- Native HTML, JavaScript and CSS only. Single self-contained file that works offline, no CDN links, no frameworks unless asked.
+- Native HTML, JavaScript and CSS only. Three files (index.html, style.css, app.js) that work offline, no CDN links, no frameworks unless asked.
 - Mobile-first, big touch targets. Keep it wrappable for Google Play (Capacitor or TWA); watch storage limits and Android WebView quirks.
 - Wrap `localStorage`/IndexedDB in try/catch.
 - Bottom UI: `position: fixed`, `dvh`, not `100vh`.
