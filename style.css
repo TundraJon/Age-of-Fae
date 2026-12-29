@@ -24,9 +24,12 @@ body {
   background: radial-gradient(circle at center, var(--felt-1) 0%, var(--felt-2) 100%) fixed;
   min-height: 100dvh;
 }
-.themesel { flex: 1; min-height: 48px; font-size: 1rem; font-weight: 600; color: var(--ink-on-dark, #fff); background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
-.themesel option { color: #111; }
-.themenote { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+.themenote { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.themebtn { flex: none; display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0; background: none; border: 0; }
+.themegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.themetile { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px; text-align: left; font-weight: 600; font-size: 0.9rem; line-height: 1.15; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 12px; }
+.themetile .fairyicon { height: 36px; width: 36px; }
+.themetile[aria-pressed="true"] { border-color: var(--gold); background: rgba(251,191,36,0.16); }
 /* Pirate Raids: sea blue with a band of soft waves along the bottom. */
 html[data-theme="pirate"] { --felt-1: #12577a; --felt-2: #061f30; }
 html[data-theme="pirate"] body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Cpath d='M0 24 Q20 8 40 24 T80 24 T120 24 T160 24' fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='3'/%3E%3C/svg%3E") bottom center / 160px 40px repeat-x, radial-gradient(circle at center, var(--felt-1) 0%, var(--felt-2) 100%) fixed; }

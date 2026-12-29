@@ -7,7 +7,6 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
-| 34 | **Theme picker: tap the header icon, preview, Apply** | v0.50 | Tapping the theme icon in the top-left of the menu opens a Theme sheet (replaces the Theme row in Settings, which frees that space). Compact grid of theme tiles, two per row, each with its icon and title. Tapping a tile only previews it: the tile highlights and the theme's intro shows under the grid (intro only). Nothing is saved or reloaded until **Apply** is pressed (saves theme and card set A, reloads to the menu, as today). **Cancel** closes the sheet and discards the pick. Apply is greyed out while the highlighted theme is already in use. Every theme needs a header icon like the fairy (today only Fae has one; the others show none). *(Added by Claude. Change before authorizing if wanted: header icon for the other seven themes = that theme's Monarch die art, e.g. the captain, the fleet admiral, the warlord, scaled down.)* Not yet authorized. |
 
 ## Build Planner
 
@@ -34,8 +33,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-57. **Themes, Stage 2 of #25: Fleet Command, Cyberpunk Heist, Fantasy Siege** — `index.html`: three more THEMES entries (words, rule and tactic names, 14 card names, clan names, colours, 6 crests and 6 dice faces each, backgrounds), titles now Age of Sail / Age of Fleets / Age of Chrome / Age of Crowns, theme picker wraps; art sources in `reference/theme-icons/`. v0.45. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, keep sheet, no Fae words on screen; Fae regression run).
-
 58. **Themes, Stage 3 of #25: Age of Warp, Age of Assimilation, Age of Engineers + theme drop-down** — `index.html`: three THEMES entries (Star Trek Retake the Ship, Away Teams, Space Engineers; real names for Jon's own use, replace before any sale), art blocks, backgrounds; Settings Theme is now a drop-down. Art sources in `reference/theme-icons/`. v0.46. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, no Fae words; Fae regression run).
 
 59. **Split into three files** — `index.html` (page), `style.css`, `app.js` (classic script, strict mode, so the page still opens from a file), both linked with `?v=47` that change together each build (never `sw.js`); Diceverse wording removed from code comments. v0.47. Worked? Yes, 0 JS errors (Fae regression, Pirate and Engineers themes, served over http: both files cached, app loads offline).
@@ -43,5 +40,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 60. **Bonus card rule and reason text (#32)** — `src/games/fae.js` (+ inlined copy in `app.js`): `allMatchKind` replaces `sixOfAKind` (every die rolled matches, at least six, any roll; about 2% of attacks), seats keep `choiceWhy`, `botAction` keeps the held card when a bonus lands mid-attack; `app.js`: plural dice words per theme, "That's a LOT of ...!" line on the Keep sheet, How to play text. v0.48. Worked? Yes, 0 JS errors (rules checks, 3 sheet wordings, 300 random games, Solo regression). Caught and fixed one crash from the new rule in the bot rollout.
 
 61. **Keep sheet wording and info buttons (#33)** — `app.js`: bonus line now "That's a LOT of X! You've earned a Tactic card!", an (i) button per card opens its summary and detailed text inline (one at a time); `style.css`: `.keeprow`, `.infobtn`; fixed the stale "six on a first roll" line in the quick reference text. v0.49. Worked? Yes, 0 JS errors (sheet in Age of Engineers: wording, both (i) buttons, one panel open at a time, Swap still works).
+
+62. **Theme sheet from the header icon (#34)** — `app.js`: `fairyIcon(id)` now draws every theme's icon (Monarch die art; Fae keeps the fairy), menu icon is a button opening `openThemeSheet` (two-column tiles, intro preview, Cancel and Apply; nothing saved until Apply), Theme row removed from Settings; `style.css`: `.themebtn`, `.themegrid`, `.themetile`. v0.50. Worked? Yes, 0 JS errors (preview leaves saved theme alone, Cancel discards, Apply saves and reloads, Settings has no Theme row; Solo regression).
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule, Changeling card (replacement for Hollow Guardian).*

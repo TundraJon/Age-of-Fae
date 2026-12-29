@@ -1,6 +1,6 @@
 'use strict'; // classic script (not type=module) so the page also opens from a file; strict mode matches how it ran before
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.49';
+const APP_VERSION = '0.50';
 
 // ==== from shared module core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -3215,15 +3215,20 @@ function resumeGame() {
   enterGame();
 }
 
-// The fairy icon: one shared symbol (defined at the top of the body), so each use costs a few bytes.
-function fairyIcon() {
-  if (THEME_ID !== 'fae') return document.createElement('span'); // the fairy mascot belongs to the Fae theme only
+// The header icon: Fae keeps the fairy (one shared symbol, defined at the top of the body, so each use costs a few bytes); every other theme shows
+// its Monarch die art (Queue #34). The menu wraps it in a button that opens the Theme sheet.
+function fairyIcon(id = THEME_ID) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'fairyicon');
   svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', '#fairy');
-  svg.appendChild(use);
+  if (id === 'fae') {
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#fairy');
+    svg.appendChild(use);
+  } else {
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.innerHTML = THEMES[id].art.M;
+  }
   return svg;
 }
 
@@ -3292,7 +3297,12 @@ function renderMenu() {
   gear.setAttribute('aria-label', 'Settings');
   gear.addEventListener('click', openSettings);
   const hero = el('div', 'hero');
-  hero.append(fairyIcon(), titleEl());
+  const themeBtn = el('button', 'themebtn');
+  themeBtn.type = 'button';
+  themeBtn.setAttribute('aria-label', 'Choose a theme');
+  themeBtn.append(fairyIcon());
+  themeBtn.addEventListener('click', openThemeSheet);
+  hero.append(themeBtn, titleEl());
 
   const mode = el('div', 'panel');
   mode.append(el('h2', null, 'Mode'), segment([['bots', 'Solo vs AI'], ['pass', 'Pass & Play']], settings.mode, (mode) => setSetting({ mode })));
@@ -4854,23 +4864,47 @@ function openSettings() {
       if (v === 'original') settings.theme = 'fae'; // themes need card set A
       persistSettings(); location.reload();
     }));
-    // Theme: words and pictures only (Queue #25); needs card set A, so picking one switches the card set too. Like Card set it reloads.
-    const themeRow = el('div', 'setrow themerow');
-    // Eight themes: a drop-down instead of a row of buttons (Jon's call). Same reload behaviour as before.
-    const themeSel = el('select', 'themesel');
-    themeSel.setAttribute('aria-label', 'Theme');
-    THEME_IDS.forEach((id) => { const op = el('option', null, THEMES[id].title); op.value = id; op.selected = id === settings.theme; themeSel.append(op); });
-    themeSel.addEventListener('change', () => {
-      const v = themeSel.value;
-      if (v === settings.theme) return;
-      settings.theme = v;
-      if (v !== 'fae') settings.cardSet = 'a';
-      persistSettings(); location.reload();
-    });
-    themeRow.append(el('label', null, 'Theme:'), themeSel);
-    const themeNote = el('p', 'themenote', THEMES[settings.theme].intro);
-    sheet.append(block.node, soundRow, setRow, themeRow, themeNote, done);
+    sheet.append(block.node, soundRow, setRow, done);
   }, () => { destroyAvatarBlocks(); renderMenu(); }, false, true);
+}
+
+// Theme sheet (Queue #34), opened from the header icon on the menu. Tapping a tile only previews it (highlight plus the theme's intro);
+// nothing is saved or reloaded until Apply. Cancel closes and drops the pick. A theme other than Fae needs card set A, so Apply switches it too.
+function openThemeSheet() {
+  let pick = settings.theme;
+  openSheet((sheet, close) => {
+    const grid = el('div', 'themegrid');
+    const note = el('p', 'themenote', THEMES[pick].intro);
+    const apply = el('button', 'primary', 'Apply');
+    apply.type = 'button';
+    const refresh = () => {
+      grid.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === pick)));
+      note.textContent = THEMES[pick].intro;
+      apply.disabled = pick === settings.theme;
+    };
+    THEME_IDS.forEach((id) => {
+      const b = el('button', 'themetile');
+      b.type = 'button';
+      b.dataset.id = id;
+      b.append(fairyIcon(id), el('span', null, THEMES[id].title));
+      b.addEventListener('click', () => { pick = id; refresh(); });
+      grid.appendChild(b);
+    });
+    const cancel = el('button', 'secondary', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', close);
+    apply.addEventListener('click', () => {
+      if (pick === settings.theme) return;
+      settings.theme = pick;
+      if (pick !== 'fae') settings.cardSet = 'a';
+      persistSettings();
+      location.reload();
+    });
+    const row = el('div', 'confirmrow');
+    row.append(cancel, apply);
+    sheet.append(el('h2', null, 'Theme'), grid, note, row);
+    refresh();
+  });
 }
 
 // Offline: sw.js saves this page and the sounds. Skipped where there is no service worker (a file opened from disk, old browsers); a failure changes nothing.
