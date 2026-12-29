@@ -1,6 +1,6 @@
 'use strict'; // classic script (not type=module) so the page also opens from a file; strict mode matches how it ran before
 // Version shown next to the title. Bump by 0.01 on every build (one place, read by the menu and game headers).
-const APP_VERSION = '0.47';
+const APP_VERSION = '0.48';
 
 // ==== from shared module core/rng.js (commit 5f5e525) ====
 // Seeded RNGs. Every random draw in the game goes through one of these.
@@ -2487,19 +2487,21 @@ function drawTactic(s, rng, index = 0) {
 }
 
 // A card earned or compensated for. Holding one already: the new one is a choice (KEEP) the owner makes before their next roll.
-function earnTactic(s, seat, rng, events, why) {
+function earnTactic(s, seat, rng, events, why, kind) {
   const me = s.seats[seat];
   const id = drawTactic(s, rng);
   if (id === null || me.choice !== null) { events.push({ type: 'TACTIC_FAILED', seat, why }); return; }
-  if (me.tactic === null) { me.tactic = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why }); } else if (me.tactic === id) events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, same: true }); // a duplicate changes nothing
-  else { me.choice = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, choose: true }); }
+  if (me.tactic === null) { me.tactic = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, kind }); } else if (me.tactic === id) events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, kind, same: true }); // a duplicate changes nothing
+  else { me.choice = id; me.choiceWhy = { why, kind }; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, kind, choose: true }); } // choiceWhy: why the keep-or-swap sheet is shown
 }
 
-// Six or more dice of one kind on a roll (Sprites count as one kind, or six of one symbol): 6.29% of first rolls.
-function sixOfAKind(dice) {
-  const n = { s: 0, [FACE.B]: 0, [FACE.D]: 0, [FACE.M]: 0 };
-  dice.forEach((d) => { if (d.value <= SPRITE_MAX) n.s++; else n[d.value]++; });
-  return Math.max(...Object.values(n)) >= 6;
+// Bonus card test (Queue #32): every die just rolled shows the same kind, and there are at least six of them (seven of seven on a first roll,
+// six of six on a later roll). Sprites count as one kind. Returns that kind ('s' for Sprites, or 'M', 'B', 'D' for the symbols, matching the theme words) or null. About 2.4% of attacks.
+function allMatchKind(dice) {
+  const free = dice.filter((d) => d.state === 'free');
+  if (free.length < 6) return null;
+  const kind = (d) => (d.value <= SPRITE_MAX ? 's' : d.value === FACE.M ? 'M' : d.value === FACE.B ? 'B' : 'D');
+  return free.every((d) => kind(d) === kind(free[0])) ? kind(free[0]) : null;
 }
 
 const meta = {
@@ -2526,6 +2528,7 @@ function setup(options, rng) {
     turns: 0, // finished turns; the bot's rollout stops when this goes up
     tactic: null, // the one face-up tactic card held (id), or null
     choice: null, // a drawn card waiting for the keep-or-swap choice, or null
+    choiceWhy: null, // why that card was drawn: { why: 'roll' | 'stolen', kind } (kind = the matching dice kind for 'roll')
   }));
   const state = {
     options: { ...opts, seats: seats.map(({ name, isBot, preset }) => ({ name, isBot, preset })) },
@@ -2757,11 +2760,13 @@ function apply(state, action, rng) {
     t.dice = rollPool(t.dice, rng); // first roll = all 7 dice; later rolls = only the dice still free
     t.phase = t.target ? 'act' : 'choose';
     events.push({ type: 'ROLLED', seat: s.current, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
-    // The true first roll earns a card when six or more dice show one kind (at most one earned card per attack).
-    if (t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+    // Any roll earns a card when every die rolled matches (see allMatchKind); at most one earned card per attack.
+    const kind = allMatchKind(t.dice);
+    if (!t.earned && kind !== null) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll', kind); }
   } else if (action.type === 'KEEP') {
     me.tactic = action.card;
     me.choice = null;
+    me.choiceWhy = null;
     events.push({ type: 'TACTIC_KEPT', seat: s.current, tactic: action.card });
   } else if (action.type === 'TACTIC') {
     const id = me.tactic;
@@ -2774,8 +2779,9 @@ function apply(state, action, rng) {
       // A reroll card: no ids = every free die (Wild Magic), else just the listed dice.
       t.dice = rollPool(t.dice, rng, ids);
       events.push({ type: 'ROLLED', seat: s.current, only: ids, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
-      // Only Wild Magic's recast of the first roll can earn a card (Pixie's Luck and Queen's Hand cannot).
-      if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+      // Only Wild Magic's recast of every free die can earn a card (Pixie's Luck and Queen's Hand roll too few dice).
+      const kind = id === 'wild' ? allMatchKind(t.dice) : null;
+      if (kind !== null && !t.earned) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll', kind); }
     }
   } else if (action.type === 'CHOOSE') {
     const from = s.center.includes(action.card) ? -1 : s.overgrown.includes(action.card) ? -2 : s.seats.findIndex((x) => x.captured.includes(action.card));
@@ -3065,6 +3071,7 @@ function keepValue(d, turn) {
 function botAction(state) {
   const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT');
   const t = state.turn;
+  if (state.seats[state.current].choice !== null) return acts[0]; // a bonus card earned mid-attack waits on keep-or-swap: keep what is held
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');
   if (places.length) {
@@ -3251,7 +3258,7 @@ const HOW_TO_PLAY = [
   ['Taking a card', 'You can take a card from another player\'s pile unless its set is locked. Some cards add an extra line when taken this way.'],
   ['{Misdirection}', 'Once per attack you may sacrifice a die on purpose even though something fits, to steer the roll. When nothing fits, sacrificing is forced and does not use it up.'],
   ['{Gale Strike}', 'If your very first roll of an attack already covers every line of the card you choose, you take the card at once. No placing, no rolling again. A steal also needs the extra {Monarch} line.'],
-  ['Tactic cards', 'You hold one purple tactic card, face-up. You start with one, earn one by rolling six or more of a kind on a first roll, and draw one when a card is stolen from you. Tap a purple card on a player\'s chip to read how it works. A bright card can be played right now; tap Play in the dock. Played cards return to the pool.'],
+  ['Tactic cards', 'You hold one purple tactic card, face-up. You start with one, earn one when every die you roll shows the same kind (seven on a first roll, six on a later roll), and draw one when a card is stolen from you. Tap a purple card on a player\'s chip to read how it works. A bright card can be played right now; tap Play in the dock. Played cards return to the pool.'],
   ['{Wild Hunt}', 'On your first roll against a centre card, you may give up one {Monarch} die if the card\'s top line is still fillable without it. Capture the card and you attack again, but only a card of the same clan. Miss and the turn ends as normal.'],
   ['{Thorn Siege}', 'Each time an attack on a centre card fails, the card turns a step (shown as 1/4, 2/4 and so on). At four it turns {Overgrown}: it moves out of the centre, and anyone can take it, but only with an extra {Monarch} line. If the last centre card turns {Overgrown}, the game ends at once.'],
   ['Ties', 'If totals are equal, the player with the most cards wins, then the most completed sets.'],
@@ -3594,13 +3601,13 @@ const THEMES = {
   fae: {
     title: 'Age of Fae',
     intro: 'Six Fae Courts are fighting over a fading wood. Roll your sprites, moonbeams, dragonflies and Monarchs, claim the Courts\' holdings, and lock whole Courts before your rivals steal them.',
-    words: { N: 'Sprite', Np: 'Sprites', M: 'Monarch', B: 'Moonbeam', D: 'Dragonfly' },
+    words: { N: 'Sprite', Np: 'Sprites', M: 'Monarch', B: 'Moonbeam', D: 'Dragonfly', Mp: 'Monarchs', Bp: 'Moonbeams', Dp: 'Dragonflies' },
     rules: { gale: 'Gale Strike', hunt: 'Wild Hunt', siege: 'Thorn Siege', overgrown: 'Overgrown', misdirection: 'Misdirection' },
   },
   pirate: {
     title: 'Age of Sail',
     intro: 'Six rival fleets and ports are ripe for plunder. Muster deckhands, cannons and grappling hooks under your captain, take a prize, and watch your back: your rivals are coming to take it from you.',
-    words: { N: 'Deckhand', Np: 'Deckhands', M: 'Captain', B: 'Cannon', D: 'Grappling Hook' },
+    words: { N: 'Deckhand', Np: 'Deckhands', M: 'Captain', B: 'Cannon', D: 'Grappling Hook', Mp: 'Captains', Bp: 'Cannons', Dp: 'Grappling Hooks' },
     rules: { gale: 'Broadside', hunt: 'The Chase', siege: 'Blockade', overgrown: 'Shipwrecked', misdirection: 'False Flag' },
     art: { M: PIRATE_ART.DICE.M, B: PIRATE_ART.DICE.B, D: PIRATE_ART.DICE.D },
     number: (n) => PIRATE_ART.HANDS(n),
@@ -3613,7 +3620,7 @@ const THEMES = {
   fleet: {
     title: 'Age of Fleets',
     intro: 'The solar system is carved into six fleets, and every station, dock and refinery is up for grabs. Throw marines, railguns, recon skiffs and your admiral to seize each position, then lock down a whole fleet.',
-    words: { N: 'Marine', Np: 'Marines', M: 'Fleet Admiral', B: 'Railgun', D: 'Recon Skiff' },
+    words: { N: 'Marine', Np: 'Marines', M: 'Fleet Admiral', B: 'Railgun', D: 'Recon Skiff', Mp: 'Fleet Admirals', Bp: 'Railguns', Dp: 'Recon Skiffs' },
     rules: { gale: 'Alpha Strike', hunt: 'Fleet Sweep', siege: 'Blockade', overgrown: 'Derelict', misdirection: 'Decoy' },
     art: { M: FLEET_ART.DICE.M, B: FLEET_ART.DICE.B, D: FLEET_ART.DICE.D },
     number: (n) => FLEET_ART.HANDS(n),
@@ -3626,7 +3633,7 @@ const THEMES = {
   cyber: {
     title: 'Age of Chrome',
     intro: "Six megacorps and gangs hold the city's vaults and servers. Send your netrunners, breach ICE, line up a getaway rig and call your fixer to crack one target at a time, before the other crews beat you to it.",
-    words: { N: 'Netrunner', Np: 'Netrunners', M: 'Fixer', B: 'Breach ICE', D: 'Getaway Rig' },
+    words: { N: 'Netrunner', Np: 'Netrunners', M: 'Fixer', B: 'Breach ICE', D: 'Getaway Rig', Mp: 'Fixers', Bp: 'Breach ICE', Dp: 'Getaway Rigs' },
     rules: { gale: 'Zero-Day', hunt: 'Daisy Chain', siege: 'Lockdown', overgrown: 'Blacked Out', misdirection: 'Decoy Signal' },
     art: { M: CYBER_ART.DICE.M, B: CYBER_ART.DICE.B, D: CYBER_ART.DICE.D },
     number: (n) => CYBER_ART.HANDS(n),
@@ -3639,7 +3646,7 @@ const THEMES = {
   fantasy: {
     title: 'Age of Crowns',
     intro: 'Six realms stand against each other, and every keep and citadel is worth taking. Send footmen, rangers and griffins behind your warlord, storm the walls, and hold a whole realm before the siege turns on you.',
-    words: { N: 'Footman', Np: 'Footmen', M: 'Warlord', B: 'Ranger', D: 'Griffin' },
+    words: { N: 'Footman', Np: 'Footmen', M: 'Warlord', B: 'Ranger', D: 'Griffin', Mp: 'Warlords', Bp: 'Rangers', Dp: 'Griffins' },
     rules: { gale: 'Lightning Assault', hunt: 'Pursuit', siege: 'Siege', overgrown: 'Ruined', misdirection: 'Feint' },
     art: { M: FANTASY_ART.DICE.M, B: FANTASY_ART.DICE.B, D: FANTASY_ART.DICE.D },
     number: (n) => FANTASY_ART.HANDS(n),
@@ -3652,7 +3659,7 @@ const THEMES = {
   ship: {
     title: 'Age of Warp',
     intro: 'A virus has taken the ship, and your teams must win it back section by section. Security, engineering, science and command each take a post, and a fully recovered department is locked for good.',
-    words: { N: 'Security', Np: 'Security', M: 'Command', B: 'Engineering', D: 'Science' },
+    words: { N: 'Security', Np: 'Security', M: 'Command', B: 'Engineering', D: 'Science', Mp: 'Command', Bp: 'Engineering', Dp: 'Science' },
     rules: { gale: 'Override', hunt: 'Section Sweep', siege: 'Infection', overgrown: 'Quarantined', misdirection: 'Diversion' },
     art: { M: SHIP_ART.DICE.M, B: SHIP_ART.DICE.B, D: SHIP_ART.DICE.D },
     number: (n) => SHIP_ART.HANDS(n),
@@ -3665,7 +3672,7 @@ const THEMES = {
   away: {
     title: 'Age of Assimilation',
     intro: 'The Borg have assimilated whole planets. Send away teams of security, engineering, science and command down to retake each city, and liberate a whole planet before a rival task force gets there first.',
-    words: { N: 'Security', Np: 'Security', M: 'Command', B: 'Engineering', D: 'Science' },
+    words: { N: 'Security', Np: 'Security', M: 'Command', B: 'Engineering', D: 'Science', Mp: 'Command', Bp: 'Engineering', Dp: 'Science' },
     rules: { gale: 'Decisive Strike', hunt: 'Liberation Chain', siege: 'Assimilation', overgrown: 'Assimilated', misdirection: 'Subspace Decoy' },
     art: { M: AWAY_ART.DICE.M, B: AWAY_ART.DICE.B, D: AWAY_ART.DICE.D },
     number: (n) => AWAY_ART.HANDS(n),
@@ -3678,7 +3685,7 @@ const THEMES = {
   space: {
     title: 'Age of Engineers',
     intro: 'Your crew is stranded in an asteroid field with a dying ship. Mine iron, nickel, cobalt and platinum, build the machines that keep you alive, and grind your rivals\' parts if you have to. Finish a whole machine and it is locked down for good.',
-    words: { N: 'Iron', Np: 'Iron', M: 'Platinum', B: 'Nickel', D: 'Cobalt' },
+    words: { N: 'Iron', Np: 'Iron', M: 'Platinum', B: 'Nickel', D: 'Cobalt', Mp: 'Platinum', Bp: 'Nickel', Dp: 'Cobalt' },
     rules: { gale: 'Blueprint Build', hunt: 'Assembly Line', siege: 'Meteor Shower', overgrown: 'Wreckage', misdirection: 'Decoy' },
     art: { M: SPACE_ART.DICE.M, B: SPACE_ART.DICE.B, D: SPACE_ART.DICE.D },
     number: (n) => SPACE_ART.HANDS(n),
@@ -4304,7 +4311,10 @@ function drawGame() {
     keepOpen = true;
     const pick = (card, close) => { close(); run({ type: 'KEEP', card }); };
     openSheet((sheet, close) => {
-      sheet.append(el('h2', null, 'Keep which card?'), el('p', null, 'You can hold only one tactic card.'));
+      // Why the sheet opened (Queue #32): a rolled bonus names the matching dice, a steal says a card was lost.
+      const cw = cur.choiceWhy;
+      const lot = cw && cw.why === 'roll' ? `That's a LOT of ${cw.kind === 's' ? W.Np : W[cw.kind + 'p']}! ` : cw && cw.why === 'stolen' ? 'You lost a card, so you drew a tactic card. ' : '';
+      sheet.append(el('h2', null, 'Keep which card?'), el('p', null, `${lot}You can hold only one tactic card.`));
       [cur.tactic, cur.choice].forEach((id, k) => {
         const b = el('button', k ? 'primary' : 'secondary', `${k ? 'Swap for' : 'Keep'} ${TACTIC_NAME(id)}`);
         b.type = 'button';

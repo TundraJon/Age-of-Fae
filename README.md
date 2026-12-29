@@ -7,7 +7,6 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
-| 32 | **Bonus card rule: every die matches (min six), and say why** | v0.48 | **Rule (Jon chose this merged version):** a bonus tactic card is earned on ANY roll of an attack when every die just rolled shows the same kind and there are at least six of them (numbered dice count as one kind). So seven of seven on the first roll, or six of six on a later roll. Still at most one bonus per attack (`t.earned`). About 0.8% (first roll) plus 1.6% (a six-dice roll), roughly 2.4% per attack, down from 6.3%. Change `sixOfAKind` and its two call sites in `fae.js` (+ inlined copy in `app.js`), update the comment and the How to play line, re-run the bot sim. **Reason text:** when the Keep-which-card sheet opens because of this bonus, add the line "That's a LOT of {dice word}!" using the theme's word for the kind (Iron, Marines, Sprites, Monarchs and so on; plural form). Steal compensation gets its own line ("You lost a card, so you drew a tactic card"). The `TACTIC_EARNED` event already carries `why` ('roll' or 'stolen'); the sheet needs it, plus the kind, kept on the seat. *(Added by Claude. Change before authorizing if wanted.)* Not yet authorized. |
 
 ## Build Planner
 
@@ -34,8 +33,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-55. **Bots use tactic cards and Wild Hunt, How to play update (Stage 5 of #26, finishes #26)** — `src/games/fae.js` (+ inlined copy): `candidatePlans` now offers TACTIC and HUNT plans (merged by dice faces) so the search values them; `botAction` rolls on after Sidestep with no second line; `index.html`: How to play gains Misdirection, Gale Strike, Tactic cards, Wild Hunt, Thorn Siege. No Samurai wording was left in the app. v0.43. Worked? Yes, 0 JS errors. 100-game bot test, old vs new bots (set A, 3 Balanced AIs, 60 sims): turns 39.2 > 39.4, steals 9.5 > 10.4, locks 4.16 > 4.24, gap 10.7 > 10.2, wins 38/28/33 > 38/35/27; tactic plays 0.5 > 11.0 per game, Hunts 0.6, chains 0.2, Overgrown 0.3.
-
 56. **Themes, Stage 1 of #25: plumbing plus Pirate Raids** — `index.html`: THEME_ID from settings (needs card set A), `THEMES` table (dice words, art, clan names/colours/crests, 14 card names, tactic names, rule names), names renamed in place at load, Theme row in Settings (reloads, picks card set A), generic How to play and quick reference with word slots (`fillSlots`), theme words in toasts/labels, per-theme background, title, no fairy mascot outside Fae. v0.44. Worked? Yes, 0 JS errors (Fae unchanged; Pirate menu, game, Broadside toast, How to play with no raw slots; Settings switch persists; 300 random rule games).
 
 57. **Themes, Stage 2 of #25: Fleet Command, Cyberpunk Heist, Fantasy Siege** — `index.html`: three more THEMES entries (words, rule and tactic names, 14 card names, clan names, colours, 6 crests and 6 dice faces each, backgrounds), titles now Age of Sail / Age of Fleets / Age of Chrome / Age of Crowns, theme picker wraps; art sources in `reference/theme-icons/`. v0.45. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, keep sheet, no Fae words on screen; Fae regression run).
@@ -43,5 +40,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 58. **Themes, Stage 3 of #25: Age of Warp, Age of Assimilation, Age of Engineers + theme drop-down** — `index.html`: three THEMES entries (Star Trek Retake the Ship, Away Teams, Space Engineers; real names for Jon's own use, replace before any sale), art blocks, backgrounds; Settings Theme is now a drop-down. Art sources in `reference/theme-icons/`. v0.46. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, no Fae words; Fae regression run).
 
 59. **Split into three files** — `index.html` (page), `style.css`, `app.js` (classic script, strict mode, so the page still opens from a file), both linked with `?v=47` that change together each build (never `sw.js`); Diceverse wording removed from code comments. v0.47. Worked? Yes, 0 JS errors (Fae regression, Pirate and Engineers themes, served over http: both files cached, app loads offline).
+
+60. **Bonus card rule and reason text (#32)** — `src/games/fae.js` (+ inlined copy in `app.js`): `allMatchKind` replaces `sixOfAKind` (every die rolled matches, at least six, any roll; about 2% of attacks), seats keep `choiceWhy`, `botAction` keeps the held card when a bonus lands mid-attack; `app.js`: plural dice words per theme, "That's a LOT of ...!" line on the Keep sheet, How to play text. v0.48. Worked? Yes, 0 JS errors (rules checks, 3 sheet wordings, 300 random games, Solo regression). Caught and fixed one crash from the new rule in the bot rollout.
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule, Changeling card (replacement for Hollow Guardian).*

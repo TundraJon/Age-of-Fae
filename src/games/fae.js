@@ -34,19 +34,21 @@ function drawTactic(s, rng, index = 0) {
 }
 
 // A card earned or compensated for. Holding one already: the new one is a choice (KEEP) the owner makes before their next roll.
-function earnTactic(s, seat, rng, events, why) {
+function earnTactic(s, seat, rng, events, why, kind) {
   const me = s.seats[seat];
   const id = drawTactic(s, rng);
   if (id === null || me.choice !== null) { events.push({ type: 'TACTIC_FAILED', seat, why }); return; }
-  if (me.tactic === null) { me.tactic = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why }); } else if (me.tactic === id) events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, same: true }); // a duplicate changes nothing
-  else { me.choice = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, choose: true }); }
+  if (me.tactic === null) { me.tactic = id; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, kind }); } else if (me.tactic === id) events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, kind, same: true }); // a duplicate changes nothing
+  else { me.choice = id; me.choiceWhy = { why, kind }; events.push({ type: 'TACTIC_EARNED', seat, tactic: id, why, kind, choose: true }); } // choiceWhy: why the keep-or-swap sheet is shown
 }
 
-// Six or more dice of one kind on a roll (Sprites count as one kind, or six of one symbol): 6.29% of first rolls.
-function sixOfAKind(dice) {
-  const n = { s: 0, [FACE.B]: 0, [FACE.D]: 0, [FACE.M]: 0 };
-  dice.forEach((d) => { if (d.value <= SPRITE_MAX) n.s++; else n[d.value]++; });
-  return Math.max(...Object.values(n)) >= 6;
+// Bonus card test (Queue #32): every die just rolled shows the same kind, and there are at least six of them (seven of seven on a first roll,
+// six of six on a later roll). Sprites count as one kind. Returns that kind ('s' for Sprites, or 'M', 'B', 'D' for the symbols, matching the theme words) or null. About 2.4% of attacks.
+function allMatchKind(dice) {
+  const free = dice.filter((d) => d.state === 'free');
+  if (free.length < 6) return null;
+  const kind = (d) => (d.value <= SPRITE_MAX ? 's' : d.value === FACE.M ? 'M' : d.value === FACE.B ? 'B' : 'D');
+  return free.every((d) => kind(d) === kind(free[0])) ? kind(free[0]) : null;
 }
 
 export const meta = {
@@ -73,6 +75,7 @@ export function setup(options, rng) {
     turns: 0, // finished turns; the bot's rollout stops when this goes up
     tactic: null, // the one face-up tactic card held (id), or null
     choice: null, // a drawn card waiting for the keep-or-swap choice, or null
+    choiceWhy: null, // why that card was drawn: { why: 'roll' | 'stolen', kind } (kind = the matching dice kind for 'roll')
   }));
   const state = {
     options: { ...opts, seats: seats.map(({ name, isBot, preset }) => ({ name, isBot, preset })) },
@@ -304,11 +307,13 @@ export function apply(state, action, rng) {
     t.dice = rollPool(t.dice, rng); // first roll = all 7 dice; later rolls = only the dice still free
     t.phase = t.target ? 'act' : 'choose';
     events.push({ type: 'ROLLED', seat: s.current, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
-    // The true first roll earns a card when six or more dice show one kind (at most one earned card per attack).
-    if (t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+    // Any roll earns a card when every die rolled matches (see allMatchKind); at most one earned card per attack.
+    const kind = allMatchKind(t.dice);
+    if (!t.earned && kind !== null) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll', kind); }
   } else if (action.type === 'KEEP') {
     me.tactic = action.card;
     me.choice = null;
+    me.choiceWhy = null;
     events.push({ type: 'TACTIC_KEPT', seat: s.current, tactic: action.card });
   } else if (action.type === 'TACTIC') {
     const id = me.tactic;
@@ -321,8 +326,9 @@ export function apply(state, action, rng) {
       // A reroll card: no ids = every free die (Wild Magic), else just the listed dice.
       t.dice = rollPool(t.dice, rng, ids);
       events.push({ type: 'ROLLED', seat: s.current, only: ids, dice: t.dice.map((d) => ({ id: d.id, value: d.value, state: d.state })) });
-      // Only Wild Magic's recast of the first roll can earn a card (Pixie's Luck and Queen's Hand cannot).
-      if (id === 'wild' && t.first && !t.earned && sixOfAKind(t.dice)) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll'); }
+      // Only Wild Magic's recast of every free die can earn a card (Pixie's Luck and Queen's Hand roll too few dice).
+      const kind = id === 'wild' ? allMatchKind(t.dice) : null;
+      if (kind !== null && !t.earned) { t.earned = true; earnTactic(s, s.current, rng, events, 'roll', kind); }
     }
   } else if (action.type === 'CHOOSE') {
     const from = s.center.includes(action.card) ? -1 : s.overgrown.includes(action.card) ? -2 : s.seats.findIndex((x) => x.captured.includes(action.card));
@@ -612,6 +618,7 @@ function keepValue(d, turn) {
 function botAction(state) {
   const acts = legalActions(state, state.current).filter((a) => a.type !== 'GIVEUP' && a.type !== 'TACTIC' && a.type !== 'HUNT');
   const t = state.turn;
+  if (state.seats[state.current].choice !== null) return acts[0]; // a bonus card earned mid-attack waits on keep-or-swap: keep what is held
   if (t.phase !== 'act') return acts[0];
   const places = acts.filter((a) => a.type === 'PLACE');
   if (places.length) {
