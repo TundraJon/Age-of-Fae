@@ -7,6 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
+| 34 | **Theme picker: preview first, apply on Select** | v0.50 | Choosing a theme in the Settings drop-down no longer reloads. It only swaps the intro text under the dropdown (intro only, no background story). A new **Select** button under the intro applies the pick (saves theme and card set A, reloads to the menu, as today); it is greyed out while the dropdown shows the theme already in use. **Done** closes Settings and discards an unapplied pick (the dropdown resets to the saved theme next time). *(Added by Claude. Change before authorizing if wanted.)* Not yet authorized. |
 | 33 | **Keep sheet: new wording and an (i) info button per card** | v0.49 | (1) Bonus line becomes "That's a LOT of {dice word}! You've earned a Tactic card!" (then the "You can hold only one tactic card." line). The stolen-card line stays as is. (2) On the Keep-which-card sheet, each card button gets a small round (i) button on its right. Tapping it shows that card's summary and detailed explanation (the same text as the quick reference panel, from `TACTIC_HELP`). *(Added by Claude. Change before authorizing if wanted: the text opens inline under the card, as an expanding panel inside the sheet, instead of a second pop-up stacked on the sheet. One open at a time; the keep and swap buttons stay tappable.)* Not yet authorized. |
 
 ## Build Planner
