@@ -7,6 +7,7 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
+| 35 | **Remove the Original card set** | v0.51 | Delete the "Card set" row from Settings and the original card set itself (`CARDS_ORIGINAL`, `CLANS_ORIGINAL`, `fae-data.js`; `fae.js` then imports from `fae-data-a.js`). Set A is the only set. Settings no longer store or need `cardSet`: themes work on their own (an older save with cardSet 'original' just loads Set A; its stored theme stays Fae). A saved in-progress game started on the original set cannot resume and is cleared. Planner/README/DESIGN_NOTES mentions of the original set get a line saying it was removed. *(Added by Claude. Change before authorizing if wanted.)* Not yet authorized. |
 
 ## Build Planner
 
