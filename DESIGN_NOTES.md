@@ -143,3 +143,5 @@ Oda: Gifu, Matsumoto, Odani, Azuchi. Tokugawa: Edo, Kiyosu, Inuyama. Chosokabe: 
 
 - First uploaded design bible (13-card "template" version) was NOT accurate to the real game. Ignore it.
 - The second upload (`Age_of_War_Reskin_Design_Bible_1.pdf`) matches the physical cards and is the authoritative source. It also contains Sci-Fi, Cyberpunk, Pirate and Fantasy Siege reskins of the same 14 cards, usable later. Fae was chosen first.
+
+- **Original card set removed (v0.51, Jon's call).** The 4/3/2/2/2/1 layout and its data are gone; the 3/3/3/2/2/1 set (formerly "set A") is the only set and lives in `src/games/fae-data.js`. Older notes above that mention the original set or set A are history.

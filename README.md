@@ -7,7 +7,6 @@ Age of (genre here)
 
 | # | Item | Target version | Spec |
 |---|------|----------------|------|
-| 35 | **Remove the Original card set** | v0.51 | Delete the "Card set" row from Settings and the original card set itself (`CARDS_ORIGINAL`, `CLANS_ORIGINAL`, `fae-data.js`; `fae.js` then imports from `fae-data-a.js`). Set A is the only set. Settings no longer store or need `cardSet`: themes work on their own (an older save with cardSet 'original' just loads Set A; its stored theme stays Fae). A saved in-progress game started on the original set cannot resume and is cleared. Planner/README/DESIGN_NOTES mentions of the original set get a line saying it was removed. *(Added by Claude. Change before authorizing if wanted.)* Not yet authorized. |
 
 ## Build Planner
 
@@ -34,8 +33,6 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 
 
 
-58. **Themes, Stage 3 of #25: Age of Warp, Age of Assimilation, Age of Engineers + theme drop-down** — `index.html`: three THEMES entries (Star Trek Retake the Ship, Away Teams, Space Engineers; real names for Jon's own use, replace before any sale), art blocks, backgrounds; Settings Theme is now a drop-down. Art sources in `reference/theme-icons/`. v0.46. Worked? Yes, 0 JS errors (each theme: menu, game, quick reference, no Fae words; Fae regression run).
-
 59. **Split into three files** — `index.html` (page), `style.css`, `app.js` (classic script, strict mode, so the page still opens from a file), both linked with `?v=47` that change together each build (never `sw.js`); Diceverse wording removed from code comments. v0.47. Worked? Yes, 0 JS errors (Fae regression, Pirate and Engineers themes, served over http: both files cached, app loads offline).
 
 60. **Bonus card rule and reason text (#32)** — `src/games/fae.js` (+ inlined copy in `app.js`): `allMatchKind` replaces `sixOfAKind` (every die rolled matches, at least six, any roll; about 2% of attacks), seats keep `choiceWhy`, `botAction` keeps the held card when a bonus lands mid-attack; `app.js`: plural dice words per theme, "That's a LOT of ...!" line on the Keep sheet, How to play text. v0.48. Worked? Yes, 0 JS errors (rules checks, 3 sheet wordings, 300 random games, Solo regression). Caught and fixed one crash from the new rule in the bot rollout.
@@ -43,5 +40,7 @@ Ideas only, not authorized. Needs design talk, then Queue, then "go ahead and bu
 61. **Keep sheet wording and info buttons (#33)** — `app.js`: bonus line now "That's a LOT of X! You've earned a Tactic card!", an (i) button per card opens its summary and detailed text inline (one at a time); `style.css`: `.keeprow`, `.infobtn`; fixed the stale "six on a first roll" line in the quick reference text. v0.49. Worked? Yes, 0 JS errors (sheet in Age of Engineers: wording, both (i) buttons, one panel open at a time, Swap still works).
 
 62. **Theme sheet from the header icon (#34)** — `app.js`: `fairyIcon(id)` now draws every theme's icon (Monarch die art; Fae keeps the fairy), menu icon is a button opening `openThemeSheet` (two-column tiles, intro preview, Cancel and Apply; nothing saved until Apply), Theme row removed from Settings; `style.css`: `.themebtn`, `.themegrid`, `.themetile`. v0.50. Worked? Yes, 0 JS errors (preview leaves saved theme alone, Cancel discards, Apply saves and reloads, Settings has no Theme row; Solo regression).
+
+63. **Original card set removed (#35)** — `app.js`: Card set row, `CARD_SET`, `CARDS_ORIGINAL`/`CLANS_ORIGINAL` and the `cardSet` setting gone (themes no longer need a card set; saves from the original set are dropped on load); `src/games/fae-data.js` is now the former set A (old original data file and `fae-data-a.js` merged into it). v0.51. Worked? Yes, 0 JS errors (no Card set row, old-set save dropped, current save resumes, theme Apply, 300 random games, Solo regression).
 
 *Declined by Jon: #10 highlight fillable lines, #12 Bold fallback rule, Changeling card (replacement for Hollow Guardian).*
